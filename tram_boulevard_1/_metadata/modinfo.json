@@ -1,7 +1,7 @@
 {
     "name": "Tram Boulevard",
     "summary": "Boulevard with central bus/tram lanes and island stops (right-hand traffic).",
-    "description": "A 35 m town boulevard: two car lanes per direction outside, one bus/tram lane per direction in the middle, and island stops with platforms between the tram and car lanes. Work in progress.",
+    "description": "A 38 m town boulevard: two car lanes per direction outside, one bus/tram lane per direction in the middle, and island stops with platforms between the tram and car lanes. Work in progress.",
     "authors": [
         { "name": "luca-preibsch", "role": "CREATOR" }
     ],
