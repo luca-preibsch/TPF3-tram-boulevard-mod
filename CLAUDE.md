@@ -16,7 +16,7 @@ A 38 m town boulevard for right-hand traffic: 2 car lanes per direction outside,
 |---|---|
 | Game | `D:\Spiele\Steam\steamapps\common\Transport Fever 3` |
 | Type definitions | `<game>\api\tealdef\api\type.d.tl`, `<game>\base\tealdef\scripts\construction\construction_util_serialized.d.tl` |
-| Log | `C:\Program Files (x86)\Steam\userdata\<steam-id>\3493540\local\crash_dump\stdout.txt` (filter for `[TramBoulevard]`, `tram_boulevard`, `ERROR`, `Lua`) |
+| Log | (exact paths for this PC: `CLAUDE.local.md`, not committed) `C:\Program Files (x86)\Steam\userdata\<steam-id>\3493540\local\crash_dump\stdout.txt` (filter for `[TramBoulevard]`, `tram_boulevard`, `ERROR`, `Lua`) |
 | Local mods | `...\3493540\local\mods\tram_boulevard_1` is a **directory junction** to `tram_boulevard_1/` in this repo. The game reads the working copy directly, so restart the game or reload the save after changes. |
 | mod.io mods (read only) | `C:\Users\Public\mod.io\10640\mods\<id>\` |
 
@@ -53,5 +53,6 @@ notes/                            findings + decisions
 
 ## Status
 - Phase 0: done.
-- Milestone 1: **probe 5 deployed, waiting for the user's in-game test** (low curb as the buffer decoration). Street and stop are confirmed working: 38 m, tracks 5 m apart, trams/buses stop, passengers board. Next: confirm the curb, then finalize M1 (rename `probe_b` to the real street, name, era, cost; the test save will lose its probe streets).
-- Side project "Tram Island Stop" (plan §10): planned, starts after M2.
+- **Current priority: side project "Tram Island Stop" (plan §10, Milestone S)**, a separate mod for ordinary streets, to be published first. It takes over M2's placement/crosswalk/parameter work.
+- Milestone 1 (boulevard): paused after probe 5 (low curb as buffer decoration, not yet tested in game). Street and stop work: 38 m, tracks 5 m apart, trams/buses stop, passengers board. To finish later: confirm the curb, then rename `probe_b` to the real street (name, era 1940 proposed, cost 700/110 proposed).
+- Source on GitHub: `luca-preibsch/TPF3-tram-boulevard-mod`. Keep personal data (Steam ID, local user paths) out of committed files; put them in `CLAUDE.local.md` (ignored).

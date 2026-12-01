@@ -139,7 +139,9 @@ Added 2026-12-02 after the M1 probe showed the island stop works (trams and buse
 
 **Goal:** a separate mod with its own `modId` (proposal: `tram_island_stop`, folder `tram_island_stop_1`) that places a tram/bus island stop **into ordinary vanilla streets**. It does not depend on the Tram Boulevard mod. Both mods are developed in this repo. The stop code is our own, so it can be shared by copying it into each mod or by a small shared script folder that is copied at build time.
 
-**Start after Milestone 2**, because it reuses M2's stop construction (cut-in placement, crosswalks, parameters).
+**Priority (user decision 2026-12-02): Milestone S comes first.** It is published first, and work on the full Tram Boulevard (finish M1, then M2–M4) continues afterwards. The things S needs that were planned for M2 move into S: placing the stop into an existing street, rendered crosswalks, stop parameters (length, directions, shelter). M2 will then reuse S's stop.
+
+Publishing: GitHub repo `luca-preibsch/TPF3-tram-boulevard-mod` (source), mod.io (release package, to be prepared like M4: metadata, preview image, `severityRemove`).
 
 ### Features
 1. **Connects to normal streets of all sizes:** small, medium and large town streets, with and without tram, at both ends. Today a small street at the probe stop's end gives "Bau nicht möglich", while medium and large streets connect.

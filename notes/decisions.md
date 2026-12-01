@@ -43,3 +43,6 @@ Default decoration is a 1 m low curb (`tb_buffer_curb.edge`, wrapper model `tb_c
 
 ## D10 (2026-12-02): Side project "Tram Island Stop" as its own mod
 The user asked for the island stop as a separate mod for ordinary streets (plan §10, Milestone S): connects to all street sizes, 4- and 6-lane variants, lane-end transition, optional crossover ("Umkehrweiche"), painted crosswalk, furniture. It starts after M2 and reuses its stop construction.
+
+## D11 (2026-12-02): Publish the island stop first
+The user wants the side project "Tram Island Stop" (Milestone S) published first, then the full boulevard. Source goes to GitHub (`luca-preibsch/TPF3-tram-boulevard-mod`). Machine-specific paths (Steam ID) live in the ignored `CLAUDE.local.md`.
