@@ -1,0 +1,101 @@
+# Findings (Phase 0 discovery)
+
+Game build: 40444 (from stdout.txt, 2026-11-30). Docs site reports game version 2026.10.23.2.
+
+## 1. Paths
+
+| What | Path |
+|---|---|
+| Game install | `D:\Spiele\Steam\steamapps\common\Transport Fever 3` |
+| Base content (zipped!) | `<install>\base\content\` — most folders are `.zip` archives, e.g. `infrastructure\street.zip`, `stations\street.zip`, `scripts.zip` |
+| Type definitions (Teal) | `<install>\api\tealdef\api\type.d.tl` (records `StreetTemplate`, `LaneConfig`, `ConstructionDesc`, `Proposal`), `<install>\base\tealdef\scripts\construction\construction_util_serialized.d.tl` (construction result format) |
+| Built-in mods | `<install>\mods\release\` (e.g. `urbangames_no_costs`) |
+| User data | `C:\Program Files (x86)\Steam\userdata\<steam-id>\3493540\local\` |
+| Local mods folder | `<user data>\mods\` (currently only `texture_cache`; no local mods yet) |
+| mod.io-installed mods | `C:\Users\Public\mod.io\10640\mods\<modio id>\` (e.g. Street Lab = `6505795`) |
+| **Game log** | `<user data>\crash_dump\stdout.txt` (written every session, not only on crash) |
+| Extracted read-only copies for reading | session scratchpad `...\scratchpad\base\` (text files from the zips; never written back) |
+
+Note: the last session in stdout.txt (2026-11-30 19:43) ended in a "Fatal error" on the simulation thread → "Ungraceful exit". This was before any work on this mod.
+
+## 2. Mod skeleton (TF3 differs from TF2: JSON, not mod.lua)
+
+```
+<folder>/
+  mod.json                 required
+  strings.json             translations (optional)
+  _metadata/modinfo.json   required: name (<=32 chars), summary (<=100), description, authors[{name, role}], tags, url
+  _metadata/0.png          cover image (1920x1080), 1.png.. gallery
+  content/                 resource root; files referenced as "<modId>::/path/to/file"
+```
+
+`mod.json` fields (from `<install>\mods\release\urbangames_no_costs\mod.json`, docs, reference repo):
+`modId` (a-z0-9_), `revision` (integer version), `severityAdd` / `severityRemove` (`"None"`/`"Warning"`/`"Critical"`),
+`visible`, `cosmetic`, `dependencies`, `incompatibilities`, `options`, `preRunScript` / `runScript` / `postRunScript` (`{"fileName": "<modId>::/mod.script@fn"}` or `""`).
+
+- Street Lab (`hary_street_lab`) uses `severityRemove: "Critical"`; the tunnel-ramp repo uses `"Warning"`.
+- `_content.json` exists in built-in mods (file/archive index); Street Lab ships none → not needed for loose files.
+- **Folder name:** docs/wiki say it has no function. The reference repo README says its local mod only loads from folder `road_tunnel_ramp_1` (modId `road_tunnel_ramp`). → use `<modId>_1` to be safe; verify on first load.
+- **Resource paths:** `::/...` = base game, `<modId>::/...` = a mod's `content/`. Inside `.con` files relative names (`"small_new.mdl"`) and `resolve("...")` are used too.
+- **Translations:** `strings.json` next to `mod.json`: `{ "en": { "key": "text" }, "de": { ... } }`. Confirmed in Street Lab. Lua uses `_("key")`. Base game uses gettext `.mo` (`base/strings/<lang>/LC_MESSAGES/base.mo`) — not needed for mods. Game language here: `de_DE`.
+- Tags: `modinfo.json` → `tags` array (e.g. `["Campaign"]`).
+
+## 3. Street templates and styles
+
+Files: `infrastructure/street/town/*.street_template.lua` (simulation) + `*.street.lua` (look, referenced by `streetStyle`).
+
+Vanilla large town street = `town_new_large.street_template.lua` (from 1940, cost 540, maintenance 90, category `roads_large`). Bus variant `town_new_large_bus`, tram variant `town_new_large_tram_electrified` (also from 1940). Old era: `town_old_large_tram(_electrified)`. Dedicated tram-only track street: `tram/tram_new.street_template.lua` (from 1925).
+
+`laneConfigs` = list **left to right in build direction**. Each lane: `forward` (bool), `width`, `offset`, `height`, `speed` (m/s), `transportModes` (list).
+Large street (total 32 m): sidewalk 3 (height 0.15, offset ±0.15) | 5 (offset ∓0.5) | 4 | 4 ‖ 4 | 4 | 5 | sidewalk 3.
+- Sidewalk lanes: `height = 0.15`, modes `{ "PERSON", "CARGO" }`.
+- Tram variant: tram is on the **outermost** car lanes: `{ "CAR","BUS","TRUCK","TRAM","ELECTRIC_TRAM" }`; inner lanes `{ "CAR","BUS","TRUCK" }`.
+- Bus variant: outer lanes `{ "BUS","TRUCK" }` (no CAR).
+- `offset` shifts the vehicle path inside its lane (vanilla: ±0.5 on 5 m outer lanes, ±0.15 on sidewalks).
+- Tram track + catenary: no separate field; appear on lanes whose modes contain `TRAM`/`ELECTRIC_TRAM`; materials `streetTram`, `streetTramTrack`, `catenary` and the `catenary` block (poles `/assets/streets/tram_pole*.mdl`) in the `.street.lua`. Template fields `catenaryAdd` / `catenaryRemove` point to the electrified/non-electrified twin. Construction edges additionally take `tramTrackType = "NO"|"YES"|"ELECTRIC"`.
+- `busAndTramRight` exists in `StreetTemplate` typedef ("Whether bus and tram lanes are by default on the rightmost lane") but **no vanilla template uses it**.
+- `defaultWithCrosswalk`, `defaultEdgeDecorations` (e.g. trees `::/infrastructure/edge_addons/alley.edge`, barriers `barrier_b.edge`), `priority`, `simBuildable`, `country`, `transportModesStreet` also exist.
+- **Empty-mode lanes** (`transportModes = { }`) exist in vanilla, but only as the **outermost** lanes (highway shoulders `highway_new_large`, airport runways). No vanilla example of an empty lane in the middle.
+- Highway medians are not lanes: large highways are one-way (all lanes `forward = true`), built as two carriageways.
+- Street style material keys: `streetPaving, streetBorder, streetLane, streetArrow, streetStripe, streetStripeMedian, streetBus, streetTram, streetTramTrack, crossingLane, crossingBus, crossingTram, crossingTramTrack, crossingCrosswalk, sidewalkPaving, sidewalkLane, sidewalkBorderInner/Outer, sidewalkCurb, sidewalkWall, catenary, junctionBorder, junctionStripe(Median), goreBorder/goreFill`.
+
+## 4. Street stops (vanilla)
+
+`stations/street/small_stops/small_{old,mid,new}[_twosided].con.lua` + `small_stops.script.lua`.
+- They are **edge objects**: `edgeObject = { snapToStreet = true, catchmentPassengers = true, catchmentAreaRadius = 160, minDistToCrossing = 10 }`.
+- `updateFn` returns `result.streetTerminal = { capacity, passengers, cargoLoad/Unload, wantSymmetric = twoSided, catchmentArea, cargoTransferSpeeds }` and `edgeModels` (the shelter model).
+- Placement data is only `Proposal.EdgeObject { param (0..1 along edge), oneWay, left (side) }` — **no lane index**. The engine picks the lane; there is no way to request an inner lane.
+- Bus and tram use the same stops (category `road_buildings`, filter `passenger`).
+
+Construction-based street stations:
+- `stations/street/underground_station/underground_station.script.lua` (vanilla, from 1970): **the closest vanilla pattern.** Builds tram street edges at both ends with `constructionutil.addEdges(..., "STREET", { type = "::/infrastructure/street/tram/tram_new.street_template", tramTrackType = "YES"|"ELECTRIC", edgeType = "TUNNEL", ... }, false, snapNodes, freeNodes)`, and inside the station uses `laneLists`: two tram vehicle lanes at y = ±2.5 and two PERSON platform lanes at y = ±5 (platforms **outside** the tracks, right of travel direction). Terminals: `{ personEdges = {{laneIdx, edgeIdx}...}, personNodes = ..., vehicleNode = {laneIdx, nodeIdx}, transportModes = {"TRAM","ELECTRIC_TRAM"}, passengers = true }`; `station = { terminals, tag, pool, catchmentAreas }`; `constructionutil.addStationCapacities(sub)`. Uses `result.snapPoint = { transf, snapToBaseEdgeTypes = {"STREET"}, allowSnapToBaseEdgeEnds = true }`.
+- `stations/street/modular_street_station/` (vanilla modular): vehicle lanes come from module `laneLists`; road/tram surfaces are vanilla **meshes** with `_no_tram` / `_no_cat` variants; tram selection via `param_util.makeTramTrackDefaultParam()` / `makeTramTrackElectricParam()`.
+- Street Lab (`hary_street_lab`, mod.io 6505795, read only): `bus_island` = edgeList stubs at both ends + forward-only `laneLists` (outer `CAR,BUS,TRUCK`; inner `BUS,TRUCK,TRAM,ELECTRIC_TRAM`) + PERSON lanes + 2 terminals with `transportModes = {"BUS","TRAM","ELECTRIC_TRAM"}` on the **inner** lanes. Road surface is drawn by its **own mesh** (`.../tram/bus_island/road_tram.mdl`) plus vanilla `::/assets/streets/tram_pole.mdl`. → Mixed bus+tram terminals on inner lanes work in a shipped mod.
+
+Helpers: `::/scripts/construction/constructionutil.lua` (`addEdges`, `addModels`, `addModelsAndGroups`, `addStationCapacities`), `laneutil.lua` (`createLane(curves, modes, speed, width, linkable)`), `modulesutil.lua`. Lane fields: `nodes {pos, tangent, width}`, `transportModes`, `speedLimit`, `linkable`, `forwardOnly`, `needsReservation`, `pedestrianWalkPenalty`.
+
+Wiki says terminal lane refs may use index `-1` for the construction's own `edgeLists`. **No vanilla file does this** → unverified.
+
+## 5. Shelters and stop furniture (vanilla, reference by path)
+
+- Complete stop models: `::/stations/street/small_stops/small_old.mdl` (until 1920), `small_mid.mdl` (1920–1980), `small_new.mdl` (1980+).
+- Pieces in `base/content/assets/stations.zip`: `::/assets/stations/street/shelter_era_{a,b,c}_{l,rep,r}_1.mdl` (left end / repeat / right end), `bench_era_{a,b,c}_{l,rep,r}_1.mdl`, `bus_stop_sign_era_{a,b,c}_1.mdl`, `tickets_era_*.mdl`. Modular station eras: A 1900–1950, B 1950–1990, C 1990+.
+
+## 6. Crosswalks
+
+- Template flag `defaultWithCrosswalk`; style material `crossingCrosswalk` (e.g. `/infrastructure/street/shared/mat/new_crosswalk.mtl`).
+- Crosswalks are **per node**: `BaseNodeConfig.crosswalks : {Entity}` (`api/tealdef/api/engine.d.tl`), editable by the player's Crosswalk Modifier tool (`gui/construction/tools/crosswalk_modifier_tool.res.lua`).
+- Constructions can add PERSON `laneLists`; `linkable = true` lanes auto-connect to nearby sidewalks (underground station entrance lane).
+
+## 7. Construction scripting
+
+- `.con.lua`: `params`, `updateScript`, `createTemplateScript`, `preProcessScript`, `upgradeScript`, `isAffectedByToolScript`, `constructionTemplates` (deprecated), `edgeObject`, `snapping = { road = true }`, `menuCategory` (`road_buildings` for stops, `street_constructions` for roundabouts).
+- Result: `subconstructions[] { models, laneLists, station, groundFaces, terrainAlignmentLists, colliders }`, `edgeLists[] { type, params = { type = <street_template>, tramTrackType }, edges = {{pos, tangent}...}, snapNodes, freeNodes, edgeType, edgeTypeName, alignTerrain }`, `snapPoint`, `cost`, `maintenanceCost`, `streetTerminal`.
+- `isAffectedByToolFn(captureParams, params, conConfigAdd, conConfigRemove)` / `upgradeFn(...)` in the modular street station react to the **tram track / catenary upgrade tool** (`conConfigAdd.tramTrack`, `.tramCatenary`), not to the stop tool.
+- Game-script API: `api.engine.util.replaceSegment(entity, streetTemplate?) : Proposal` (refresh a segment with another template; apply via `makeWorldBuildProposalCmd`). Game scripts = `.gs.lua` + script file (`updateScript`, `handleEventScript`, ...).
+- Replacing a section of an existing street from a construction: no vanilla example found. Vanilla constructions snap to street **ends** (`allowSnapToBaseEdgeEnds`); Street Lab constructions bring their own end stubs. Proposal collision data has `autoRemovalEntity2models`, but whether a construction dropped mid-road auto-removes the street is untested.
+
+## 8. Reference links
+- Docs (unofficial, partly German): https://tf3-docs.transportfever.net/en/guides/mod-structure.html, .../constructions.html, .../infrastructure.html, .../scripting.html
+- Wiki: https://wiki.transportfever3.com/doku.php?id=modding (moddefinition, constructions:basics, constructions:types, infrastructure:tracksstreets, misc:localizations)
+- Repo: https://github.com/hummer98/tpf3-road-tunnel-approach (mod.json with `revision = MAJOR*10000+MINOR*100+PATCH`, strings.json, edges built via `edgeLists` with `tramTrackType`)
