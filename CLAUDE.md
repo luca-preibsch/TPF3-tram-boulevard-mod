@@ -1,0 +1,50 @@
+# Tram Boulevard — Transport Fever 3 mod
+
+A 35 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
+
+**Read first:** [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) (milestones and ground rules), [notes/findings.md](notes/findings.md) (what the game files say, with paths), [notes/decisions.md](notes/decisions.md) (choices and why). Keep both notes files current.
+
+## Working rules
+- The user does all in-game testing. Work milestone by milestone. End each milestone with a numbered test checklist (5–10 steps with expected results) and **stop** for the result.
+- **Never modify game files.** Read them only. Base content is zipped. Extract text files to a scratch folder to read them, e.g. `unzip -qo "<install>/base/content/stations/street.zip" -d <scratch>`.
+- Reuse vanilla models, materials and icons by reference (`::/path`). Don't copy game assets. Other mods (e.g. Street Lab) are for learning only: never copy their code.
+- After every user test, read the log and fix errors before asking for another test.
+- Commit at every milestone and before risky changes. The user confirmed: one bus/tram lane per direction.
+
+## Paths
+| What | Path |
+|---|---|
+| Game | `D:\Spiele\Steam\steamapps\common\Transport Fever 3` |
+| Type definitions | `<game>\api\tealdef\api\type.d.tl`, `<game>\base\tealdef\scripts\construction\construction_util_serialized.d.tl` |
+| Log | `C:\Program Files (x86)\Steam\userdata\<steam-id>\3493540\local\crash_dump\stdout.txt` (filter for `[TramBoulevard]`, `tram_boulevard`, `ERROR`, `Lua`) |
+| Local mods | `...\3493540\local\mods\tram_boulevard_1` is a **directory junction** to `tram_boulevard_1/` in this repo. The game reads the working copy directly, so restart the game or reload the save after changes. |
+| mod.io mods (read only) | `C:\Users\Public\mod.io\10640\mods\<id>\` |
+
+## Repo layout
+```
+tram_boulevard_1/                 the mod (modId "tram_boulevard"; folder keeps the _1 suffix)
+  mod.json                        severityRemove "Critical"
+  strings.json                    en + de; keys used with _("KEY")
+  _metadata/modinfo.json
+  content/infrastructure/street/tram_boulevard/*.street_template.lua   GENERATED
+  content/stations/tram_boulevard/*.con.lua, *.script.lua
+tools/gen_streets.py              generates the street templates (edit this, not the output)
+tools/check_lua.js                Lua syntax check (cd tools && npm install once)
+notes/                            findings + decisions
+```
+
+## Commands
+- Regenerate streets: `python tools/gen_streets.py`
+- Syntax check before every hand-over: `find tram_boulevard_1 -name "*.lua" -print0 | xargs -0 node tools/check_lua.js`
+
+## TF3 facts that bite (details in notes/findings.md)
+- Mods use `mod.json` + `_metadata/modinfo.json` + `content/` + `strings.json` (not TF2's `mod.lua`). Own resources: `tram_boulevard::/path/without/.lua`. Script refs: `tram_boulevard::/stations/tram_boulevard/probe_stop.script@updateFn`.
+- Construction param `defaultIndex` and values passed to `updateFn` are **1-based**.
+- `laneConfigs` run left to right in build direction. Left half is `forward = false`. Sidewalks are `height = 0.15`, `{ "PERSON", "CARGO" }`.
+- Vanilla street stops are edge objects and cannot pick a lane. Our stop is a construction: boulevard stubs as `edgeLists` and the stop body as `laneLists`.
+- Terminals cannot use a specific lane of a construction's own street edges (wiki). They must point at `laneLists`. Lane refs are `{ laneListIndex (0-based), index }`. Node index = unique node along the lane (0-based), edge index = segment.
+- Lanes connect where endpoints coincide exactly. `linkable = true` person lanes connect to nearby sidewalks.
+
+## Status
+- Phase 0: done.
+- Milestone 1: **probe build deployed, waiting for the user's in-game test** (street variants A/B/C + probe stop). Next: pick the buffer-strip variant, then build the real "Tram Boulevard" street (name, era, cost, final look).

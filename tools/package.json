@@ -1,0 +1,6 @@
+{
+  "name": "tram-boulevard-tools",
+  "private": true,
+  "description": "Dev tools: Lua syntax check (npm install, then: node tools/check_lua.js <files>)",
+  "dependencies": { "luaparse": "0.3.1" }
+}

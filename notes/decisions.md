@@ -1,15 +1,24 @@
 # Decisions
 
-## D1 (Phase 0): Mod identity and layout — proposed
-- `modId = "tram_boulevard"`, local folder `tram_boulevard_1` (the `_1` suffix follows the reference repo; docs say the folder name doesn't matter, so verify on first load).
-- Source lives in this git repo under `tram_boulevard_1/`; deploy to `<user data>\mods\tram_boulevard_1` with a directory junction, so the game always reads the working copy.
+## D1 (Phase 0, confirmed by user): Mod identity and layout
+- `modId = "tram_boulevard"`, local folder `tram_boulevard_1` (the `_1` suffix follows the reference repo; docs say the folder name doesn't matter).
+- Source lives in this git repo under `tram_boulevard_1/`. `<user data>\mods\tram_boulevard_1` is a directory junction to it (created 2026-12-01), so the game always reads the working copy.
 - Translations via `strings.json` (en, de).
 - `severityAdd = "None"`, `severityRemove = "Critical"` (removing a street type from a save breaks its segments).
 
 ## D2 (Phase 0): Stop = own construction, not the vanilla stop tool
-Vanilla stops are edge objects with only a `left` side flag; no lane can be chosen. The island stop will be our own construction (underground-station / Street Lab pattern): street edges + `laneLists` + `station.terminals`.
+Vanilla stops are edge objects with only a `left` side flag; no lane can be chosen. The island stop is our own construction (underground-station / Street Lab pattern).
 
-## D3 (Phase 0): Open choices settled by a probe before Milestone 1
-Two things can't be settled from files alone, so the first build is a small probe mod (Milestone 1, step 1):
-1. **Buffer strip**: (A) a middle lane with `transportModes = { }`, (B) a wider bus/tram lane with `offset` pushing the path inwards, (C) a raised PERSON lane (`height = 0.15`) as a permanent curb. Default if A works: A.
-2. **Stop section rendering**: (a) a "stop variant" street template drawn by the engine, terminals referring to edge lanes (`-1` index, a wiki claim with no vanilla example); or (b) `laneLists` for the stop body, with the road surface drawn by vanilla models or ground textures (Street Lab ships its own meshes, which we want to avoid).
+## D3 (M1): Stop body uses laneLists (approach b)
+Wiki (modding:constructions:types): "it is currently not possible to select the lane of streets that are defined by edges in the construction for the vehicle node." So terminals cannot sit on our street edges. The stop body is `laneLists` (car, bus/tram, sidewalk, platform, crosswalk lanes) between two boulevard stubs (`edgeLists`).
+Open: how to draw the road surface, tram track and catenary in the stop body without custom meshes. To investigate in M2: ground faces + vanilla track/pole models, or a decorative no-traffic edge.
+
+## D4 (M1): Probe first
+Probe build with three street variants for the buffer strip:
+- A: middle lane with `transportModes = { }`.
+- B: tram lane 6.5 m wide with `offset = ±1.5` towards the centre (also tests the sign convention of `offset`).
+- C: raised `PERSON` lane (`height = 0.15`).
+Plus a probe stop (stub variant selectable). Default choice if A works: A.
+
+Dimensions (all variants, 35 m): sidewalk 4 | car 3.5 | car 3.5 | buffer 3 | tram/bus 3.5 ‖ tram/bus 3.5 | buffer 3 | car 3.5 | car 3.5 | sidewalk 4. Tram/bus lanes allow `BUS, TRAM, ELECTRIC_TRAM` (no trucks). Car lanes allow `CAR, BUS, TRUCK`.
+Look: vanilla `town_new_large.street` style for now.

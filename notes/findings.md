@@ -99,3 +99,10 @@ Wiki says terminal lane refs may use index `-1` for the construction's own `edge
 - Docs (unofficial, partly German): https://tf3-docs.transportfever.net/en/guides/mod-structure.html, .../constructions.html, .../infrastructure.html, .../scripting.html
 - Wiki: https://wiki.transportfever3.com/doku.php?id=modding (moddefinition, constructions:basics, constructions:types, infrastructure:tracksstreets, misc:localizations)
 - Repo: https://github.com/hummer98/tpf3-road-tunnel-approach (mod.json with `revision = MAJOR*10000+MINOR*100+PATCH`, strings.json, edges built via `edgeLists` with `tramTrackType`)
+
+## 9. Learned while building the M1 probe
+- Construction param `defaultIndex` is **1-based** in TF3 (Street Lab: `defaultIndex = 1` = first value "No"; vanilla scripts index Lua tables with the param directly, e.g. `platformLenghts[params.platformLength]`).
+- laneList references in terminals: first value = 0-based laneList index (underground station comments `-- 0`, `-- 1`...). Second value: for nodes = index of the unique node along the lane (underground: 2-segment tram lane, `vehicleNode = {6, 1}` = middle point); for edges = segment index.
+- Lanes in a construction connect where endpoints coincide exactly (underground station passageway end = platform lane node).
+- Wiki: terminals cannot select a lane of the construction's own street edges ("-1" refs exist, but the vehicle node lands on the first lane, usually a sidewalk). `vehicleNodeOverride` (node id in `result.edgeLists`) exists for terminal groups.
+- `offset` sign: vanilla is symmetric only if offset > 0 means "towards the right of the build direction" (left outer lane -0.5 → outward, right outer +0.5 → outward). Probe B tests this.
