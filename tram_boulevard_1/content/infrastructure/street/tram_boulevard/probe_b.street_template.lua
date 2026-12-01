@@ -50,7 +50,7 @@ return {
 			{
 				forward = false,
 				height = 0,
-				offset = 1.5,
+				offset = -1.5,
 				speed = 16.67,
 				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
 				width = 6.5,
@@ -58,7 +58,7 @@ return {
 			{
 				forward = true,
 				height = 0,
-				offset = -1.5,
+				offset = 1.5,
 				speed = 16.67,
 				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
 				width = 6.5,

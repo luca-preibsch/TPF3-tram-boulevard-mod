@@ -44,8 +44,10 @@ notes/                            findings + decisions
 - Vanilla street stops are edge objects and cannot pick a lane. Our stop is a construction: boulevard stubs as `edgeLists` and the stop body as `laneLists`.
 - Terminals cannot use a specific lane of a construction's own street edges (wiki). They must point at `laneLists`. Lane refs are `{ laneListIndex (0-based), index }`. Node index = unique node along the lane (0-based), edge index = segment.
 - **Crash rule:** every street-template lane except the two outermost must allow vehicles. A lane with `transportModes = { }` or `PERSON` in the middle crashes the game ("Sidewalk in inner lane").
+- Street lane `offset` > 0 shifts the path to the LEFT of the build direction (verified in game).
+- Construction edges much shorter than the street is wide may be dropped silently (10 m stubs of the 35 m street vanished).
 - Lanes connect where endpoints coincide exactly. `linkable = true` person lanes connect to nearby sidewalks.
 
 ## Status
 - Phase 0: done.
-- Milestone 1: **probe build deployed, waiting for the user's in-game test** (variant B + probe stop; A and C crashed or were removed). Next: confirm B in game, then build the real "Tram Boulevard" street (name, era, cost, final look).
+- Milestone 1: **probe build deployed, waiting for the user's in-game test** (variant B works in game; probe 2 = fixed track position + stop with edges through it). Next: confirm probe 2, then build the real "Tram Boulevard" street (name, era, cost, final look).

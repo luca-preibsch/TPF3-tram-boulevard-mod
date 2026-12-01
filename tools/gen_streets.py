@@ -42,8 +42,9 @@ def buffer_empty(forward):
 
 def buffer_offset(forward):
     # Variant B: no buffer lane; tram lane is wider and its path is pushed to the centre.
-    # Hypothesis (vanilla symmetry): offset > 0 = towards the right of the build direction.
-    off = 1.5 if not forward else -1.5
+    # Verified in game (probe test 2): offset > 0 = towards the LEFT of the build direction.
+    # Left half (forward = false) -> negative = inwards; right half -> positive = inwards.
+    off = -1.5 if not forward else 1.5
     return [lane(forward, W_BUFFER + W_TRAM, TRAMBUS, offset=off)]
 
 

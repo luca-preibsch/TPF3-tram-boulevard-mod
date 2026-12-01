@@ -25,3 +25,7 @@ Look: vanilla `town_new_large.street` style for now.
 
 ## D5 (M1, after test 1): Buffer strip = wide tram lane with offset (variant B)
 Variants A and C crash the engine ("Sidewalk in inner lane", see findings §10) and were deleted. The buffer strip is part of a 6.5 m bus/tram lane whose path is shifted 1.5 m towards the centre. Its look (hatching) must come from the street style/materials, not from a separate lane.
+
+## D6 (M1, after test 2): Stop = boulevard edges through the stop + overlay stopping lanes
+The stop's road is three real boulevard edges (20 m stub | stop body | 20 m stub), so the engine draws everything consistently. Each direction gets a stopping laneList lying exactly on the edge's tram lane and joined at the body's end nodes; the terminal sits on that laneList. Platforms are the vanilla 0.3 m platform piece squeezed to 3 m over the outer part of the 6.5 m tram lane. Probe 2 tests: do the edges appear, do vehicles take the overlay lane to stop, do the platform models collide with the construction's own edges.
+Placing the stop into an existing road (collision) is an open M2 issue: options are building it at a road end and continuing from there, or a game script that cuts the road (later).

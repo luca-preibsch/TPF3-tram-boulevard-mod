@@ -111,3 +111,10 @@ Wiki says terminal lane refs may use index `-1` for the construction's own `edge
 Placing PROBE A (middle lane with `transportModes = { }`) crashed in the street-builder preview. stdout.txt:
 `Sidewalk in inner lane` → `StreetShapeFactory.cpp:1042: CreateStreetContext: Assertion 'Valid(result.laneConfigs)' failed` → Fatal error.
 → The engine classifies a lane without vehicle modes as a **sidewalk**, and sidewalks may only be the outermost lanes. The same applies to a middle `PERSON` lane (variant C), so C was removed untested. Only offset-based buffers (variant B) remain.
+
+## 11. M1 probe test 2 (2026-12-01, user screenshots)
+- PROBE B builds, joins vanilla large streets and vanilla tram streets (tram track curves over to our inner lanes). Trams stay on the tram lane, buses use it (not exclusively — fine), cars stayed on car lanes.
+- **`offset` sign: positive = towards the LEFT of the build direction.** With +1.5 (left half) / -1.5 (right half) the tracks moved *outwards* (~4.75 m from centre instead of 1.75 m). Vanilla therefore shifts the 5 m outer lanes inwards and the sidewalk paths outwards.
+- Probe stop: the 10 m boulevard stubs (`edgeLists`) were **silently dropped** (no log error; log only showed our `print`). Street Lab uses its own templates in edgeLists, so the template path is fine; suspected cause: stub too short for a 35 m wide street. Only the shelter models appeared, rotated the wrong way.
+- Dropping the stop onto the middle of an existing boulevard is refused (collision).
+- Vanilla model `::/stations/street/modular_street_station/models/era_c/cntr_nostop.mdl`: 10 m road piece with tram track + catenary mesh and its own lane (`transportNetworkProvider` laneList, BUS/TRUCK/TRAM). `pltfrm_r_rep.mdl`: 10 x 10 x 0.3 m platform piece. `mat4.scaleXYZRotZTransl(vec3 scale, rotZ, vec3 transl)` can squeeze models.
