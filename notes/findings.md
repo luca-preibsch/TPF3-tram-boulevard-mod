@@ -128,3 +128,10 @@ Placing PROBE A (middle lane with `transportModes = { }`) crashed in the street-
 - 3.5 m between tracks looked too narrow; vanilla tram_new has 5 m (lanes 5.5 m, offset ∓0.25 → paths ±2.5).
 - PROBE street could not be connected to the vanilla tram-only street (`tram/tram_new`); other street types connect. Not investigated yet.
 - Edge addons (`*.edge.lua`): `repModel` repeated every `length`, `snapMode = "Side"` with `offset` measured from the street's outer edge (negative = inwards), `defaultEdgeDecorations = { {edge, false}, {edge, true} }` in the template.
+
+## 13. M1 probe test 4 feedback (2026-12-01)
+- 5 m track spacing confirmed. Platform end caps and no extra outer-lane track confirmed (screenshot).
+- Outer car lane looked narrower than the inner one: the style's curb/gutter texture covers part of the outermost lane. Vanilla compensates with 5 m outer lanes and offset 0.5 inwards → copied.
+- Hedge (6 m `hdg_02_6m.mdl`) via edge addon: looks good on straights; rigid pieces overshoot in curves and the rows end at different points on the two sides. Edge addon models are **not bent** along curves.
+- No vanilla flat grass/lawn model exists (searched all asset zips). `streets/tree_bed_new.mdl` / `_old` are 2 x 1 m tree pits without a tree. Grass in the buffer strip would need our own mesh, because street materials are per lane type and the buffer is part of the tram lane.
+- Connections: tram-only street connects to the boulevard but NOT to the probe stop's end; small streets apparently do not connect to the boulevard, but do to the stop. No log entry for refused builds (reason is only shown on screen).

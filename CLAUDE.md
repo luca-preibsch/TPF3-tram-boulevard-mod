@@ -1,6 +1,6 @@
 # Tram Boulevard — Transport Fever 3 mod
 
-A 36 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
+A 38 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
 
 **Read first:** [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) (milestones and ground rules), [notes/findings.md](notes/findings.md) (what the game files say, with paths), [notes/decisions.md](notes/decisions.md) (choices and why). Keep both notes files current.
 
@@ -52,4 +52,4 @@ notes/                            findings + decisions
 
 ## Status
 - Phase 0: done.
-- Milestone 1: **probe build deployed, waiting for the user's in-game test** (probe 3: 36 m section, hedge in the buffer strip, stop fixes). Next: confirm probe 3, then build the real "Tram Boulevard" street (name, era, cost, final look).
+- Milestone 1: **probe build deployed, waiting for the user's in-game test** (probe 4: 38 m vanilla-like car lanes, trees in the buffer strip). Open: small streets not connecting to the boulevard, tram-only street not connecting to the stop end. Next: confirm probe 4, then build the real "Tram Boulevard" street (name, era, cost, final look).

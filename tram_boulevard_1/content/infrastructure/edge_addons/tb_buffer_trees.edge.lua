@@ -1,6 +1,6 @@
 -- Tram Boulevard: row of trees in the 3 m buffer strip between the tram lane and the car lanes.
--- snapMode "Side" measures from the street's outer edge; the 36 m boulevard's edge is 18 m from the
--- centre and the buffer strip centre is 5.5 m from the centre -> offset -12.5 (negative = inwards).
+-- snapMode "Side" measures from the street's outer edge; the 38 m boulevard's edge is 19 m from the
+-- centre and the buffer strip centre is 5.5 m from the centre -> offset -13.5 (negative = inwards).
 function data()
 return {
     availability = { yearFrom = 0, yearTo = 0, },
@@ -17,7 +17,7 @@ return {
     repModel = "::/assets/vegetation/trees/mt_mpl_01/mt_mpl_01.mdl",
     length = 10.0,
     snapMode = "Side",
-    offset = -12.5,
+    offset = -13.5,
     skipSameInParallelStrip = false,
     modelRotation = "RandomXY",
     incompatibleTags = { "tunnel", "decorated", "bridge" },

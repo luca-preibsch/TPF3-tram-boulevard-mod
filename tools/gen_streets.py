@@ -15,10 +15,13 @@ SIDEWALK = ("PERSON", "CARGO")
 CAR = ("CAR", "BUS", "TRUCK")
 TRAMBUS = ("BUS", "TRAM", "ELECTRIC_TRAM")
 
-# Widths (m). Total = 2 * (4 + 3.5 + 3.5 + 7) = 36 m
+# Widths (m). Total = 2 * (3 + 5 + 4 + 7) = 38 m
+# Car lanes and sidewalks copy vanilla town_new_large: the outer car lane is 5 m with its path shifted
+# 0.5 m inwards, because the curb/gutter texture covers part of it (3.5 m looked too narrow in game).
 # The 7 m bus/tram lane holds the 3 m buffer strip (outer part) and the tram path (inner part).
 # Path 2.5 m from the centre -> 5 m between the two tracks, like vanilla tram_new.
-W_SIDEWALK, W_CAR, W_BUFFER, W_TRAM = 4.0, 3.5, 3.0, 4.0
+W_SIDEWALK, W_CAR_OUT, W_CAR_IN, W_BUFFER, W_TRAM = 3.0, 5.0, 4.0, 3.0, 4.0
+CAR_OUT_OFFSET = 0.5
 TRAM_OFFSET = (W_BUFFER + W_TRAM) / 2 - 2.5  # 1.0 m inwards
 
 
@@ -31,8 +34,8 @@ def half(forward, buffer_lanes):
     sw_offset = 0.15 if not forward else -0.15  # vanilla: sidewalk path shifted towards the road
     lanes = [
         lane(forward, W_SIDEWALK, SIDEWALK, height=0.15, offset=sw_offset),
-        lane(forward, W_CAR, CAR),
-        lane(forward, W_CAR, CAR),
+        lane(forward, W_CAR_OUT, CAR, offset=(-CAR_OUT_OFFSET if not forward else CAR_OUT_OFFSET)),
+        lane(forward, W_CAR_IN, CAR),
     ]
     lanes += buffer_lanes(forward)
     return lanes
@@ -129,12 +132,12 @@ MENU = """		menuCategory = {
 		},
 """
 
-HEDGE = "tram_boulevard::/infrastructure/edge_addons/tb_buffer_hedge.edge"
+DEFAULT_DECORATION = "tram_boulevard::/infrastructure/edge_addons/tb_buffer_trees.edge"
 DECORATIONS = """		defaultEdgeDecorations = {
 			{ "%s", false, },
 			{ "%s", true, },
 		},
-""" % (HEDGE, HEDGE)
+""" % (DEFAULT_DECORATION, DEFAULT_DECORATION)
 
 VARIANTS = [
     # file name, string key, buffer function, menu order (None = internal, not in build menu), decorations

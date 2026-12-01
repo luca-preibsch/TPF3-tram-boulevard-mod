@@ -23,13 +23,13 @@ local LENGTHS = { 30, 45, 60, 75 }
 local STUB = 20           -- boulevard stub length (m); 10 m stubs were silently dropped
 local CAP = 0.8           -- platform end cap length (m)
 
--- Cross-section (must match tools/gen_streets.py): sidewalk 4 | car 3.5 | car 3.5 | bus/tram 7 (buffer 3 + 4)
+-- Cross-section (must match tools/gen_streets.py): sidewalk 3 | car 5 | car 4 | bus/tram 7 (buffer 3 + 4) = 19 m per side
 local Y_TRAM = 2.5        -- tram/bus path (5 m between the tracks)
 local Y_PLATFORM_IN = 4.0 -- platform edge on the tram side
 local Y_PLATFORM_OUT = 7.0
 local Y_PLATFORM = (Y_PLATFORM_IN + Y_PLATFORM_OUT) / 2
-local Y_CURB = 14.0       -- inner edge of the sidewalk
-local Y_SIDEWALK = 16.15  -- sidewalk path (lane centre 16, vanilla offset 0.15 outwards)
+local Y_CURB = 16.0       -- inner edge of the sidewalk
+local Y_SIDEWALK = 17.65  -- sidewalk path (lane centre 17.5, vanilla offset 0.15 outwards)
 local Z_PLATFORM = 0.3
 local Z_SIDEWALK = 0.15
 
