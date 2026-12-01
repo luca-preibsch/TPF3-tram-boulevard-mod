@@ -132,3 +132,38 @@ Only proceed past option 1 if it's robust. Report what you found before building
 ## 9. Definition of done (first release)
 
 The street can be built and joined to vanilla roads. Cars stay outside and trams and buses stay inside. The island stop can be placed, serves both directions with boarding on the right, and has working crosswalks and the optional shelter. Lines run through it without errors in `stdout.txt`, and a save survives reload.
+
+## 10. Side project, Milestone S: "Tram Island Stop" for normal streets (separate mod)
+
+Added 2026-12-02 after the M1 probe showed the island stop works (trams and buses stop, passengers board from the platform side).
+
+**Goal:** a separate mod with its own `modId` (proposal: `tram_island_stop`, folder `tram_island_stop_1`) that places a tram/bus island stop **into ordinary vanilla streets**. It does not depend on the Tram Boulevard mod. Both mods are developed in this repo. The stop code is our own, so it can be shared by copying it into each mod or by a small shared script folder that is copied at build time.
+
+**Start after Milestone 2**, because it reuses M2's stop construction (cut-in placement, crosswalks, parameters).
+
+### Features
+1. **Connects to normal streets of all sizes:** small, medium and large town streets, with and without tram, at both ends. Today a small street at the probe stop's end gives "Bau nicht möglich", while medium and large streets connect.
+2. **Variants by street size:**
+   - 4-lane street: one car lane per direction passes the stop.
+   - 6-lane street: two car lanes per direction pass the stop.
+   - Maybe a 2-lane street, where cars pass between the platforms or wait behind the tram (investigate what looks sensible).
+3. **Transition into the stop:** today the lane that becomes the platform simply runs into the platform end. Wanted: a proper taper where that lane ends, with road markings for a lane end and an enforced merge. Investigate:
+   - whether the lane count can change at a node of the construction's own edges (the engine handles different lane counts at junctions);
+   - the highway style's `goreBorder` / `goreFill` hatching, which vanilla draws at merges;
+   - arrow markings (`streetArrow`, `arrowIndices`);
+   - a short transition street template where the outer lane narrows.
+4. **"Umkehrweiche" (crossover) option:** a switch between the two tram tracks at one or both ends, so trams can change direction there. Investigate first:
+   - how TF3 trams reverse: do they need a loop, or can bidirectional trams reverse at a crossover or a dead end?
+   - whether a crossover can be built as the construction's own lanes (`laneLists` between the two tram lanes) or as a junction of edges.
+5. **Rendered crosswalk** at the stop ends (painted zebra, not just an invisible path). Investigate node crosswalk config (`BaseNodeConfig.crosswalks`) for construction nodes, and decal-like vanilla models.
+6. **Platform furniture:** benches and a fence towards the car lanes (vanilla `::/assets/stations/street/bench_era_*`, fence assets to be found), and an era-matched shelter (`small_old` / `small_mid` / `small_new` or the `shelter_era_*` pieces).
+7. **Placement into an existing street** (cut-in), shared with M2.
+
+### Test checklist for S (to hand over when done)
+1. Place the stop into a small, a medium and a large vanilla street, each with and without tram. Expected: it connects at both ends.
+2. Drive cars through each variant. Expected: cars merge before the stop and use the right lanes; no vehicles drive through the platforms.
+3. Look at the transition. Expected: lane-end markings before the stop.
+4. Run a tram line that reverses at a stop with a crossover. Expected: the tram changes track and returns.
+5. Pedestrians use the painted crosswalk to reach the platforms.
+6. Benches, fence and shelter appear on the platforms and match the era.
+7. Save, reload, and remove the stop. Expected: the street can be rebuilt cleanly.

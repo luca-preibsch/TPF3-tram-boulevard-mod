@@ -37,3 +37,9 @@ The buffer strip gets a default edge decoration (low hedge, `tb_buffer_hedge.edg
 ## D8 (M1, after test 4): 38 m, vanilla car lanes, trees by default
 sidewalk 3 | car 5 (offset 0.5 inwards) | car 4 | bus/tram 7 per side = 38 m. Matches vanilla town_new_large for everything outside the bus/tram lane.
 Default buffer decoration = tree row (`tb_buffer_trees.edge`, point-like, works in curves). Hedge kept as option in 3 m pieces. Grass strip = later (custom mesh), user's preferred look.
+
+## D9 (M1, after test 5): Buffer strip = low curb by default
+Default decoration is a 1 m low curb (`tb_buffer_curb.edge`, wrapper model `tb_curb_1m.mdl`) along the car side of the buffer strip, 7.12 m from the centre. Trees and hedge stay as options in the road tools.
+
+## D10 (2026-12-02): Side project "Tram Island Stop" as its own mod
+The user asked for the island stop as a separate mod for ordinary streets (plan §10, Milestone S): connects to all street sizes, 4- and 6-lane variants, lane-end transition, optional crossover ("Umkehrweiche"), painted crosswalk, furniture. It starts after M2 and reuses its stop construction.

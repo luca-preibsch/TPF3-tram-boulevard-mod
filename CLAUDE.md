@@ -2,7 +2,7 @@
 
 A 38 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
 
-**Read first:** [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) (milestones and ground rules), [notes/findings.md](notes/findings.md) (what the game files say, with paths), [notes/decisions.md](notes/decisions.md) (choices and why). Keep both notes files current.
+**Read first:** [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) (milestones and ground rules; §10 = side project "Tram Island Stop", a separate mod), [notes/findings.md](notes/findings.md) (what the game files say, with paths), [notes/decisions.md](notes/decisions.md) (choices and why). Keep both notes files current.
 
 ## Working rules
 - The user does all in-game testing. Work milestone by milestone. End each milestone with a numbered test checklist (5–10 steps with expected results) and **stop** for the result.
@@ -48,8 +48,10 @@ notes/                            findings + decisions
 - Construction edges much shorter than the street is wide may be dropped silently (10 m stubs of the 35 m street vanished).
 - Construction edges: use `tramTrackType = "NO"` with our templates; `"ELECTRIC"` adds extra track on the outer lanes.
 - Platform person lanes: the track must be on the LEFT of the lane direction, at platform height (z = 0.3).
+- Edge addons (`*.edge.lua`) align a model's x axis with the street, are not bent in curves, and `offset` is measured from the street's outer edge (negative = inwards). Only one decoration per side.
 - Lanes connect where endpoints coincide exactly. `linkable = true` person lanes connect to nearby sidewalks.
 
 ## Status
 - Phase 0: done.
-- Milestone 1: **probe build deployed, waiting for the user's in-game test** (probe 4: 38 m vanilla-like car lanes, trees in the buffer strip). Open: small streets not connecting to the boulevard, tram-only street not connecting to the stop end. Next: confirm probe 4, then build the real "Tram Boulevard" street (name, era, cost, final look).
+- Milestone 1: **probe 5 deployed, waiting for the user's in-game test** (low curb as the buffer decoration). Street and stop are confirmed working: 38 m, tracks 5 m apart, trams/buses stop, passengers board. Next: confirm the curb, then finalize M1 (rename `probe_b` to the real street, name, era, cost; the test save will lose its probe streets).
+- Side project "Tram Island Stop" (plan §10): planned, starts after M2.

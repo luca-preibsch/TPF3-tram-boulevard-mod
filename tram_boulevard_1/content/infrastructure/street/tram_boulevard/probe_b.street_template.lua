@@ -10,8 +10,8 @@ return {
 		cost = 620,
 		defaultWithCrosswalk = true,
 		defaultEdgeDecorations = {
-			{ "tram_boulevard::/infrastructure/edge_addons/tb_buffer_trees.edge", false, },
-			{ "tram_boulevard::/infrastructure/edge_addons/tb_buffer_trees.edge", true, },
+			{ "tram_boulevard::/infrastructure/edge_addons/tb_buffer_curb.edge", false, },
+			{ "tram_boulevard::/infrastructure/edge_addons/tb_buffer_curb.edge", true, },
 		},
 		description = {
 			description = _("TB_PROBE_B_DESC"),

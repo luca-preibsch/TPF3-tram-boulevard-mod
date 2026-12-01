@@ -1,0 +1,37 @@
+-- 1 m low curb for the buffer strip edge. Wrapper around the vanilla modular street station curb mesh
+-- (referenced, not copied), turned 90 deg so it runs along x: edge addons align a model's x axis with the street.
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 0.5, 0.120785, 0.139838, },
+			bbMin = { -0.5, -0.120785, 0, },
+		},
+		collider = {
+			params = {
+				halfExtents = { 0.5, 0.120785, 0.069919, },
+			},
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+			type = "BOX",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "/stations/street/modular_street_station/models/shared/mat/streetstation_perron_border.mtl", },
+							mesh = "/stations/street/modular_street_station/models/era_c/msh/border_straight_1m_lod0.msh",
+							name = "tb_curb_1m",
+							transf = { 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 300,
+			},
+		},
+		metadata = { },
+		version = 2,
+	}
+end

@@ -9,7 +9,9 @@
         "TB_EDGE_HEDGE_NAME": "Boulevard buffer: hedge",
         "TB_EDGE_HEDGE_DESC": "Low hedge in the strip between tram lane and car lanes of the Tram Boulevard.",
         "TB_EDGE_TREES_NAME": "Boulevard buffer: trees",
-        "TB_EDGE_TREES_DESC": "Trees in the strip between tram lane and car lanes of the Tram Boulevard."
+        "TB_EDGE_TREES_DESC": "Trees in the strip between tram lane and car lanes of the Tram Boulevard.",
+        "TB_EDGE_CURB_NAME": "Boulevard buffer: curb",
+        "TB_EDGE_CURB_DESC": "Low curb separating the tram/bus lane from the car lanes of the Tram Boulevard."
     },
     "de": {
         "TB_PROBE_B_NAME": "Straßenbahn-Boulevard TEST B (breite Tramspur)",
@@ -21,6 +23,8 @@
         "TB_EDGE_HEDGE_NAME": "Boulevard-Puffer: Hecke",
         "TB_EDGE_HEDGE_DESC": "Niedrige Hecke im Streifen zwischen Tramspur und Autospuren des Straßenbahn-Boulevards.",
         "TB_EDGE_TREES_NAME": "Boulevard-Puffer: Bäume",
-        "TB_EDGE_TREES_DESC": "Bäume im Streifen zwischen Tramspur und Autospuren des Straßenbahn-Boulevards."
+        "TB_EDGE_TREES_DESC": "Bäume im Streifen zwischen Tramspur und Autospuren des Straßenbahn-Boulevards.",
+        "TB_EDGE_CURB_NAME": "Boulevard-Puffer: Bordstein",
+        "TB_EDGE_CURB_DESC": "Niedriger Bordstein zwischen Tram-/Busspur und Autospuren des Straßenbahn-Boulevards."
     }
 }

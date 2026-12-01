@@ -135,3 +135,9 @@ Placing PROBE A (middle lane with `transportModes = { }`) crashed in the street-
 - Hedge (6 m `hdg_02_6m.mdl`) via edge addon: looks good on straights; rigid pieces overshoot in curves and the rows end at different points on the two sides. Edge addon models are **not bent** along curves.
 - No vanilla flat grass/lawn model exists (searched all asset zips). `streets/tree_bed_new.mdl` / `_old` are 2 x 1 m tree pits without a tree. Grass in the buffer strip would need our own mesh, because street materials are per lane type and the buffer is part of the tram lane.
 - Connections: tram-only street connects to the boulevard but NOT to the probe stop's end; small streets apparently do not connect to the boulevard, but do to the stop. No log entry for refused builds (reason is only shown on screen).
+
+## 14. M1 probe test 5 feedback (2026-12-02)
+- 38 m cross-section looks right (car lanes equal). Stop works: trams and buses stop, **passengers board** at the island platforms. Placing the stop between boulevard and vanilla streets works.
+- Trees as buffer decoration read as "trees on the road"; hedge in 3 m pieces better but still imperfect in curves. User wants the buffer marked as "not a lane": solid line or low curb.
+- Small street at the probe stop's end: "Bau nicht möglich"; medium/large streets connect. The boulevard itself connects to all street types (incl. small).
+- Edge addons align the model's **x axis** with the street (hedge and barrier models are long in x). Vanilla station curb `.../modular_street_station/models/era_c/border_straight_1m.mdl` is long in y (1 m x 0.24 m x 0.14 m), so we wrap its mesh (`.../era_c/msh/border_straight_1m_lod0.msh`, material `.../models/shared/mat/streetstation_perron_border.mtl`) in our own `tb_curb_1m.mdl` turned 90°.

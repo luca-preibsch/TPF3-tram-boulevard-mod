@@ -132,7 +132,7 @@ MENU = """		menuCategory = {
 		},
 """
 
-DEFAULT_DECORATION = "tram_boulevard::/infrastructure/edge_addons/tb_buffer_trees.edge"
+DEFAULT_DECORATION = "tram_boulevard::/infrastructure/edge_addons/tb_buffer_curb.edge"
 DECORATIONS = """		defaultEdgeDecorations = {
 			{ "%s", false, },
 			{ "%s", true, },
