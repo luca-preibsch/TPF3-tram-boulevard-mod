@@ -15,8 +15,11 @@ SIDEWALK = ("PERSON", "CARGO")
 CAR = ("CAR", "BUS", "TRUCK")
 TRAMBUS = ("BUS", "TRAM", "ELECTRIC_TRAM")
 
-# Widths (m). Total = 2 * (4 + 3.5 + 3.5 + 3 + 3.5) = 35 m
-W_SIDEWALK, W_CAR, W_BUFFER, W_TRAM = 4.0, 3.5, 3.0, 3.5
+# Widths (m). Total = 2 * (4 + 3.5 + 3.5 + 7) = 36 m
+# The 7 m bus/tram lane holds the 3 m buffer strip (outer part) and the tram path (inner part).
+# Path 2.5 m from the centre -> 5 m between the two tracks, like vanilla tram_new.
+W_SIDEWALK, W_CAR, W_BUFFER, W_TRAM = 4.0, 3.5, 3.0, 4.0
+TRAM_OFFSET = (W_BUFFER + W_TRAM) / 2 - 2.5  # 1.0 m inwards
 
 
 def lane(forward, width, modes, height=0.0, offset=0.0):
@@ -44,7 +47,7 @@ def buffer_offset(forward):
     # Variant B: no buffer lane; tram lane is wider and its path is pushed to the centre.
     # Verified in game (probe test 2): offset > 0 = towards the LEFT of the build direction.
     # Left half (forward = false) -> negative = inwards; right half -> positive = inwards.
-    off = -1.5 if not forward else 1.5
+    off = -TRAM_OFFSET if not forward else TRAM_OFFSET
     return [lane(forward, W_BUFFER + W_TRAM, TRAMBUS, offset=off)]
 
 
@@ -84,7 +87,7 @@ return {
 		borderGroundTex = "::/infrastructure/street/shared/town_street_border.gtex",
 		cost = %(cost)d,
 		defaultWithCrosswalk = true,
-		description = {
+%(decorations)s		description = {
 			description = _("%(key)s_DESC"),
 			icon = "::/infrastructure/street/town/town_new_large_tram_electrified.tga",
 			name = _("%(key)s_NAME"),
@@ -100,16 +103,7 @@ return {
 		laneConfigs = {
 %(lanes)s		},
 		maintenanceCost = %(maint)d,
-		menuCategory = {
-			categories = {
-				{
-					category = "roads_large",
-					filterCategories = { },
-					order = %(order)d,
-				},
-			},
-		},
-		modifiers = {
+%(menu)s		modifiers = {
 			maxSpeedModifier = 0,
 			noiseModifier = 0,
 			pollutionModifier = 0,
@@ -124,22 +118,44 @@ return {
 end
 """
 
+MENU = """		menuCategory = {
+			categories = {
+				{
+					category = "roads_large",
+					filterCategories = { },
+					order = %d,
+				},
+			},
+		},
+"""
+
+HEDGE = "tram_boulevard::/infrastructure/edge_addons/tb_buffer_hedge.edge"
+DECORATIONS = """		defaultEdgeDecorations = {
+			{ "%s", false, },
+			{ "%s", true, },
+		},
+""" % (HEDGE, HEDGE)
+
 VARIANTS = [
-    # file name, string key, buffer function, menu order
+    # file name, string key, buffer function, menu order (None = internal, not in build menu), decorations
     # buffer_empty (A) and buffer_curb (C) CRASH the game: lanes without vehicle modes count as
     # sidewalks, and the engine asserts "Sidewalk in inner lane" -> Valid(result.laneConfigs).
     # Never generate a middle lane without vehicle modes or with PERSON.
-    ("probe_b", "TB_PROBE_B", buffer_offset, 9102),
+    ("probe_b", "TB_PROBE_B", buffer_offset, 9102, True),
+    # Stop section used inside the island stop construction: same lanes, no buffer decoration
+    ("probe_b_stop", "TB_PROBE_B", buffer_offset, None, False),
 ]
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, key, fn, order in VARIANTS:
+    for name, key, fn, order, decorated in VARIANTS:
         lanes = full(fn)
         total = sum(l["width"] for l in lanes)
         text = TEMPLATE % dict(
-            year=1900, cost=620, maint=100, key=key, order=order,
+            year=1900, cost=620, maint=100, key=key,
+            menu=(MENU % order) if order else "",
+            decorations=DECORATIONS if decorated else "",
             style="::/infrastructure/street/town/town_new_large.street",
             lanes="".join(lua_lane(l) for l in lanes),
         )

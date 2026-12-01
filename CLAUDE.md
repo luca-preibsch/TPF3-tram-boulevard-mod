@@ -1,6 +1,6 @@
 # Tram Boulevard — Transport Fever 3 mod
 
-A 35 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
+A 36 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
 
 **Read first:** [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) (milestones and ground rules), [notes/findings.md](notes/findings.md) (what the game files say, with paths), [notes/decisions.md](notes/decisions.md) (choices and why). Keep both notes files current.
 
@@ -46,8 +46,10 @@ notes/                            findings + decisions
 - **Crash rule:** every street-template lane except the two outermost must allow vehicles. A lane with `transportModes = { }` or `PERSON` in the middle crashes the game ("Sidewalk in inner lane").
 - Street lane `offset` > 0 shifts the path to the LEFT of the build direction (verified in game).
 - Construction edges much shorter than the street is wide may be dropped silently (10 m stubs of the 35 m street vanished).
+- Construction edges: use `tramTrackType = "NO"` with our templates; `"ELECTRIC"` adds extra track on the outer lanes.
+- Platform person lanes: the track must be on the LEFT of the lane direction, at platform height (z = 0.3).
 - Lanes connect where endpoints coincide exactly. `linkable = true` person lanes connect to nearby sidewalks.
 
 ## Status
 - Phase 0: done.
-- Milestone 1: **probe build deployed, waiting for the user's in-game test** (variant B works in game; probe 2 = fixed track position + stop with edges through it). Next: confirm probe 2, then build the real "Tram Boulevard" street (name, era, cost, final look).
+- Milestone 1: **probe build deployed, waiting for the user's in-game test** (probe 3: 36 m section, hedge in the buffer strip, stop fixes). Next: confirm probe 3, then build the real "Tram Boulevard" street (name, era, cost, final look).

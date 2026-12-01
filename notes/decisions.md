@@ -29,3 +29,7 @@ Variants A and C crash the engine ("Sidewalk in inner lane", see findings §10) 
 ## D6 (M1, after test 2): Stop = boulevard edges through the stop + overlay stopping lanes
 The stop's road is three real boulevard edges (20 m stub | stop body | 20 m stub), so the engine draws everything consistently. Each direction gets a stopping laneList lying exactly on the edge's tram lane and joined at the body's end nodes; the terminal sits on that laneList. Platforms are the vanilla 0.3 m platform piece squeezed to 3 m over the outer part of the 6.5 m tram lane. Probe 2 tests: do the edges appear, do vehicles take the overlay lane to stop, do the platform models collide with the construction's own edges.
 Placing the stop into an existing road (collision) is an open M2 issue: options are building it at a road end and continuing from there, or a game script that cuts the road (later).
+
+## D7 (M1, after test 3): 36 m cross-section, buffer strip decorated
+sidewalk 4 | car 3.5 | car 3.5 | bus/tram 7 ‖ bus/tram 7 | car 3.5 | car 3.5 | sidewalk 4. The 7 m bus/tram lane has its path 2.5 m from the centre (offset 1.0 inwards), so tracks are 5 m apart like vanilla tram_new; its outer 3 m is the buffer strip / platform.
+The buffer strip gets a default edge decoration (low hedge, `tb_buffer_hedge.edge`); `tb_buffer_trees.edge` is offered in the road tools for comparison. The stop uses an undecorated twin template (`probe_b_stop`, not in the menu).

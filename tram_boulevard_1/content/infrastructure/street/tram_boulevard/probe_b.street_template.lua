@@ -9,6 +9,10 @@ return {
 		borderGroundTex = "::/infrastructure/street/shared/town_street_border.gtex",
 		cost = 620,
 		defaultWithCrosswalk = true,
+		defaultEdgeDecorations = {
+			{ "tram_boulevard::/infrastructure/edge_addons/tb_buffer_hedge.edge", false, },
+			{ "tram_boulevard::/infrastructure/edge_addons/tb_buffer_hedge.edge", true, },
+		},
 		description = {
 			description = _("TB_PROBE_B_DESC"),
 			icon = "::/infrastructure/street/town/town_new_large_tram_electrified.tga",
@@ -50,18 +54,18 @@ return {
 			{
 				forward = false,
 				height = 0,
-				offset = -1.5,
+				offset = -1,
 				speed = 16.67,
 				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
-				width = 6.5,
+				width = 7,
 			},
 			{
 				forward = true,
 				height = 0,
-				offset = 1.5,
+				offset = 1,
 				speed = 16.67,
 				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
-				width = 6.5,
+				width = 7,
 			},
 			{
 				forward = true,

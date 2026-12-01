@@ -50,6 +50,10 @@ return {
 			displayMode = "Horizontal",
 		},
 	},
+	isAffectedByToolScript = {
+		fileName = "tram_boulevard::/stations/tram_boulevard/probe_stop.script@isAffectedByToolFn",
+		params = {},
+	},
 	updateScript = {
 		fileName = "tram_boulevard::/stations/tram_boulevard/probe_stop.script@updateFn",
 		params = {},

@@ -118,3 +118,13 @@ Placing PROBE A (middle lane with `transportModes = { }`) crashed in the street-
 - Probe stop: the 10 m boulevard stubs (`edgeLists`) were **silently dropped** (no log error; log only showed our `print`). Street Lab uses its own templates in edgeLists, so the template path is fine; suspected cause: stub too short for a 35 m wide street. Only the shelter models appeared, rotated the wrong way.
 - Dropping the stop onto the middle of an existing boulevard is refused (collision).
 - Vanilla model `::/stations/street/modular_street_station/models/era_c/cntr_nostop.mdl`: 10 m road piece with tram track + catenary mesh and its own lane (`transportNetworkProvider` laneList, BUS/TRUCK/TRAM). `pltfrm_r_rep.mdl`: 10 x 10 x 0.3 m platform piece. `mat4.scaleXYZRotZTransl(vec3 scale, rotZ, vec3 transl)` can squeeze models.
+
+## 12. M1 probe test 3 feedback (2026-12-01)
+- Stop with edges through it works: road, tracks, catenary drawn by the engine; buses and trams stop at the overlay lanes; length change works; people reach the platform.
+- `tramTrackType = "ELECTRIC"` on construction edges **adds tram track to the outer lanes** (like the vanilla tram-track tool), even when the template already has tram lanes. Use `"NO"` for our template.
+- Removing that track with the in-game tool crashed: `TransportNetworkSystem.cpp:635 EntityToBeRemoved: Assertion 'AreAllNodesEmpty(...)'` (log copy in `crash_dump\<id>_1.txt`; stdout.txt is overwritten on next start). Mitigation: `isAffectedByToolScript` returning false.
+- Waiting people faced away from the track on one platform. Vanilla underground station: platform lane direction has the track on its **left**. Person lanes were at z = 0 and clipped through the 0.3 m platform.
+- `pltfrm_r_rep.mdl` has no end faces; ends are separate 0.8 m caps `pltfrm_r_btm.mdl` (model y -5..-5.8) / `pltfrm_r_top.mdl` (5..5.8).
+- 3.5 m between tracks looked too narrow; vanilla tram_new has 5 m (lanes 5.5 m, offset ∓0.25 → paths ±2.5).
+- PROBE street could not be connected to the vanilla tram-only street (`tram/tram_new`); other street types connect. Not investigated yet.
+- Edge addons (`*.edge.lua`): `repModel` repeated every `length`, `snapMode = "Side"` with `offset` measured from the street's outer edge (negative = inwards), `defaultEdgeDecorations = { {edge, false}, {edge, true} }` in the template.

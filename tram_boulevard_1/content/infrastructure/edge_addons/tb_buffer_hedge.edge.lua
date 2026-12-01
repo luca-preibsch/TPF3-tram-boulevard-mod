@@ -1,0 +1,30 @@
+-- Tram Boulevard: row of hedge in the 3 m buffer strip between the tram lane and the car lanes.
+-- snapMode "Side" measures from the street's outer edge; the 36 m boulevard's edge is 18 m from the
+-- centre and the buffer strip centre is 5.5 m from the centre -> offset -12.5 (negative = inwards).
+function data()
+return {
+    availability = { yearFrom = 0, yearTo = 0, },
+    cost = { price = 100, priceScale = 1, },
+    maintenance = { runningCosts = 10, },
+    desc = {
+        icon = "::/infrastructure/edge_addons/alley.tga",
+        previewIcon = "::/infrastructure/edge_addons/alley_preview.tga",
+        name = _("TB_EDGE_HEDGE_NAME"),
+        description = _("TB_EDGE_HEDGE_DESC"),
+    },
+    categoryList = { categories = { "alley" } },
+    builderAudioRes = "::/gui/construction/sound/tool_edge_alley.builder_audio",
+    repModel = "::/assets/buildings/res/hedges/hdg_02_6m.mdl",
+    length = 6.0,
+    snapMode = "Side",
+    offset = -12.5,
+    skipSameInParallelStrip = false,
+
+    incompatibleTags = { "tunnel", "decorated", "bridge" },
+    requiredTags = { "withSidewalk" },
+    order = 901,
+    menuCategory = { categories = { { category = "roads_tools", order = 901, }, } },
+    modifiers = { noiseModifier = -0.10, pollutionModifier = -0.50, maxSpeedModifier = 0, },
+    preventParcels = false,
+}
+end
