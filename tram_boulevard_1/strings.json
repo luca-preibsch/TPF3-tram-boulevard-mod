@@ -1,28 +1,18 @@
 {
     "en": {
-        "TB_PROBE_A_NAME": "Tram Boulevard PROBE A (empty buffer lane)",
-        "TB_PROBE_A_DESC": "Test street. Buffer strip is a lane no vehicle may use.",
         "TB_PROBE_B_NAME": "Tram Boulevard PROBE B (wide tram lane)",
         "TB_PROBE_B_DESC": "Test street. No buffer lane; the tram lane is wider and its track is shifted to the centre.",
-        "TB_PROBE_C_NAME": "Tram Boulevard PROBE C (raised strip)",
-        "TB_PROBE_C_DESC": "Test street. Buffer strip is a raised walkway.",
         "TB_PROBE_STOP_NAME": "Tram Boulevard PROBE stop",
         "TB_PROBE_STOP_DESC": "Test island stop for the Tram Boulevard probe streets.",
         "TB_STOP_NAME_PREFIX": "{townName} Boulevard",
-        "TB_PARAM_STUB": "Street variant",
         "TB_PARAM_LENGTH": "Platform length"
     },
     "de": {
-        "TB_PROBE_A_NAME": "Straßenbahn-Boulevard TEST A (leere Pufferspur)",
-        "TB_PROBE_A_DESC": "Teststraße. Der Pufferstreifen ist eine Spur ohne Fahrzeuge.",
         "TB_PROBE_B_NAME": "Straßenbahn-Boulevard TEST B (breite Tramspur)",
         "TB_PROBE_B_DESC": "Teststraße. Keine Pufferspur; die Tramspur ist breiter und das Gleis zur Mitte verschoben.",
-        "TB_PROBE_C_NAME": "Straßenbahn-Boulevard TEST C (erhöhter Streifen)",
-        "TB_PROBE_C_DESC": "Teststraße. Der Pufferstreifen ist ein erhöhter Gehweg.",
         "TB_PROBE_STOP_NAME": "Straßenbahn-Boulevard TEST-Haltestelle",
         "TB_PROBE_STOP_DESC": "Test-Inselhaltestelle für die Boulevard-Teststraßen.",
         "TB_STOP_NAME_PREFIX": "{townName} Boulevard",
-        "TB_PARAM_STUB": "Straßenvariante",
         "TB_PARAM_LENGTH": "Bahnsteiglänge"
     }
 }

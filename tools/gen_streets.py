@@ -125,9 +125,10 @@ end
 
 VARIANTS = [
     # file name, string key, buffer function, menu order
-    ("probe_a", "TB_PROBE_A", buffer_empty, 9101),
+    # buffer_empty (A) and buffer_curb (C) CRASH the game: lanes without vehicle modes count as
+    # sidewalks, and the engine asserts "Sidewalk in inner lane" -> Valid(result.laneConfigs).
+    # Never generate a middle lane without vehicle modes or with PERSON.
     ("probe_b", "TB_PROBE_B", buffer_offset, 9102),
-    ("probe_c", "TB_PROBE_C", buffer_curb, 9103),
 ]
 
 

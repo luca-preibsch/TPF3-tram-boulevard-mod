@@ -42,14 +42,6 @@ return {
 	snapping = { rail = false, road = true, water = false, },
 	params = {
 		{
-			key = "tb_stub",
-			name = _("TB_PARAM_STUB"),
-			values = { "A", "B", "C", },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
 			key = "tb_length",
 			name = _("TB_PARAM_LENGTH"),
 			values = { "30 m", "45 m", "60 m", "75 m", },

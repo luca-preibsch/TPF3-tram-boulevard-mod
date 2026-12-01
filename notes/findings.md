@@ -106,3 +106,8 @@ Wiki says terminal lane refs may use index `-1` for the construction's own `edge
 - Lanes in a construction connect where endpoints coincide exactly (underground station passageway end = platform lane node).
 - Wiki: terminals cannot select a lane of the construction's own street edges ("-1" refs exist, but the vehicle node lands on the first lane, usually a sidewalk). `vehicleNodeOverride` (node id in `result.edgeLists`) exists for terminal groups.
 - `offset` sign: vanilla is symmetric only if offset > 0 means "towards the right of the build direction" (left outer lane -0.5 → outward, right outer +0.5 → outward). Probe B tests this.
+
+## 10. M1 probe test 1 (2026-12-01): variant A crashes the game
+Placing PROBE A (middle lane with `transportModes = { }`) crashed in the street-builder preview. stdout.txt:
+`Sidewalk in inner lane` → `StreetShapeFactory.cpp:1042: CreateStreetContext: Assertion 'Valid(result.laneConfigs)' failed` → Fatal error.
+→ The engine classifies a lane without vehicle modes as a **sidewalk**, and sidewalks may only be the outermost lanes. The same applies to a middle `PERSON` lane (variant C), so C was removed untested. Only offset-based buffers (variant B) remain.

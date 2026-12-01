@@ -22,3 +22,6 @@ Plus a probe stop (stub variant selectable). Default choice if A works: A.
 
 Dimensions (all variants, 35 m): sidewalk 4 | car 3.5 | car 3.5 | buffer 3 | tram/bus 3.5 ‖ tram/bus 3.5 | buffer 3 | car 3.5 | car 3.5 | sidewalk 4. Tram/bus lanes allow `BUS, TRAM, ELECTRIC_TRAM` (no trucks). Car lanes allow `CAR, BUS, TRUCK`.
 Look: vanilla `town_new_large.street` style for now.
+
+## D5 (M1, after test 1): Buffer strip = wide tram lane with offset (variant B)
+Variants A and C crash the engine ("Sidewalk in inner lane", see findings §10) and were deleted. The buffer strip is part of a 6.5 m bus/tram lane whose path is shifted 1.5 m towards the centre. Its look (hatching) must come from the street style/materials, not from a separate lane.

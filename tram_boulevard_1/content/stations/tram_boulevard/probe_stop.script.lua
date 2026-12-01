@@ -7,11 +7,7 @@ local vec3 = require "::/scripts/vec3.tl"
 local laneutil = require "::/scripts/construction/laneutil.lua"
 local constructionutil = require "::/scripts/construction/constructionutil.lua"
 
-local STUB_TEMPLATES = {
-	"tram_boulevard::/infrastructure/street/tram_boulevard/probe_a.street_template",
-	"tram_boulevard::/infrastructure/street/tram_boulevard/probe_b.street_template",
-	"tram_boulevard::/infrastructure/street/tram_boulevard/probe_c.street_template",
-}
+local STUB_TEMPLATE = "tram_boulevard::/infrastructure/street/tram_boulevard/probe_b.street_template"
 local LENGTHS = { 30, 45, 60, 75 }
 local STUB = 10           -- length of each boulevard stub (m)
 
@@ -47,12 +43,11 @@ end
 function data()
 return {
 	updateFn = function(captureParams, params)
-		local stubIndex = params.tb_stub or 1
 		local length = LENGTHS[params.tb_length or 2] or 45
 		local h = length / 2
 		local x0 = -h + 3 -- crosswalk position (start end)
 
-		print(string.format("[TramBoulevard] probe stop update: stub=%d length=%d", stubIndex, length))
+		print(string.format("[TramBoulevard] probe stop update: length=%d", length))
 
 		local result = {}
 		result.subconstructions = {}
@@ -61,7 +56,7 @@ return {
 		constructionutil.addEdges(
 			{ { p(-h - STUB, 0), p(-h, 0) }, { p(h, 0), p(h + STUB, 0) } },
 			result, "STREET",
-			{ type = STUB_TEMPLATES[stubIndex] or STUB_TEMPLATES[1], tramTrackType = "ELECTRIC" },
+			{ type = STUB_TEMPLATE, tramTrackType = "ELECTRIC" },
 			false, { 0, 3 }, { 0, 3 })
 
 		local sub = { laneLists = {}, models = {} }

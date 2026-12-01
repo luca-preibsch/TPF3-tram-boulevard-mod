@@ -43,8 +43,9 @@ notes/                            findings + decisions
 - `laneConfigs` run left to right in build direction. Left half is `forward = false`. Sidewalks are `height = 0.15`, `{ "PERSON", "CARGO" }`.
 - Vanilla street stops are edge objects and cannot pick a lane. Our stop is a construction: boulevard stubs as `edgeLists` and the stop body as `laneLists`.
 - Terminals cannot use a specific lane of a construction's own street edges (wiki). They must point at `laneLists`. Lane refs are `{ laneListIndex (0-based), index }`. Node index = unique node along the lane (0-based), edge index = segment.
+- **Crash rule:** every street-template lane except the two outermost must allow vehicles. A lane with `transportModes = { }` or `PERSON` in the middle crashes the game ("Sidewalk in inner lane").
 - Lanes connect where endpoints coincide exactly. `linkable = true` person lanes connect to nearby sidewalks.
 
 ## Status
 - Phase 0: done.
-- Milestone 1: **probe build deployed, waiting for the user's in-game test** (street variants A/B/C + probe stop). Next: pick the buffer-strip variant, then build the real "Tram Boulevard" street (name, era, cost, final look).
+- Milestone 1: **probe build deployed, waiting for the user's in-game test** (variant B + probe stop; A and C crashed or were removed). Next: confirm B in game, then build the real "Tram Boulevard" street (name, era, cost, final look).
