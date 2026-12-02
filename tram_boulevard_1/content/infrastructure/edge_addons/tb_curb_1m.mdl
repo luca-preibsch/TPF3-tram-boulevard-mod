@@ -1,14 +1,15 @@
 -- 1 m low curb for the buffer strip edge. Wrapper around the vanilla modular street station curb mesh
 -- (referenced, not copied), turned 90 deg so it runs along x: edge addons align a model's x axis with the street.
+-- Base-game files MUST be referenced with "::/" here: a plain "/" path resolves inside this mod.
 function data()
 return {
 		boundingInfo = {
-			bbMax = { 0.5, 0.120785, 0.139838, },
-			bbMin = { -0.5, -0.120785, 0, },
+			bbMax = { 0.5, 0.24157, 0.139838, },
+			bbMin = { -0.5, -0.24157, 0, },
 		},
 		collider = {
 			params = {
-				halfExtents = { 0.5, 0.120785, 0.069919, },
+				halfExtents = { 0.5, 0.24157, 0.069919, },
 			},
 			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
 			type = "BOX",
@@ -18,10 +19,10 @@ return {
 				node = {
 					children = {
 						{
-							materials = { "/stations/street/modular_street_station/models/shared/mat/streetstation_perron_border.mtl", },
-							mesh = "/stations/street/modular_street_station/models/era_c/msh/border_straight_1m_lod0.msh",
+							materials = { "::/stations/street/modular_street_station/models/shared/mat/streetstation_perron_border.mtl", },
+							mesh = "::/stations/street/modular_street_station/models/era_c/msh/border_straight_1m_lod0.msh",
 							name = "tb_curb_1m",
-							transf = { 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+							transf = { 0, -2, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, }, -- turned 90 deg, width doubled (0.48 m)
 						},
 					},
 					name = "RootNode",

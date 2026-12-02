@@ -1,6 +1,6 @@
 -- Tram Boulevard: low curb along the car-lane side of the buffer strip (vanilla station curb, see tb_curb_1m.mdl).
 -- snapMode "Side" measures from the street's outer edge; the 38 m boulevard's edge is 19 m from the
--- centre and the curb centre is 7.12 m from the centre (just inside the strip) -> offset -11.88 (negative = inwards).
+-- centre and the curb centre is 6.55 m from the centre (clear of the lane line at 7 m) -> offset -12.45 (negative = inwards).
 function data()
 return {
     availability = { yearFrom = 0, yearTo = 0, },
@@ -17,7 +17,7 @@ return {
     repModel = "tram_boulevard::/infrastructure/edge_addons/tb_curb_1m.mdl",
     length = 1.0,
     snapMode = "Side",
-    offset = -11.88,
+    offset = -12.45,
     skipSameInParallelStrip = false,
     incompatibleTags = { "tunnel", "decorated", "bridge" },
     requiredTags = { "withSidewalk" },

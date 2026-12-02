@@ -46,3 +46,6 @@ The user asked for the island stop as a separate mod for ordinary streets (plan 
 
 ## D11 (2026-12-02): Publish the island stop first
 The user wants the side project "Tram Island Stop" (Milestone S) published first, then the full boulevard. Source goes to GitHub (`luca-preibsch/TPF3-tram-boulevard-mod`). Machine-specific paths (Steam ID) live in the ignored `CLAUDE.local.md`.
+
+## D12 (2026-12-02): Milestone 1 final names, era, cost
+Street "Tram Boulevard" (de "Tram-Boulevard"), file `tram_boulevard.street_template.lua`, from 1940, cost 700, maintenance 110 (may change), large roads menu order 375. Station "Tram Island Station" (de "Tram-Inselstation"), `tram_island_station.con.lua`, from 1940, shelter `small_mid` before 1980 and `small_new` from 1980. The side project takes the same name (modId `tram_island_station`).

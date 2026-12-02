@@ -1,14 +1,14 @@
--- Probe island stop for the Tram Boulevard (Milestone 1 probe).
+-- Tram Island Station: island stop for the Tram Boulevard.
 -- Boulevard stubs at both ends (edgeLists) + stop body as laneLists with two terminals.
 function data()
 return {
 	availability = {
-		yearFrom = 0,
+		yearFrom = 1940, -- same as the Tram Boulevard
 		yearTo = 0,
 	},
 	description = {
-		name = _("TB_PROBE_STOP_NAME"),
-		description = _("TB_PROBE_STOP_DESC"),
+		name = _("TB_STATION_NAME"),
+		description = _("TB_STATION_DESC"),
 		icon = "::/stations/street/small_stops/small_new_twosided.tga",
 		previewIcon = "::/stations/street/small_stops/small_new_twosided_preview.tga",
 		cargoTypeSet = {
@@ -51,11 +51,11 @@ return {
 		},
 	},
 	isAffectedByToolScript = {
-		fileName = "tram_boulevard::/stations/tram_boulevard/probe_stop.script@isAffectedByToolFn",
+		fileName = "tram_boulevard::/stations/tram_boulevard/tram_island_station.script@isAffectedByToolFn",
 		params = {},
 	},
 	updateScript = {
-		fileName = "tram_boulevard::/stations/tram_boulevard/probe_stop.script@updateFn",
+		fileName = "tram_boulevard::/stations/tram_boulevard/tram_island_station.script@updateFn",
 		params = {},
 	},
 }

@@ -141,3 +141,8 @@ Placing PROBE A (middle lane with `transportModes = { }`) crashed in the street-
 - Trees as buffer decoration read as "trees on the road"; hedge in 3 m pieces better but still imperfect in curves. User wants the buffer marked as "not a lane": solid line or low curb.
 - Small street at the probe stop's end: "Bau nicht möglich"; medium/large streets connect. The boulevard itself connects to all street types (incl. small).
 - Edge addons align the model's **x axis** with the street (hedge and barrier models are long in x). Vanilla station curb `.../modular_street_station/models/era_c/border_straight_1m.mdl` is long in y (1 m x 0.24 m x 0.14 m), so we wrap its mesh (`.../era_c/msh/border_straight_1m_lod0.msh`, material `.../models/shared/mat/streetstation_perron_border.mtl`) in our own `tb_curb_1m.mdl` turned 90°.
+
+## 15. M1 probe test 6 (2026-12-02): curb had no texture
+stdout.txt at load: `tram_boulevard::/infrastructure/edge_addons/tb_curb_1m.mdl was removed because the following resources were missing: tram_boulevard::/stations/.../border_straight_1m_lod0.msh, tram_boulevard::/stations/.../streetstation_perron_border.mtl`.
+→ In a mod's `.mdl`, a path starting with `/` resolves **inside the mod**. Base-game meshes and materials must be written `::/stations/...`. The game replaces a model with missing resources by a placeholder without texture.
+Curb sat on the lane line at 7 m → moved to 6.55 m from the centre and doubled in width (mesh scaled x2 across in the wrapper).

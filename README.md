@@ -1,11 +1,11 @@
-# Tram Boulevard & Tram Island Stop — Transport Fever 3 mods
+# Tram Boulevard & Tram Island Station — Transport Fever 3 mods
 
 Work in progress. Two related mods for **Transport Fever 3**, for right-hand traffic:
 
-- **Tram Island Stop** (in development, to be released first): a tram and bus stop with island platforms that you build into ordinary streets. Platforms sit between the tram track and the car lanes, so passengers board on the right in both directions.
-- **Tram Boulevard** (prototype): a 38 m town boulevard with two car lanes per direction on the outside and one bus/tram lane per direction in the middle (electric tram track, tracks 5 m apart), separated from the car lanes by a low curb. It comes with an island stop that fits it exactly.
+- **Tram Island Station** (in development, to be released first): a tram and bus stop with island platforms that you build into ordinary streets. Platforms sit between the tram track and the car lanes, so passengers board on the right in both directions.
+- **Tram Boulevard** (prototype): a 38 m town boulevard with two car lanes per direction on the outside and one bus/tram lane per direction in the middle (electric tram track, tracks 5 m apart), separated from the car lanes by a low curb. It comes with the Tram Island Station, an island stop that fits it exactly.
 
-Status: the boulevard and its island stop work in game (trams and buses stop, passengers board). They are still labelled "PROBE" in the build menu. See [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) for the milestones.
+Status: the boulevard and its island stop work in game (trams and buses stop, passengers board). Both are available from 1940: "Tram Boulevard" in the large roads menu, "Tram Island Station" in the road stations menu. The stop is currently placed at the end of a boulevard and the boulevard continued from it; dropping it into an existing street is not possible yet. See [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) for the milestones.
 
 ## Installing (for testing)
 

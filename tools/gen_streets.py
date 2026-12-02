@@ -141,12 +141,11 @@ DECORATIONS = """		defaultEdgeDecorations = {
 
 VARIANTS = [
     # file name, string key, buffer function, menu order (None = internal, not in build menu), decorations
-    # buffer_empty (A) and buffer_curb (C) CRASH the game: lanes without vehicle modes count as
-    # sidewalks, and the engine asserts "Sidewalk in inner lane" -> Valid(result.laneConfigs).
-    # Never generate a middle lane without vehicle modes or with PERSON.
-    ("probe_b", "TB_PROBE_B", buffer_offset, 9102, True),
-    # Stop section used inside the island stop construction: same lanes, no buffer decoration
-    ("probe_b_stop", "TB_PROBE_B", buffer_offset, None, False),
+    # Buffer must be buffer_offset: buffer_empty (A) and buffer_curb (C) CRASH the game - lanes without
+    # vehicle modes count as sidewalks ("Sidewalk in inner lane" -> Valid(result.laneConfigs)).
+    ("tram_boulevard", "TB_STREET", buffer_offset, 375, True),
+    # Stop section used inside the Tram Island Station: same lanes, no buffer decoration
+    ("tram_boulevard_stop", "TB_STREET", buffer_offset, None, False),
 ]
 
 
@@ -156,7 +155,7 @@ def main():
         lanes = full(fn)
         total = sum(l["width"] for l in lanes)
         text = TEMPLATE % dict(
-            year=1900, cost=620, maint=100, key=key,
+            year=1940, cost=700, maint=110, key=key,
             menu=(MENU % order) if order else "",
             decorations=DECORATIONS if decorated else "",
             style="::/infrastructure/street/town/town_new_large.street",

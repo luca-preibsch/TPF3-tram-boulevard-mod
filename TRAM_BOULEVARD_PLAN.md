@@ -133,11 +133,13 @@ Only proceed past option 1 if it's robust. Report what you found before building
 
 The street can be built and joined to vanilla roads. Cars stay outside and trams and buses stay inside. The island stop can be placed, serves both directions with boarding on the right, and has working crosswalks and the optional shelter. Lines run through it without errors in `stdout.txt`, and a save survives reload.
 
-## 10. Side project, Milestone S: "Tram Island Stop" for normal streets (separate mod)
+## 10. Side project, Milestone S: "Tram Island Station" for normal streets (separate mod)
 
 Added 2026-12-02 after the M1 probe showed the island stop works (trams and buses stop, passengers board from the platform side).
 
-**Goal:** a separate mod with its own `modId` (proposal: `tram_island_stop`, folder `tram_island_stop_1`) that places a tram/bus island stop **into ordinary vanilla streets**. It does not depend on the Tram Boulevard mod. Both mods are developed in this repo. The stop code is our own, so it can be shared by copying it into each mod or by a small shared script folder that is copied at build time.
+**Goal:** a separate mod with its own `modId` (proposal: `tram_island_station`, folder `tram_island_station_1`) that places a tram/bus island stop **into ordinary vanilla streets**. It does not depend on the Tram Boulevard mod. Both mods are developed in this repo. The stop code is our own, so it can be shared by copying it into each mod or by a small shared script folder that is copied at build time.
+
+**Name (user decision 2026-12-02): "Tram Island Station"**, the same name as the boulevard's stop.
 
 **Priority (user decision 2026-12-02): Milestone S comes first.** It is published first, and work on the full Tram Boulevard (finish M1, then M2–M4) continues afterwards. The things S needs that were planned for M2 move into S: placing the stop into an existing street, rendered crosswalks, stop parameters (length, directions, shelter). M2 will then reuse S's stop.
 

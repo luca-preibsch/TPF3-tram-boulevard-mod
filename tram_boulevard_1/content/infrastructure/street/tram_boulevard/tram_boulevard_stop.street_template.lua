@@ -2,17 +2,17 @@
 function data()
 return {
 		availability = {
-			yearFrom = 1900,
+			yearFrom = 1940,
 			yearTo = 0,
 			notifyWhenAvailable = false,
 		},
 		borderGroundTex = "::/infrastructure/street/shared/town_street_border.gtex",
-		cost = 620,
+		cost = 700,
 		defaultWithCrosswalk = true,
 		description = {
-			description = _("TB_PROBE_B_DESC"),
+			description = _("TB_STREET_DESC"),
 			icon = "::/infrastructure/street/town/town_new_large_tram_electrified.tga",
-			name = _("TB_PROBE_B_NAME"),
+			name = _("TB_STREET_NAME"),
 			previewIcon = "::/infrastructure/street/town/town_new_large_tram_electrified_preview.tga",
 		},
 		emissions = {
@@ -88,7 +88,7 @@ return {
 				width = 3,
 			},
 		},
-		maintenanceCost = 100,
+		maintenanceCost = 110,
 		modifiers = {
 			maxSpeedModifier = 0,
 			noiseModifier = 0,

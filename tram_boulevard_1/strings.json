@@ -1,9 +1,5 @@
 {
     "en": {
-        "TB_PROBE_B_NAME": "Tram Boulevard PROBE B (wide tram lane)",
-        "TB_PROBE_B_DESC": "Test street. No buffer lane; the tram lane is wider and its track is shifted to the centre.",
-        "TB_PROBE_STOP_NAME": "Tram Boulevard PROBE stop",
-        "TB_PROBE_STOP_DESC": "Test island stop for the Tram Boulevard probe streets.",
         "TB_STOP_NAME_PREFIX": "{townName} Boulevard",
         "TB_PARAM_LENGTH": "Platform length",
         "TB_EDGE_HEDGE_NAME": "Boulevard buffer: hedge",
@@ -11,13 +7,13 @@
         "TB_EDGE_TREES_NAME": "Boulevard buffer: trees",
         "TB_EDGE_TREES_DESC": "Trees in the strip between tram lane and car lanes of the Tram Boulevard.",
         "TB_EDGE_CURB_NAME": "Boulevard buffer: curb",
-        "TB_EDGE_CURB_DESC": "Low curb separating the tram/bus lane from the car lanes of the Tram Boulevard."
+        "TB_EDGE_CURB_DESC": "Low curb separating the tram/bus lane from the car lanes of the Tram Boulevard.",
+        "TB_STREET_NAME": "Tram Boulevard",
+        "TB_STREET_DESC": "Wide town street: two car lanes per direction outside, one bus and tram lane per direction in the middle with electric tram track, separated by a low curb. Use the Tram Island Station for stops.",
+        "TB_STATION_NAME": "Tram Island Station",
+        "TB_STATION_DESC": "Island stop for the Tram Boulevard: platforms between the tram tracks and the car lanes, served by trams and buses in both directions."
     },
     "de": {
-        "TB_PROBE_B_NAME": "Straßenbahn-Boulevard TEST B (breite Tramspur)",
-        "TB_PROBE_B_DESC": "Teststraße. Keine Pufferspur; die Tramspur ist breiter und das Gleis zur Mitte verschoben.",
-        "TB_PROBE_STOP_NAME": "Straßenbahn-Boulevard TEST-Haltestelle",
-        "TB_PROBE_STOP_DESC": "Test-Inselhaltestelle für die Boulevard-Teststraßen.",
         "TB_STOP_NAME_PREFIX": "{townName} Boulevard",
         "TB_PARAM_LENGTH": "Bahnsteiglänge",
         "TB_EDGE_HEDGE_NAME": "Boulevard-Puffer: Hecke",
@@ -25,6 +21,10 @@
         "TB_EDGE_TREES_NAME": "Boulevard-Puffer: Bäume",
         "TB_EDGE_TREES_DESC": "Bäume im Streifen zwischen Tramspur und Autospuren des Straßenbahn-Boulevards.",
         "TB_EDGE_CURB_NAME": "Boulevard-Puffer: Bordstein",
-        "TB_EDGE_CURB_DESC": "Niedriger Bordstein zwischen Tram-/Busspur und Autospuren des Straßenbahn-Boulevards."
+        "TB_EDGE_CURB_DESC": "Niedriger Bordstein zwischen Tram-/Busspur und Autospuren des Straßenbahn-Boulevards.",
+        "TB_STREET_NAME": "Tram-Boulevard",
+        "TB_STREET_DESC": "Breite Stadtstraße: außen zwei Autospuren je Richtung, in der Mitte je Richtung eine Bus- und Tramspur mit elektrifiziertem Gleis, getrennt durch einen niedrigen Bordstein. Haltestellen mit der Tram-Inselstation.",
+        "TB_STATION_NAME": "Tram-Inselstation",
+        "TB_STATION_DESC": "Inselhaltestelle für den Tram-Boulevard: Bahnsteige zwischen Gleisen und Autospuren, für Trams und Busse in beide Richtungen."
     }
 }

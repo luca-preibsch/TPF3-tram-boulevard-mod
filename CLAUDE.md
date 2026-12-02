@@ -2,7 +2,7 @@
 
 A 38 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
 
-**Read first:** [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) (milestones and ground rules; §10 = side project "Tram Island Stop", a separate mod), [notes/findings.md](notes/findings.md) (what the game files say, with paths), [notes/decisions.md](notes/decisions.md) (choices and why). Keep both notes files current.
+**Read first:** [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) (milestones and ground rules; §10 = side project "Tram Island Station", a separate mod), [notes/findings.md](notes/findings.md) (what the game files say, with paths), [notes/decisions.md](notes/decisions.md) (choices and why). Keep both notes files current.
 
 ## Working rules
 - The user does all in-game testing. Work milestone by milestone. End each milestone with a numbered test checklist (5–10 steps with expected results) and **stop** for the result.
@@ -38,7 +38,8 @@ notes/                            findings + decisions
 - Syntax check before every hand-over: `find tram_boulevard_1 -name "*.lua" -print0 | xargs -0 node tools/check_lua.js`
 
 ## TF3 facts that bite (details in notes/findings.md)
-- Mods use `mod.json` + `_metadata/modinfo.json` + `content/` + `strings.json` (not TF2's `mod.lua`). Own resources: `tram_boulevard::/path/without/.lua`. Script refs: `tram_boulevard::/stations/tram_boulevard/probe_stop.script@updateFn`.
+- Mods use `mod.json` + `_metadata/modinfo.json` + `content/` + `strings.json` (not TF2's `mod.lua`). Own resources: `tram_boulevard::/path/without/.lua`. Script refs: `tram_boulevard::/stations/tram_boulevard/tram_island_station.script@updateFn`.
+- **Inside our `.mdl` files, base-game meshes/materials need `::/`.** A plain `/path` resolves inside the mod; the game then drops the model ("was removed because the following resources were missing") and shows a placeholder.
 - Construction param `defaultIndex` and values passed to `updateFn` are **1-based**.
 - `laneConfigs` run left to right in build direction. Left half is `forward = false`. Sidewalks are `height = 0.15`, `{ "PERSON", "CARGO" }`.
 - Vanilla street stops are edge objects and cannot pick a lane. Our stop is a construction: boulevard stubs as `edgeLists` and the stop body as `laneLists`.
@@ -53,6 +54,6 @@ notes/                            findings + decisions
 
 ## Status
 - Phase 0: done.
-- **Current priority: side project "Tram Island Stop" (plan §10, Milestone S)**, a separate mod for ordinary streets, to be published first. It takes over M2's placement/crosswalk/parameter work.
-- Milestone 1 (boulevard): paused after probe 5 (low curb as buffer decoration, not yet tested in game). Street and stop work: 38 m, tracks 5 m apart, trams/buses stop, passengers board. To finish later: confirm the curb, then rename `probe_b` to the real street (name, era 1940 proposed, cost 700/110 proposed).
+- **Current priority: side project "Tram Island Station" (plan §10, Milestone S)**, a separate mod for ordinary streets, to be published first. It takes over M2's placement/crosswalk/parameter work.
+- Milestone 1 (boulevard): **finalized, waiting for the user's test of the final build** ("Tram Boulevard" from 1940, cost 700/110; "Tram Island Station"; curb fixed: `::/` paths, double width, 6.55 m from centre). Probe files are gone; saves with probe streets lose them. Known gap: the station cannot be dropped into an existing street (collision), moved to Milestone S.
 - Source on GitHub: `luca-preibsch/TPF3-tram-boulevard-mod`. Keep personal data (Steam ID, local user paths) out of committed files; put them in `CLAUDE.local.md` (ignored).

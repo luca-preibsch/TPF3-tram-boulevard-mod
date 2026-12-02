@@ -1,4 +1,4 @@
--- Probe island stop (probe 3): updateFn
+-- Tram Island Station: updateFn
 -- Local frame: x = along the road (build direction of the edges), y = left of x, z = up.
 -- Direction A travels +x on the right half (y < 0), direction B travels -x on the left half (y > 0).
 -- Each platform sits right of its tram lane in the direction of travel (outside the tram lanes).
@@ -13,12 +13,14 @@ local laneutil = require "::/scripts/construction/laneutil.lua"
 local constructionutil = require "::/scripts/construction/constructionutil.lua"
 
 -- Same lanes as the boulevard, but without the buffer-strip decoration (the platform goes there)
-local STREET = "tram_boulevard::/infrastructure/street/tram_boulevard/probe_b_stop.street_template"
+local STREET = "tram_boulevard::/infrastructure/street/tram_boulevard/tram_boulevard_stop.street_template"
 local MODEL_DIR = "::/stations/street/modular_street_station/models/era_c/"
 local PLATFORM_REP = MODEL_DIR .. "pltfrm_r_rep.mdl" -- 10 x 10 x 0.3 m, open ends
 local PLATFORM_CAP_A = MODEL_DIR .. "pltfrm_r_btm.mdl" -- 0.8 m end cap at model y = -5..-5.8
 local PLATFORM_CAP_B = MODEL_DIR .. "pltfrm_r_top.mdl" -- 0.8 m end cap at model y = 5..5.8
-local SHELTER_MODEL = "::/stations/street/small_stops/small_new.mdl"
+-- Vanilla shelters by era (same years as the vanilla small stops)
+local SHELTER_OLD = "::/stations/street/small_stops/small_mid.mdl" -- 1920-1980
+local SHELTER_NEW = "::/stations/street/small_stops/small_new.mdl" -- from 1980
 local LENGTHS = { 30, 45, 60, 75 }
 local STUB = 20           -- boulevard stub length (m); 10 m stubs were silently dropped
 local CAP = 0.8           -- platform end cap length (m)
@@ -66,7 +68,8 @@ return {
 		local h = length / 2
 		local x0 = -h + 2.5 -- crosswalk position (start end)
 
-		print(string.format("[TramBoulevard] probe stop update: length=%d", length))
+		local shelter = (params.year or 2000) >= 1980 and SHELTER_NEW or SHELTER_OLD
+		print(string.format("[TramBoulevard] station update: length=%d year=%s", length, tostring(params.year)))
 
 		local result = {}
 		result.subconstructions = {}
@@ -141,8 +144,8 @@ return {
 		end
 
 		-- Shelters on the platforms
-		sub.models[#sub.models + 1] = { id = SHELTER_MODEL, transf = transf.mul(transf.transl(vec3.new(0, -Y_PLATFORM, Z_PLATFORM)), transf.rotZ(math.pi)) }
-		sub.models[#sub.models + 1] = { id = SHELTER_MODEL, transf = transf.transl(vec3.new(0, Y_PLATFORM, Z_PLATFORM)) }
+		sub.models[#sub.models + 1] = { id = shelter, transf = transf.mul(transf.transl(vec3.new(0, -Y_PLATFORM, Z_PLATFORM)), transf.rotZ(math.pi)) }
+		sub.models[#sub.models + 1] = { id = shelter, transf = transf.transl(vec3.new(0, Y_PLATFORM, Z_PLATFORM)) }
 
 		local function terminal(platform, tram, tag)
 			return {
