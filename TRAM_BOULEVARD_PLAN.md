@@ -171,3 +171,6 @@ Publishing: GitHub repo `luca-preibsch/TPF3-tram-boulevard-mod` (source), mod.io
 5. Pedestrians use the painted crosswalk to reach the platforms.
 6. Benches, fence and shelter appear on the platforms and match the era.
 7. Save, reload, and remove the stop. Expected: the street can be rebuilt cleanly.
+
+## 11. Status log
+- 2026-12-02: Phase 0 and Milestone 1 done (street and station tested in game). Open polish: curb width and slope ("steps"). Next session: Milestone S investigation (small-street connection, placement into an existing street, tram reversing / crossover, painted crosswalks), then build.

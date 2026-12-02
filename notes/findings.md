@@ -146,3 +146,8 @@ Placing PROBE A (middle lane with `transportModes = { }`) crashed in the street-
 stdout.txt at load: `tram_boulevard::/infrastructure/edge_addons/tb_curb_1m.mdl was removed because the following resources were missing: tram_boulevard::/stations/.../border_straight_1m_lod0.msh, tram_boulevard::/stations/.../streetstation_perron_border.mtl`.
 → In a mod's `.mdl`, a path starting with `/` resolves **inside the mod**. Base-game meshes and materials must be written `::/stations/...`. The game replaces a model with missing resources by a placeholder without texture.
 Curb sat on the lane line at 7 m → moved to 6.55 m from the centre and doubled in width (mesh scaled x2 across in the wrapper).
+
+## 16. M1 final test (2026-12-02)
+- Menus, connections (vanilla large, large with tram, small street), station, lines: all work. Log clean.
+- Loading a save that contains a construction whose `.con` file no longer exists (renamed `probe_stop.con`) does not crash: the game logs `Replacing construction ... with placeholder ::/placeholders/generic.con`. Street templates that disappear were not checked.
+- Curb (`tb_curb_1m.mdl`) now textured, but **still too narrow**, and on slopes each 1 m piece stays **horizontal**, so it looks like steps. Edge addon models do not follow the street's incline here.

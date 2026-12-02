@@ -55,5 +55,5 @@ notes/                            findings + decisions
 ## Status
 - Phase 0: done.
 - **Current priority: side project "Tram Island Station" (plan §10, Milestone S)**, a separate mod for ordinary streets, to be published first. It takes over M2's placement/crosswalk/parameter work.
-- Milestone 1 (boulevard): **finalized, waiting for the user's test of the final build** ("Tram Boulevard" from 1940, cost 700/110; "Tram Island Station"; curb fixed: `::/` paths, double width, 6.55 m from centre). Probe files are gone; saves with probe streets lose them. Known gap: the station cannot be dropped into an existing street (collision), moved to Milestone S.
+- Milestone 1 (boulevard): **done and tested 2026-12-02** ("Tram Boulevard" from 1940, cost 700/110; "Tram Island Station"). Open polish for the curb: make it wider (e.g. 0.8-1 m) and stop the "steps" on slopes (1 m pieces stay horizontal). Ideas: look for a slope/elevation option for edge addons (street style assets have `alignToElevation`), shorter pieces, or a different separator. Placing the station into an existing street moved to Milestone S.
 - Source on GitHub: `luca-preibsch/TPF3-tram-boulevard-mod`. Keep personal data (Steam ID, local user paths) out of committed files; put them in `CLAUDE.local.md` (ignored).
