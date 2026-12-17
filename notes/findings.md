@@ -179,3 +179,11 @@ mod.io pages render with JavaScript (fetch returns only the title), and web sear
   - large: 3 | 5 | 4 | 4 ‖ 4 | 4 | 5 | 3 (32 m)
   - old medium from 1910 uses `town_old.street`.
 - Vanilla interchanges (`infrastructure/street_construction/street_constructions.script.lua`) build one road from several edge lists of different types that join at coincident nodes. The island stop relies on this for vanilla stub | island section | vanilla stub.
+
+## 19. Round 2 design facts (2026-12-17)
+- **Reversing (user):** in TF3, trams that cannot drive backwards are turned in place at a reversal, like trains; reversible trams drive back. So a crossover works for all trams. Our stopping lanes are bidirectional when a crossover is chosen, otherwise forward-only.
+- Vanilla platform pieces exist per era: `.../modular_street_station/models/era_{a,b,c}/pltfrm_r_rep|btm|top.mdl` (eras <1950, <1990, later).
+- Benches: `::/assets/stations/street/bench_era_{a,b,c}_rep_1.mdl` (~1.5 m long, origin at one end, depth along +y).
+- Fence: harbour railing `::/stations/water/models/safeguard_metal.mdl` (6.25 m along x, 0..1.2 m in y, 1.37 m high). We squeeze it to 25 % depth and 80 % height. Orientation not yet verified in game.
+- Painted crosswalk attempt: the island section is split into separate edges at the crossing position, so a node lies there. Unverified whether the engine paints a crosswalk at a node between two edges of the same street.
+- Road tools on stops: `isAffectedByToolFn` returns false (tram-track/catenary tools). Effect of the other road tools (decorations, crosswalk tool, bus-lane tool) on construction edges: unknown, test item.

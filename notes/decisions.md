@@ -55,3 +55,9 @@ Street "Tram Boulevard" (de "Tram-Boulevard"), file `tram_boulevard.street_templ
 - Centre-island stops for large and medium vanilla tram streets: 20 m vanilla tram stubs (`town_new_*_tram_electrified`, `tramTrackType = "ELECTRIC"`) | island section (generated `island_large` 38 m / `island_medium` 30 m, same 7 m bus/tram lane and 3 m platform as the boulevard) | stubs.
 - One shared `island.script.lua`, size passed via `updateScript.params.size`; two menu entries in `road_buildings`.
 - Terminus with crossover moved to last (off-street version exists, only reversible trams can use it).
+
+## D14 (2026-12-17): Round 2 scope
+- Reversing crossover offered for all trams (user: non-reversible trams are turned in place by the game).
+- Side stop = layout b (tracks beside the street), plus a "Street with side tram" type; experimental because its lanes are not grouped by direction.
+- Kap and centre platform dropped (user).
+- One menu entry per stop type with options; all logic in one `stops.script.lua`; offline test harness `tools/test_stops.js`.

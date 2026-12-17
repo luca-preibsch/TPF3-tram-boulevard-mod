@@ -198,17 +198,16 @@ Principle: **only useful things, no bloat.** Variants are **options of one stop*
    - 2-lane street: 0 pass (cars share the tram lane and wait behind a stopping tram) or 1 passes.
    - Option: **one or two stops per direction**, one after another, for multi-line setups.
    - Round 1 built: 6-lane with 2 passing, 4-lane with 1 passing.
-2. **Side stop**: a normal street with a tram stop attached to one of its sides. *Exact layout to be confirmed with the user.*
-3. **Terminal loop**: 2 to 4 stops one after another in one direction, then the track loops back as a single track. Works for all trams, including single-ended ones.
-4. *Proposed, to be confirmed:* **Kap (bulb-out, "Haltestellenkap")**: the sidewalk extends to the outer track and cars wait behind the tram. For 2- and 4-lane streets with tram in mixed traffic.
-5. *Optional, to be confirmed:* **Centre platform (Mittelbahnsteig)**: one platform between the two tracks, for double-ended trams and narrow streets.
+2. **Side stop** (user: layout b): both tram tracks run on their own lane beside the street. One platform lies between track and road, one next to the sidewalk. Comes with a matching street type, "Street with side tram". **Experimental:** its lanes are not grouped by direction, which vanilla never does.
+3. **Terminal loop**: 2 to 4 stops one after another in one direction, then the track loops back. Built with the vanilla two-track tram track as a balloon loop.
+- Dropped by the user: Kap (the vanilla kerbside tram stop already covers it), centre platform (needs doors on both sides, bad for playability).
 - Not planned (exists elsewhere or not possible): underground/elevated stops (vanilla, Hary's mod), off-street light rail station with crossover (light rail mod), "Zeitinsel" (needs signal control).
 
 ### Options (where they make sense)
 - Platform length (30/45/60/75 m).
 - Car lanes passing the stop (see above).
 - Stops per direction: 1 or 2.
-- **Reversing**: none, at one end, or at both ends. This adds a crossover and some length. Only works for reversible (double-ended) trams; the description must say so.
+- **Reversing**: none, start, end or both. Adds a crossover and some length. **For all trams** (user decision): trams that cannot drive backwards are turned in place by the game, as trains are; reversible trams just drive back.
 - **Buses**: share the tram lanes and use the island, or tram-only.
 - Directions served: both, A only, B only (from the boulevard M2 list).
 - Shelter: none or era-matched vanilla (done: `small_mid` before 1980, `small_new` from 1980).
@@ -226,3 +225,8 @@ Principle: **only useful things, no bloat.** Variants are **options of one stop*
 3. Waiting passengers' facing direction is still unconfirmed on both platforms (fixed in code, not yet seen in game).
 4. Round 1 (large/medium islands) is untested in game.
 5. Tram Boulevard only: the curb is too narrow and forms "steps" on slopes (not part of this mod, but must be fixed before the boulevard release).
+
+### Status 2026-12-17 (round 2 built, untested)
+- One menu entry each: "Tram Island Stop" (all island options), "Tram Terminal Loop", "Side Tram Stop (experimental)", plus the two "Street with side tram" street types.
+- All option combinations pass the offline test (`node tools/test_stops.js`).
+- Not done yet: painted crosswalk (only tried: section split at the crossing so the engine may paint one); placement into an existing street; crossover track rendering (the crossover lanes are invisible); look of the transition into the stop.

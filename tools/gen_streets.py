@@ -34,8 +34,9 @@ def half(forward, buffer_lanes, n_car=2):
     sw_offset = 0.15 if not forward else -0.15  # vanilla: sidewalk path shifted towards the road
     lanes = [
         lane(forward, W_SIDEWALK, SIDEWALK, height=0.15, offset=sw_offset),
-        lane(forward, W_CAR_OUT, CAR, offset=(-CAR_OUT_OFFSET if not forward else CAR_OUT_OFFSET)),
     ]
+    if n_car >= 1:
+        lanes.append(lane(forward, W_CAR_OUT, CAR, offset=(-CAR_OUT_OFFSET if not forward else CAR_OUT_OFFSET)))
     lanes += [lane(forward, W_CAR_IN, CAR) for _ in range(n_car - 1)]
     lanes += buffer_lanes(forward)
     return lanes
@@ -124,7 +125,7 @@ end
 MENU = """		menuCategory = {
 			categories = {
 				{
-					category = "roads_large",
+					category = "%s",
 					filterCategories = { },
 					order = %d,
 				},
@@ -141,35 +142,67 @@ DECORATIONS = """		defaultEdgeDecorations = {
 
 OUT_LTS = os.path.join("luca_tram_stops_1", "content", "infrastructure", "street", "luca_tram_stops")
 
-VARIANTS = [
-    # out dir, file name, string key, buffer function, menu order (None = internal, not in build menu),
-    # decorations, car lanes per direction
-    # Buffer must be buffer_offset: buffer_empty (A) and buffer_curb (C) CRASH the game - lanes without
+TRAM_ONLY = ("TRAM", "ELECTRIC_TRAM")
+MIXED = ("CAR", "BUS", "TRUCK", "TRAM", "ELECTRIC_TRAM")
+
+
+def tram_lane(modes):
+    """7 m bus/tram lane whose path lies 2.5 m from its inner edge (outer 3 m = buffer/platform)."""
+    def fn(forward):
+        off = -TRAM_OFFSET if not forward else TRAM_OFFSET
+        return [lane(forward, W_BUFFER + W_TRAM, modes, offset=off)]
+    return fn
+
+
+def side_street(n_car):
+    """Side-running tram street (Luca's Tram Stops, EXPERIMENTAL): both tram tracks on the right side.
+    Left to right: sidewalk | car B (n) | car A (n) | tram B 7 m | tram A 7 m | sidewalk.
+    Lanes are NOT grouped by direction (tram B lies right of car A); vanilla never does this.
+    Tram B path 4.5 m from its left edge (platform B = its left 3 m, next to the car lanes),
+    tram A path 2.5 m from its left edge (platform A = its right 3 m, next to the sidewalk)."""
+    lanes = [lane(False, W_SIDEWALK, SIDEWALK, height=0.15, offset=0.15),
+             lane(False, W_CAR_OUT, CAR, offset=-CAR_OUT_OFFSET)]
+    lanes += [lane(False, W_CAR_IN, CAR) for _ in range(n_car - 1)]
+    lanes += [lane(True, W_CAR_IN, CAR) for _ in range(n_car)]
+    lanes += [lane(False, W_BUFFER + W_TRAM, TRAMBUS, offset=-TRAM_OFFSET),
+              lane(True, W_BUFFER + W_TRAM, TRAMBUS, offset=TRAM_OFFSET),
+              lane(True, W_SIDEWALK, SIDEWALK, height=0.15, offset=-0.15)]
+    return lanes
+
+
+def variants():
+    # out dir, file name, string key, lanes, menu (category, order) or None, decorated
+    # Buffer must be the offset kind: buffer_empty (A) and buffer_curb (C) CRASH the game - lanes without
     # vehicle modes count as sidewalks ("Sidewalk in inner lane" -> Valid(result.laneConfigs)).
-    (OUT, "tram_boulevard", "TB_STREET", buffer_offset, 375, True, 2),
-    # Stop section used inside the Tram Island Station: same lanes, no buffer decoration
-    (OUT, "tram_boulevard_stop", "TB_STREET", buffer_offset, None, False, 2),
-    # Luca's Tram Stops (separate mod): stop sections for centre-island stops in vanilla streets.
-    # Large = 6-lane street (2 car lanes per direction pass), medium = 4-lane street (1 passes).
-    (OUT_LTS, "island_large", "LTS_ISLAND_STREET", buffer_offset, None, False, 2),
-    (OUT_LTS, "island_medium", "LTS_ISLAND_STREET", buffer_offset, None, False, 1),
-]
+    v = [
+        (OUT, "tram_boulevard", "TB_STREET", full(buffer_offset, 2), ("roads_large", 375), True),
+        # Stop section used inside the Tram Island Station: same lanes, no buffer decoration
+        (OUT, "tram_boulevard_stop", "TB_STREET", full(buffer_offset, 2), None, False),
+    ]
+    # Luca's Tram Stops: island stop sections, n = car lanes per direction passing the stop (0..3).
+    # n = 0: cars share the tram lane and wait behind a stopping tram.
+    v.append((OUT_LTS, "island_c0", "LTS_ISLAND_STREET", full(tram_lane(MIXED), 0), None, False))
+    for n in (1, 2, 3):
+        v.append((OUT_LTS, "island_c%d_bus" % n, "LTS_ISLAND_STREET", full(tram_lane(TRAMBUS), n), None, False))
+        v.append((OUT_LTS, "island_c%d_tram" % n, "LTS_ISLAND_STREET", full(tram_lane(TRAM_ONLY), n), None, False))
+    v.append((OUT_LTS, "side_small", "LTS_SIDE_SMALL", side_street(1), ("roads_medium", 9301), False))
+    v.append((OUT_LTS, "side_medium", "LTS_SIDE_MEDIUM", side_street(2), ("roads_large", 9302), False))
+    return v
 
 
 def main():
-    for out, name, key, fn, order, decorated, n_car in VARIANTS:
+    for out, name, key, lanes, menu, decorated in variants():
         os.makedirs(out, exist_ok=True)
-        lanes = full(fn, n_car)
         total = sum(l["width"] for l in lanes)
         text = TEMPLATE % dict(
             year=1940, cost=700, maint=110, key=key,
-            menu=(MENU % order) if order else "",
+            menu=(MENU % menu) if menu else "",
             decorations=DECORATIONS if decorated else "",
             style="::/infrastructure/street/town/town_new_large.street",
             lanes="".join(lua_lane(l) for l in lanes),
         )
         path = os.path.join(out, name + ".street_template.lua")
-        with open(path, "w", newline="\n", encoding="utf-8") as f:
+        with open(path, "w", newline=chr(10), encoding="utf-8") as f:
             f.write(text)
         print("%s: %d lanes, %.2f m wide" % (path, len(lanes), total))
 

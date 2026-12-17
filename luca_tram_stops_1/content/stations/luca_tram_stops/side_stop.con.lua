@@ -1,4 +1,4 @@
--- Luca's Tram Stops: centre-island tram/bus stop for vanilla medium tram streets.
+-- Luca's Tram Stops: side_stop (logic in stops.script.lua)
 function data()
 return {
 	availability = {
@@ -6,8 +6,8 @@ return {
 		yearTo = 0,
 	},
 	description = {
-		name = _("LTS_ISLAND_MEDIUM_NAME"),
-		description = _("LTS_ISLAND_MEDIUM_DESC"),
+		name = _("LTS_SIDESTOP_NAME"),
+		description = _("LTS_SIDESTOP_DESC"),
 		icon = "::/stations/street/small_stops/small_new_twosided.tga",
 		previewIcon = "::/stations/street/small_stops/small_new_twosided_preview.tga",
 		cargoTypeSet = {
@@ -23,7 +23,7 @@ return {
 			{
 				category = "road_buildings",
 				filterCategories = { "passenger", },
-				order = 9202,
+				order = 9203,
 			},
 		},
 	},
@@ -41,21 +41,45 @@ return {
 	snapping = { rail = false, road = true, water = false, },
 	params = {
 		{
+			key = "lts_side_size",
+			name = _("LTS_PARAM_SIZE"),
+			values = { _("LTS_SIDE_SIZE_SMALL"), _("LTS_SIDE_SIZE_MEDIUM"), },
+			defaultIndex = 1, -- 1-based in TF3
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
+		{
 			key = "lts_length",
 			name = _("LTS_PARAM_LENGTH"),
 			values = { "30 m", "45 m", "60 m", "75 m", },
-			defaultIndex = 2, -- 1-based in TF3: 45 m
+			defaultIndex = 2, -- 1-based in TF3
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
+		{
+			key = "lts_crossing",
+			name = _("LTS_PARAM_CROSSING"),
+			values = { _("LTS_CROSS_ONE"), _("LTS_CROSS_BOTH"), },
+			defaultIndex = 1, -- 1-based in TF3
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
+		{
+			key = "lts_fence",
+			name = _("LTS_PARAM_FENCE"),
+			values = { _("LTS_YES"), _("LTS_NO"), },
+			defaultIndex = 1, -- 1-based in TF3
 			uiType = "Button",
 			displayMode = "Horizontal",
 		},
 	},
 	isAffectedByToolScript = {
-		fileName = "luca_tram_stops::/stations/luca_tram_stops/island.script@isAffectedByToolFn",
+		fileName = "luca_tram_stops::/stations/luca_tram_stops/stops.script@isAffectedByToolFn",
 		params = {},
 	},
 	updateScript = {
-		fileName = "luca_tram_stops::/stations/luca_tram_stops/island.script@updateFn",
-		params = { size = "medium" },
+		fileName = "luca_tram_stops::/stations/luca_tram_stops/stops.script@sideFn",
+		params = {},
 	},
 }
 end
