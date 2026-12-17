@@ -174,3 +174,15 @@ Publishing: GitHub repo `luca-preibsch/TPF3-tram-boulevard-mod` (source), mod.io
 
 ## 11. Status log
 - 2026-12-02: Phase 0 and Milestone 1 done (street and station tested in game). Open polish: curb width and slope ("steps"). Next session: Milestone S investigation (small-street connection, placement into an existing street, tram reversing / crossover, painted crosswalks), then build.
+
+## 12. Milestone S update (2026-12-17): "Luca's Tram Stops"
+- **Name (user decision):** "Luca's Tram Stops", modId `luca_tram_stops`, folder `luca_tram_stops_1`. A collection of tram/light-rail stops for vanilla streets. It replaces the working title "Tram Island Station" for the side project; the boulevard's own stop keeps that name.
+- **Order (user decision):** the side project continues first. It includes what was M2 for the boulevard (placement into an existing street, crosswalks, options). M3 (normal stop tool) waits.
+- **Competition checked (notes/findings.md §17, §18):**
+  - Street Lab's island stops come with their own short 4-lane street and have no 6-lane version.
+  - The light rail mod (user screenshot) already has an off-street terminus with a crossover.
+- **Stop types, in order:**
+  1. **Round 1, built 2026-12-17:** centre island for large (6-lane) and medium (4-lane) vanilla tram streets.
+  2. Kerbside bulb-out ("Haltestellenkap"): the platform extends from the sidewalk to the outer track, and cars wait behind the tram.
+  3. Placement into an existing street, painted crosswalk, lane-end markings, furniture (benches, fence).
+  4. In-street terminus with crossover (last; only for reversible trams; an off-street version exists in the light rail mod).

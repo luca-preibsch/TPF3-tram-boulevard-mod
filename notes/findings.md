@@ -168,3 +168,14 @@ mod.io pages render with JavaScript (fetch returns only the title), and web sear
   - **Ultimate Light Rail**: per snippet, configurable platforms incl. island platforms and a "Tram Road Station" add-on. Possible overlap with the station.
 - Others found, no overlap: Roads Plus (tram-only roads), Road Tunnel Approach (tunnels), Underground Tram Turnaround (loop for the underground stop), Teardrop End Station (terminus).
 - **No mod found that offers a buildable boulevard street type with central tram lanes separated from the car lanes.**
+
+## 18. Round-1 research for Luca's Tram Stops (2026-12-17)
+- **Street Lab in game (user screenshots):** island stops with their own built-in 4-lane street at both ends, painted crosswalks, lane arrows, blue bus lanes and a green median, all from its own road meshes. No 6-lane version.
+- **Light rail mod (user screenshot, "Light Rail Plus" or "Ultimate Light Rail"):** off-street tram station with side platforms, a fenced track and a scissors crossover. An off-street terminus with a crossover therefore already exists.
+- **Tram reversing:** vehicle config has `reversible` (`api/tealdef/api/engine.d.tl`, `TransportVehicle.Config.reversible`). Vanilla tram models set `reversible = true` for double-ended trams (bombardier_k4000, caf_urbos3, duewag_n8c, changchun3000, moscow_f, car_go_tram, f_tram_univ, closed_pax_wagon) and omit it for single-ended ones (duewag_grossraum, pcc_1643_pittsburgh, halle, atm_4000, ...). A crossover terminus only works for reversible trams; others need a loop.
+- **Vanilla tram street cross-sections** (`infrastructure/street/town/*_tram_electrified.street_template.lua`, all from 1940, style `town_new_large.street` except small = `town_new.street`). The tram runs on the outer 5 m lane (offset 0.5 inwards):
+  - small: 3 | 5 ‖ 5 | 3
+  - medium: 3 | 5 | 4 ‖ 4 | 5 | 3 (24 m)
+  - large: 3 | 5 | 4 | 4 ‖ 4 | 4 | 5 | 3 (32 m)
+  - old medium from 1910 uses `town_old.street`.
+- Vanilla interchanges (`infrastructure/street_construction/street_constructions.script.lua`) build one road from several edge lists of different types that join at coincident nodes. The island stop relies on this for vanilla stub | island section | vanilla stub.

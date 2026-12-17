@@ -1,0 +1,22 @@
+{
+    "en": {
+        "LTS_ISLAND_LARGE_NAME": "Tram Island Stop (large street)",
+        "LTS_ISLAND_LARGE_DESC": "Centre-island tram and bus stop for large (6-lane) tram streets. The tracks move to the middle; two car lanes per direction pass the platforms.",
+        "LTS_ISLAND_MEDIUM_NAME": "Tram Island Stop (medium street)",
+        "LTS_ISLAND_MEDIUM_DESC": "Centre-island tram and bus stop for medium (4-lane) tram streets. The tracks move to the middle; one car lane per direction passes the platforms.",
+        "LTS_ISLAND_STREET_NAME": "Tram island stop section",
+        "LTS_ISLAND_STREET_DESC": "Street section inside a Luca's Tram Stops island stop.",
+        "LTS_NAME_PREFIX": "{townName} Tram Stop",
+        "LTS_PARAM_LENGTH": "Platform length"
+    },
+    "de": {
+        "LTS_ISLAND_LARGE_NAME": "Tram-Inselhaltestelle (große Straße)",
+        "LTS_ISLAND_LARGE_DESC": "Inselhaltestelle für Tram und Bus in großen (6-spurigen) Straßen mit Tram. Die Gleise wechseln in die Mitte; je Richtung fahren zwei Autospuren an den Bahnsteigen vorbei.",
+        "LTS_ISLAND_MEDIUM_NAME": "Tram-Inselhaltestelle (mittlere Straße)",
+        "LTS_ISLAND_MEDIUM_DESC": "Inselhaltestelle für Tram und Bus in mittleren (4-spurigen) Straßen mit Tram. Die Gleise wechseln in die Mitte; je Richtung fährt eine Autospur an den Bahnsteigen vorbei.",
+        "LTS_ISLAND_STREET_NAME": "Tram-Inselhaltestelle Abschnitt",
+        "LTS_ISLAND_STREET_DESC": "Straßenabschnitt in einer Inselhaltestelle von Luca's Tram Stops.",
+        "LTS_NAME_PREFIX": "{townName} Tramhaltestelle",
+        "LTS_PARAM_LENGTH": "Bahnsteiglänge"
+    }
+}

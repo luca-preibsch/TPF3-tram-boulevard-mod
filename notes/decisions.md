@@ -49,3 +49,9 @@ The user wants the side project "Tram Island Stop" (Milestone S) published first
 
 ## D12 (2026-12-02): Milestone 1 final names, era, cost
 Street "Tram Boulevard" (de "Tram-Boulevard"), file `tram_boulevard.street_template.lua`, from 1940, cost 700, maintenance 110 (may change), large roads menu order 375. Station "Tram Island Station" (de "Tram-Inselstation"), `tram_island_station.con.lua`, from 1940, shelter `small_mid` before 1980 and `small_new` from 1980. The side project takes the same name (modId `tram_island_station`).
+
+## D13 (2026-12-17): Luca's Tram Stops, round 1
+- Mod name "Luca's Tram Stops" (`luca_tram_stops`), separate folder `luca_tram_stops_1`, own copies of our code and templates (no dependency on the boulevard mod).
+- Centre-island stops for large and medium vanilla tram streets: 20 m vanilla tram stubs (`town_new_*_tram_electrified`, `tramTrackType = "ELECTRIC"`) | island section (generated `island_large` 38 m / `island_medium` 30 m, same 7 m bus/tram lane and 3 m platform as the boulevard) | stubs.
+- One shared `island.script.lua`, size passed via `updateScript.params.size`; two menu entries in `road_buildings`.
+- Terminus with crossover moved to last (off-street version exists, only reversible trams can use it).

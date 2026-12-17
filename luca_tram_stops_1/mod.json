@@ -1,0 +1,15 @@
+{
+    "modId": "luca_tram_stops",
+    "revision": 1,
+    "severityAdd": "None",
+    "severityRemove": "Critical",
+    "visible": true,
+    "cosmetic": false,
+    "dependencies": null,
+    "incompatibilities": null,
+    "options": null,
+    "params": null,
+    "preRunScript": { "fileName": "" },
+    "runScript": { "fileName": "" },
+    "postRunScript": { "fileName": "" }
+}

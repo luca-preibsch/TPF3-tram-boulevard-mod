@@ -1,6 +1,6 @@
 # Tram Boulevard — Transport Fever 3 mod
 
-A 38 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
+Two mods in one repo. **Luca's Tram Stops** (`luca_tram_stops_1/`, current priority): tram/bus stops for vanilla streets. **Tram Boulevard** (`tram_boulevard_1/`): a 38 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
 
 **Read first:** [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) (milestones and ground rules; §10 = side project "Tram Island Station", a separate mod), [notes/findings.md](notes/findings.md) (what the game files say, with paths), [notes/decisions.md](notes/decisions.md) (choices and why). Keep both notes files current.
 
@@ -17,11 +17,14 @@ A 38 m town boulevard for right-hand traffic: 2 car lanes per direction outside,
 | Game | `D:\Spiele\Steam\steamapps\common\Transport Fever 3` |
 | Type definitions | `<game>\api\tealdef\api\type.d.tl`, `<game>\base\tealdef\scripts\construction\construction_util_serialized.d.tl` |
 | Log | (exact paths for this PC: `CLAUDE.local.md`, not committed) `C:\Program Files (x86)\Steam\userdata\<steam-id>\3493540\local\crash_dump\stdout.txt` (filter for `[TramBoulevard]`, `tram_boulevard`, `ERROR`, `Lua`) |
-| Local mods | `...\3493540\local\mods\tram_boulevard_1` is a **directory junction** to `tram_boulevard_1/` in this repo. The game reads the working copy directly, so restart the game or reload the save after changes. |
+| Local mods | `...\3493540\local\mods\tram_boulevard_1` and `...\luca_tram_stops_1` are **directory junctions** to the folders of the same name in this repo. The game reads the working copy directly, so restart the game or reload the save after changes. |
 | mod.io mods (read only) | `C:\Users\Public\mod.io\10640\mods\<id>\` |
 
 ## Repo layout
 ```
+luca_tram_stops_1/                mod "Luca's Tram Stops" (modId "luca_tram_stops")
+  content/infrastructure/street/luca_tram_stops/*.street_template.lua  GENERATED (island_large, island_medium)
+  content/stations/luca_tram_stops/island_*.con.lua + island.script.lua (shared, size via updateScript params)
 tram_boulevard_1/                 the mod (modId "tram_boulevard"; folder keeps the _1 suffix)
   mod.json                        severityRemove "Critical"
   strings.json                    en + de; keys used with _("KEY")
@@ -35,7 +38,7 @@ notes/                            findings + decisions
 
 ## Commands
 - Regenerate streets: `python tools/gen_streets.py`
-- Syntax check before every hand-over: `find tram_boulevard_1 -name "*.lua" -print0 | xargs -0 node tools/check_lua.js`
+- Syntax check before every hand-over: `find tram_boulevard_1 luca_tram_stops_1 -name "*.lua" -print0 | xargs -0 node tools/check_lua.js`
 
 ## TF3 facts that bite (details in notes/findings.md)
 - Mods use `mod.json` + `_metadata/modinfo.json` + `content/` + `strings.json` (not TF2's `mod.lua`). Own resources: `tram_boulevard::/path/without/.lua`. Script refs: `tram_boulevard::/stations/tram_boulevard/tram_island_station.script@updateFn`.
@@ -54,6 +57,6 @@ notes/                            findings + decisions
 
 ## Status
 - Phase 0: done.
-- **Current priority: side project "Tram Island Station" (plan §10, Milestone S)**, a separate mod for ordinary streets, to be published first. It takes over M2's placement/crosswalk/parameter work.
+- **Current priority: "Luca's Tram Stops" (plan §10 and §12)**, a separate mod for vanilla streets, published first. Round 1 (centre islands for large and medium vanilla tram streets) **built 2026-12-17, waiting for the user's in-game test**. Next: Kap stop, placement into existing streets, crosswalk/markings/furniture, terminus with crossover last.
 - Milestone 1 (boulevard): **done and tested 2026-12-02** ("Tram Boulevard" from 1940, cost 700/110; "Tram Island Station"). Open polish for the curb: make it wider (e.g. 0.8-1 m) and stop the "steps" on slopes (1 m pieces stay horizontal). Ideas: look for a slope/elevation option for edge addons (street style assets have `alignToElevation`), shorter pieces, or a different separator. Placing the station into an existing street moved to Milestone S.
 - Source on GitHub: `luca-preibsch/TPF3-tram-boulevard-mod`. Keep personal data (Steam ID, local user paths) out of committed files; put them in `CLAUDE.local.md` (ignored).

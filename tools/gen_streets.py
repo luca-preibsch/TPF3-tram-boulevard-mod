@@ -1,7 +1,7 @@
-"""Generate Tram Boulevard street templates.
+"""Generate street templates for Tram Boulevard and Luca's Tram Stops.
 
 Run from the repo root:  python tools/gen_streets.py
-Writes into tram_boulevard_1/content/infrastructure/street/tram_boulevard/.
+Writes into tram_boulevard_1/... and luca_tram_stops_1/content/infrastructure/street/luca_tram_stops/.
 
 Lane order in a TF3 street template is left -> right in build direction.
 Left half = direction B (forward = false), right half = direction A (forward = true).
@@ -29,14 +29,14 @@ def lane(forward, width, modes, height=0.0, offset=0.0):
     return dict(forward=forward, width=width, modes=modes, height=height, offset=offset)
 
 
-def half(forward, buffer_lanes):
-    """Lanes of one direction, from the outside in (sidewalk first)."""
+def half(forward, buffer_lanes, n_car=2):
+    """Lanes of one direction, from the outside in (sidewalk first). n_car = car lanes per direction."""
     sw_offset = 0.15 if not forward else -0.15  # vanilla: sidewalk path shifted towards the road
     lanes = [
         lane(forward, W_SIDEWALK, SIDEWALK, height=0.15, offset=sw_offset),
         lane(forward, W_CAR_OUT, CAR, offset=(-CAR_OUT_OFFSET if not forward else CAR_OUT_OFFSET)),
-        lane(forward, W_CAR_IN, CAR),
     ]
+    lanes += [lane(forward, W_CAR_IN, CAR) for _ in range(n_car - 1)]
     lanes += buffer_lanes(forward)
     return lanes
 
@@ -59,9 +59,9 @@ def buffer_curb(forward):
     return [lane(forward, W_BUFFER, SIDEWALK, height=0.15), lane(forward, W_TRAM, TRAMBUS)]
 
 
-def full(buffer_lanes):
-    left = half(False, buffer_lanes)          # outside -> inside
-    right = list(reversed(half(True, buffer_lanes)))  # inside -> outside
+def full(buffer_lanes, n_car=2):
+    left = half(False, buffer_lanes, n_car)          # outside -> inside
+    right = list(reversed(half(True, buffer_lanes, n_car)))  # inside -> outside
     return left + right
 
 
@@ -139,20 +139,27 @@ DECORATIONS = """		defaultEdgeDecorations = {
 		},
 """ % (DEFAULT_DECORATION, DEFAULT_DECORATION)
 
+OUT_LTS = os.path.join("luca_tram_stops_1", "content", "infrastructure", "street", "luca_tram_stops")
+
 VARIANTS = [
-    # file name, string key, buffer function, menu order (None = internal, not in build menu), decorations
+    # out dir, file name, string key, buffer function, menu order (None = internal, not in build menu),
+    # decorations, car lanes per direction
     # Buffer must be buffer_offset: buffer_empty (A) and buffer_curb (C) CRASH the game - lanes without
     # vehicle modes count as sidewalks ("Sidewalk in inner lane" -> Valid(result.laneConfigs)).
-    ("tram_boulevard", "TB_STREET", buffer_offset, 375, True),
+    (OUT, "tram_boulevard", "TB_STREET", buffer_offset, 375, True, 2),
     # Stop section used inside the Tram Island Station: same lanes, no buffer decoration
-    ("tram_boulevard_stop", "TB_STREET", buffer_offset, None, False),
+    (OUT, "tram_boulevard_stop", "TB_STREET", buffer_offset, None, False, 2),
+    # Luca's Tram Stops (separate mod): stop sections for centre-island stops in vanilla streets.
+    # Large = 6-lane street (2 car lanes per direction pass), medium = 4-lane street (1 passes).
+    (OUT_LTS, "island_large", "LTS_ISLAND_STREET", buffer_offset, None, False, 2),
+    (OUT_LTS, "island_medium", "LTS_ISLAND_STREET", buffer_offset, None, False, 1),
 ]
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
-    for name, key, fn, order, decorated in VARIANTS:
-        lanes = full(fn)
+    for out, name, key, fn, order, decorated, n_car in VARIANTS:
+        os.makedirs(out, exist_ok=True)
+        lanes = full(fn, n_car)
         total = sum(l["width"] for l in lanes)
         text = TEMPLATE % dict(
             year=1940, cost=700, maint=110, key=key,
@@ -161,7 +168,7 @@ def main():
             style="::/infrastructure/street/town/town_new_large.street",
             lanes="".join(lua_lane(l) for l in lanes),
         )
-        path = os.path.join(OUT, name + ".street_template.lua")
+        path = os.path.join(out, name + ".street_template.lua")
         with open(path, "w", newline="\n", encoding="utf-8") as f:
             f.write(text)
         print("%s: %d lanes, %.2f m wide" % (path, len(lanes), total))
