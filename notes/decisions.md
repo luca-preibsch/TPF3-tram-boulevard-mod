@@ -79,3 +79,9 @@ Street "Tram Boulevard" (de "Tram-Boulevard"), file `tram_boulevard.street_templ
 - Drawn tracks: vanilla tram track texture on our 4 x 2 m strip (u along the rails) + 4 x 4 m paving piece, fixed piece length 4 m (no cross stretching); terminals get an asphalt ground face.
 - Electrification option everywhere: non-electric templates (suffix _ne), stub tramTrackType "YES", lane modes without ELECTRIC_*. Centre streets have catenaryAdd/catenaryRemove twins.
 - Terminal loop: straight return track on the far side, half circle at the end, forecourt between, crossing over the return track. Head terminal: head platform joins the platform ends.
+
+## D18 (2026-12-17): Round 6
+- No paving pieces; drawn tracks = vanilla tram track texture strip + gravel ground strip (terminals) / section surface (island).
+- Tram-only island sections use the stub's tramTrackType (engine draws main tracks); end pieces 20 m for tram-only stops and terminals.
+- Second-track switches 30 m.
+- Experiment: lane-mode variants of the centre streets so the vanilla tram/bus tools can switch to them.

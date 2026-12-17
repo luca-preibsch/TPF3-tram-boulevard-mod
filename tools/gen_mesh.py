@@ -94,8 +94,6 @@ if __name__ == "__main__":
     # crosswalk piece: 3 m along the street (x) x 2.5 m across (y); the vanilla street style draws
     # crossingCrosswalk with size { 3.0, 2.5 }
     quad("crosswalk_lod0", 3.0, 2.5, 1.0, 1.0)
-    # tram track bed piece: 4 x 4 m, texture repeats every 2 m (vanilla tram_new style uses size { 2, 2 })
-    quad("trampaving_lod0", 4.0, 4.0, 2.0, 2.0)
     # tram track (rails texture) piece: 4 m along x, 2 m across; vanilla street tram track tiles 2 x 2 m
     # and repeats only along the rails (wrapS), so u runs along x
     quad("tramtrack_lod0", 4.0, 2.0, 2.0, 1.0, u_along_x=True)

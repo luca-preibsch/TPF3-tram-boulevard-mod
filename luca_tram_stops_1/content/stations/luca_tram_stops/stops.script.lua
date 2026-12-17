@@ -23,17 +23,18 @@ local TEMPLATE_DIR = "luca_tram_stops::/infrastructure/street/luca_tram_stops/"
 local VANILLA_TRAM_SMALL = "::/infrastructure/street/town/town_new_small_tram_electrified.street_template"
 local VANILLA_TRAM_TRACK = "::/infrastructure/street/tram/tram_new.street_template"
 local CROSSWALK = "luca_tram_stops::/models/luca_tram_stops/crosswalk.mdl"   -- 3 m x 2.5 m painted piece
-local PAVING = "luca_tram_stops::/models/luca_tram_stops/trampaving.mdl"     -- 4 x 4 m tram paving piece
 local TRACK = "luca_tram_stops::/models/luca_tram_stops/tramtrack.mdl"       -- 4 x 2 m vanilla tram track texture
 -- (Idea kept for later, user: "grass through tracks" = bare vanilla rails ::/infrastructure/track/shared/single_rail.mdl
 --  without paving, as the round-4 terminals looked.)
-local FLOOR_GTEX = "::/infrastructure/street/shared/town_street_fill.gtex"     -- asphalt ground (terminal floor)
+local GRAVEL_GTEX = "::/infrastructure/street/shared/street_fill.gtex"        -- gravel, as under vanilla tram tracks
+local WALK_GTEX = "::/infrastructure/street/shared/pedestrian_connection.gtex" -- paved walk
 
 local LENGTHS = { 30, 45, 60, 75 }
 local STUB = 40          -- street piece at each end (m); short pieces next to wide sections were refused
 local MARGIN = 15        -- street between platform end and the end of the stop section (m)
 local XOVER = 20         -- crossover length (m)
-local SW = 18            -- switch length of the second track (m)
+local SW = 30            -- switch length of the second track (m); 18 m looked kinked
+local STUB_TRAM = 20     -- end piece length for tram-only stops (narrow, no need for 40 m)
 local CAP = 0.8          -- platform end cap length (m)
 local PLATFORM_W = 3.0   -- platform width (m)
 local Z_PLATFORM = 0.3
@@ -100,9 +101,33 @@ local function sample(seg)
 	return pts
 end
 
--- Draw a tram track along segments with the vanilla tram track texture (4 m pieces, never stretched
--- across), optionally on a paving strip. Pieces keep their texture scale, so no patch pattern.
-local function addTrackVisual(models, segs, bed)
+-- ground strip polygons along segments (terrain texture, visible where no street lies)
+local function addGroundStrip(sub, segs, width, gtex)
+	sub.groundFaces = sub.groundFaces or {}
+	local h = width / 2
+	for _, seg in ipairs(segs) do
+		local pts = sample(seg)
+		for i = 1, #pts - 1 do
+			local a, b = pts[i], pts[i + 1]
+			local dx, dy = b[1] - a[1], b[2] - a[2]
+			local len = math.sqrt(dx * dx + dy * dy)
+			if len > 0.01 then
+				-- extend each piece a little so neighbouring pieces overlap in curves
+				local ex, ey = dx / len * 0.3, dy / len * 0.3
+				local nx, ny = -dy / len * h, dx / len * h
+				sub.groundFaces[#sub.groundFaces + 1] = {
+					face = { { a[1] - ex + nx, a[2] - ey + ny, 0 }, { a[1] - ex - nx, a[2] - ey - ny, 0 },
+						{ b[1] + ex - nx, b[2] + ey - ny, 0 }, { b[1] + ex + nx, b[2] + ey + ny, 0 } },
+					modes = { { type = "FILL", key = gtex } },
+				}
+			end
+		end
+	end
+end
+
+-- Draw a tram track along segments with the vanilla tram track texture (4 m pieces). With ground, a gravel
+-- strip is painted underneath, as vanilla tram-only tracks have (only visible where no street lies).
+local function addTrackVisual(sub, segs, ground)
 	for _, seg in ipairs(segs) do
 		local pts = sample(seg)
 		for i = 1, #pts - 1 do
@@ -112,23 +137,11 @@ local function addTrackVisual(models, segs, bed)
 			if len > 0.01 then
 				local nx, ny = -dy / len, dx / len
 				local mx, my = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
-				models[#models + 1] = { id = TRACK, transf = { dx / 4, dy / 4, 0, 0, nx, ny, 0, 0, 0, 0, 1, 0, mx, my, 0, 1 } }
-				if bed then
-					models[#models + 1] = { id = PAVING, transf = { dx / 4, dy / 4, 0, 0, nx * 0.8, ny * 0.8, 0, 0,
-						0, 0, 1, 0, mx, my, 0, 1 } }
-				end
+				sub.models[#sub.models + 1] = { id = TRACK, transf = { dx / 4, dy / 4, 0, 0, nx, ny, 0, 0, 0, 0, 1, 0, mx, my, 0, 1 } }
 			end
 		end
 	end
-end
-
--- rectangle of ground texture (asphalt) under a terminal
-local function addFloor(sub, x0, y0, x1, y1)
-	sub.groundFaces = sub.groundFaces or {}
-	sub.groundFaces[#sub.groundFaces + 1] = {
-		face = { { x0, y0, 0 }, { x1, y0, 0 }, { x1, y1, 0 }, { x0, y1, 0 } },
-		modes = { { type = "FILL", key = FLOOR_GTEX }, { type = "STROKE_OUTER", key = "::/infrastructure/street/shared/street_border.gtex" } },
-	}
+	if ground then addGroundStrip(sub, segs, 4.5, GRAVEL_GTEX) end
 end
 
 local function uniqueSorted(values, desc)
@@ -317,11 +330,16 @@ local function buildIsland(cfg)
 	end
 
 	local result = { subconstructions = {} }
-	constructionutil.addEdges({ { p(W - STUB, 0), p(W, 0) } }, result, "STREET",
+	-- tram-only: the engine draws the main tracks of the section itself (tramTrackType like the stub), so
+	-- they connect to the outgoing track; street sections: "NO" (their tram lanes draw rails anyway and
+	-- "ELECTRIC" would add tracks on the outer car lanes)
+	local stubLen = tramOnly and STUB_TRAM or STUB
+	local sectionTrack = tramOnly and cfg.stubTrack or "NO"
+	constructionutil.addEdges({ { p(W - stubLen, 0), p(W, 0) } }, result, "STREET",
 		{ type = cfg.stub, tramTrackType = cfg.stubTrack }, false, { 0 }, { 0 })
 	constructionutil.addEdges({ { p(W, 0), p(E, 0) } }, result, "STREET",
-		{ type = cfg.section, tramTrackType = "NO" }, false, {}, {})
-	constructionutil.addEdges({ { p(E, 0), p(E + STUB, 0) } }, result, "STREET",
+		{ type = cfg.section, tramTrackType = sectionTrack }, false, {}, {})
+	constructionutil.addEdges({ { p(E, 0), p(E + stubLen, 0) } }, result, "STREET",
 		{ type = cfg.stub, tramTrackType = cfg.stubTrack }, false, { 1 }, { 1 })
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
@@ -348,7 +366,6 @@ local function buildIsland(cfg)
 	else
 		tramA, tramB, modes1 = add(streetTramLane(segA, modes)), add(streetTramLane(segB, modes)), modes
 	end
-	if tramOnly then addTrackVisual(sub.models, { { p(W, -y1), p(E, -y1) }, { p(W, y1), p(E, y1) } }, true) end
 
 	-- track 2: switch out of track 1, straight along platform 2, switch back in
 	local tramA2, tramB2, nodesA2, nodesB2
@@ -360,8 +377,8 @@ local function buildIsland(cfg)
 			cubic(p(a1, y2), p(a0, y1), WEST, WEST) }
 		nodesA2, nodesB2 = { a0, a1, c, b1, b0 }, { b0, b1, c, a1, a0 }
 		tramA2, tramB2 = add(streetTramLane(segA2, modes)), add(streetTramLane(segB2, modes))
-		addTrackVisual(sub.models, segA2, tramOnly)
-		addTrackVisual(sub.models, segB2, tramOnly)
+		addTrackVisual(sub, segA2, false)
+		addTrackVisual(sub, segB2, false)
 	end
 
 	-- crossovers (scissors) right after the station zone, for reversing
@@ -369,7 +386,7 @@ local function buildIsland(cfg)
 		for _, s in ipairs({ -1, 1 }) do
 			local seg = { cubic(p(x0, s * y1), p(x0 + XOVER, -s * y1), EAST, EAST) }
 			add(railLane(seg, true, cfg.elec))
-			addTrackVisual(sub.models, seg, tramOnly)
+			addTrackVisual(sub, seg, false)
 		end
 	end
 	if cfg.revW then crossover(zoneW - XOVER) end
@@ -420,7 +437,7 @@ local function buildIsland(cfg)
 
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
-	result.snapPoint = snapAt(W - STUB)
+	result.snapPoint = snapAt(W - stubLen)
 	result.cost = 40000 + 20000 * tracks + 10000 * n + (reversing and 20000 or 0)
 	result.maintenanceCost = math.floor(result.cost / 6)
 	return result
@@ -494,7 +511,7 @@ local function terminalUpdate(params)
 	local kk = 0.5523 * LOOP_R
 
 	local result = { subconstructions = {} }
-	constructionutil.addEdges({ { p(-STUB, 0), p(0, 0) } }, result, "STREET",
+	constructionutil.addEdges({ { p(-STUB_TRAM, 0), p(0, 0) } }, result, "STREET",
 		{ type = VANILLA_TRAM_TRACK, tramTrackType = elec and "ELECTRIC" or "YES" }, false, { 0 }, { 0 })
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
@@ -502,7 +519,7 @@ local function terminalUpdate(params)
 	local Ls = sub.laneLists
 	local function add(lane) Ls[#Ls + 1] = lane; return #Ls - 1 end
 	local function track(segs)
-		addTrackVisual(sub.models, segs, true)
+		addTrackVisual(sub, segs, true)
 		return add(streetTramLane(segs, modes))
 	end
 
@@ -537,10 +554,11 @@ local function terminalUpdate(params)
 	addCrosswalkPaint(sub.models, c, ys[1] - 1.5, ys[1] + 1.6)
 	for k = 2, count do addCrosswalkPaint(sub.models, c, ys[k] - 1.5, ys[k] + 1.5) end
 
-	addFloor(sub, 0, ys[count] - 3 - PLATFORM_W / 2 - 3, xm + LOOP_R + 3, yR + 5)
+	-- one paved walk along the crossing, from the far side to the last platform
+	addGroundStrip(sub, { { p(c, yR + 5), p(c, ys[count] - 3 - PLATFORM_W / 2 - 4) } }, 3, WALK_GTEX)
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
-	result.snapPoint = snapAt(-STUB)
+	result.snapPoint = snapAt(-STUB_TRAM)
 	result.cost = 50000 + 20000 * count
 	result.maintenanceCost = math.floor(result.cost / 6)
 	return result
@@ -566,14 +584,14 @@ local function headUpdate(params)
 	for k = 1, count do ys[k] = ((count + 1) / 2 - k) * SPACING end
 
 	local result = { subconstructions = {} }
-	constructionutil.addEdges({ { p(-STUB, 0), p(0, 0) } }, result, "STREET",
+	constructionutil.addEdges({ { p(-STUB_TRAM, 0), p(0, 0) } }, result, "STREET",
 		{ type = VANILLA_TRAM_TRACK, tramTrackType = elec and "ELECTRIC" or "YES" }, false, { 0 }, { 0 })
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
 	local sub = { laneLists = {}, models = {} }
 	local Ls = sub.laneLists
 	local function add(lane) Ls[#Ls + 1] = lane; return #Ls - 1 end
-	local function drawn(segs, lane) addTrackVisual(sub.models, segs, true); return add(lane) end
+	local function drawn(segs, lane) addTrackVisual(sub, segs, true); return add(lane) end
 
 	local modes = streetModes(false, elec)
 	local inSeg, outSeg = { { p(0, -2.5), p(8, -2.5) } }, { { p(8, 2.5), p(0, 2.5) } }
@@ -614,10 +632,9 @@ local function headUpdate(params)
 	head[#head + 1] = p(xh, yBottom - 4, 0)
 	add(laneutil.createLane(path(head), { "PERSON" }, PERSON_SPEED, 2, true))
 
-	addFloor(sub, 0, yBottom - 3, pb + PLATFORM_W + 3, yTop + 3)
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
-	result.snapPoint = snapAt(-STUB)
+	result.snapPoint = snapAt(-STUB_TRAM)
 	result.cost = 40000 + 20000 * count
 	result.maintenanceCost = math.floor(result.cost / 6)
 	return result

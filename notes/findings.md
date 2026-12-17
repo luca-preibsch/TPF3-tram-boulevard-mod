@@ -228,3 +228,10 @@ Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every gener
 - Vanilla models use street materials too: `/infrastructure/street/shared/mat/new_tram_track.mtl` (104 vanilla .mdl uses), `/infrastructure/street/tram/mat/new_medium_tram_paving.mtl` (7). The tram track material repeats only along u (wrapS), so our track mesh maps u along the rails.
 - Vanilla tram_new (tram-only) look = ground `street_fill.gtex` (gravel_03) + tram track/paving materials. `town_street_fill.gtex` = asphalt_01.
 - groundFaces: `{ face = { {x,y,z}, ... }, modes = { { type = "FILL", key = gtex }, { type = "STROKE_OUTER", key = gtex } } }` (texCoords optional).
+
+## 25. Round 5 test results (2026-12-17)
+- The "weird pattern" remained: it comes from the paving pieces (`new_medium_tram_paving.mtl` on our 4 x 4 m quad), drawn as lighter squares. Removed; drawn tracks are now only the track-texture strip plus a gravel ground face (`street_fill.gtex`, as vanilla tram_new) where no street lies.
+- Tram-only island: the drawn main tracks did not connect to the outgoing tracks. The node between stub and section showed no tracks because the section had `tramTrackType = "NO"`. Now the tram-only section gets the stub's tramTrackType, so the engine draws its main tracks and the node.
+- Terminals as one big asphalt ground face looked like a concrete blob; the user wants gravel under the tracks only, plus one paved walk along the crossing.
+- 18 m switches for the second track looked kinked; now 30 m.
+- **Tram track / bus lane tools** (`gui/construction/tools/tram_track_tool.script.tl`, `bus_lane_tool.script.tl`) are engine actions (ACTION_TRAM_TRACK_TOOL, ACTION_BUS_LANE_TOOL) with "Single Lane / Symmetric". There is no template field for bus/tram twins (only catenaryAdd/Remove). Hypothesis: the engine switches the edge to another template with the same geometry and the changed lane modes. Removing tracks from our centre street probably fell back to vanilla medium (same widths), and adding them back went to the vanilla outer lanes. Test: 76 lane-mode variants of the centre streets (`centre_N_v_<centre>_<outer>[_ne]`), not in the menu.

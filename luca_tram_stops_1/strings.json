@@ -37,7 +37,11 @@
         "LTS_REV_BOTH": "Both",
         "LTS_ISLAND_TRAM_NAME": "Tram Only Island Stop",
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Island stop on a tram-only track: one or two tracks per direction, optional crossover so trams can reverse here, electrification, platform length.",
-        "LTS_PARAM_ELEC": "Electrified"
+        "LTS_PARAM_ELEC": "Electrified",
+        "LTS_CENTRE_4_VAR_NAME": "Street with centre tram (4 lanes, modified)",
+        "LTS_CENTRE_4_VAR_DESC": "Luca's Tram Stops: street with centre tram, lanes changed with the tram track or bus lane tool.",
+        "LTS_CENTRE_6_VAR_NAME": "Street with centre tram (6 lanes, modified)",
+        "LTS_CENTRE_6_VAR_DESC": "Luca's Tram Stops: street with centre tram, lanes changed with the tram track or bus lane tool."
     },
     "de": {
         "LTS_ISLAND_NAME": "Tram- & Bus-Inselhaltestelle",
@@ -77,6 +81,10 @@
         "LTS_REV_BOTH": "Beide",
         "LTS_ISLAND_TRAM_NAME": "Inselhaltestelle nur Tram",
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Inselhaltestelle an einem reinen Tramgleis: ein oder zwei Gleise je Richtung, optionaler Gleiswechsel zum Wenden, Elektrifizierung, Bahnsteiglänge.",
-        "LTS_PARAM_ELEC": "Elektrifiziert"
+        "LTS_PARAM_ELEC": "Elektrifiziert",
+        "LTS_CENTRE_4_VAR_NAME": "Straße mit Mittelgleis (4 Spuren, verändert)",
+        "LTS_CENTRE_4_VAR_DESC": "Luca's Tram Stops: Straße mit Mittelgleis, Spuren mit dem Tramgleis- oder Busspur-Werkzeug verändert.",
+        "LTS_CENTRE_6_VAR_NAME": "Straße mit Mittelgleis (6 Spuren, verändert)",
+        "LTS_CENTRE_6_VAR_DESC": "Luca's Tram Stops: Straße mit Mittelgleis, Spuren mit dem Tramgleis- oder Busspur-Werkzeug verändert."
     }
 }
