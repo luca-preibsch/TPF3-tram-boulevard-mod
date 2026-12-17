@@ -235,21 +235,6 @@ def variants():
                 v.append((OUT_LTS, name + elec, "LTS_CENTRE_%d_%s" % (n_lanes, kind.upper()),
                           centre_tram_street(n_car, TRAM_MODES[(kind, elec)]),
                           (cat, order + extra) if elec == "" else None, False, STYLE_TOWN, name + twin))
-        # Lane-type variants of the centre streets (not in the menu). Hypothesis (round 5 test): the vanilla
-        # tram track / bus lane tools switch an edge to another template with the same geometry and the
-        # changed lane modes; without such a template the change does not render. Symmetric changes only.
-        for n_lanes, n_car in ((4, 1), (6, 2)):
-            for cs, centre in CENTRE_STATES.items():
-                for os_, outer in OUTER_STATES.items():
-                    if (cs, os_) in (("TB", "C"), ("T", "C")):
-                        continue  # these are the menu streets centre_N_bus / centre_N_tram
-                    has_tram = "T" in cs or "T" in os_
-                    if not has_tram and elec == "_ne":
-                        continue  # electrification only matters with tracks
-                    name = "centre_%d_v_%s_%s" % (n_lanes, cs.lower(), os_.lower())
-                    v.append((OUT_LTS, name + (elec if has_tram else ""), "LTS_CENTRE_%d_VAR" % n_lanes,
-                              centre_tram_street_states(n_car, modes_of(centre, elec), modes_of(outer, elec)),
-                              None, False, STYLE_TOWN, (name + twin) if has_tram else None))
         # Island stop sections: n = car lanes per direction passing (0 = tram-only stop), t = tracks per direction
         for t in (1, 2):
             v.append((OUT_LTS, "island_c0_t%d%s" % (t, elec), "LTS_ISLAND_STREET",

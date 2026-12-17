@@ -248,3 +248,7 @@ Decisions from the test:
 - "Grass through tracks": bare vanilla rails (single_rail.mdl) without paving, as the round-4 terminals looked by accident. Possible later as a look option.
 - Catenary over drawn tracks (terminals, second tracks, crossovers): not drawn yet; electric trams still run (electrification comes from the lane modes).
 - Tram street tool on our centre-tram streets: removing works, adding back does not; outer-lane tracks via the tool should render properly. To investigate with screenshots.
+
+### Known limitations / open questions (2026-12-17, after round 6)
+- Vanilla tram track and bus lane tools on our "Street with centre tram": not supported (engine logic unknown; the lane-variant experiment failed). Stops ignore the tools.
+- "Street markings" for the Tram & Bus Island Stop: user asked, skipped for now; which markings exactly (lane-end/merge arrows, tram lane markings)?

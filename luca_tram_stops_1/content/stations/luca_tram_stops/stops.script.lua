@@ -240,14 +240,33 @@ local function addPlatformKit(models, kit)
 	end
 end
 
--- painted crossing at x from y0 to y1 (pieces of about 2.5 m across)
-local function addCrosswalkPaint(models, x, y0, y1)
-	if y1 - y0 < 0.5 then return end
-	local n = math.max(1, math.floor((y1 - y0) / 2.5 + 0.5))
-	local w = (y1 - y0) / n
-	for i = 1, n do
-		models[#models + 1] = { id = CROSSWALK,
-			transf = transf.scaleXYZRotZTransl(vec3.new(1, w / 2.5, 1), 0, vec3.new(x, y0 + w * (i - 0.5), 0)) }
+-- painted crossing at x from y0 to y1 (pieces of about 2.5 m across). avoid = list of track paths (y):
+-- no paint within RAIL_CLEAR of a track centre, so the zebra never covers rails.
+local RAIL_CLEAR = 1.2
+local function addCrosswalkPaint(models, x, y0, y1, avoid)
+	local parts = { { y0, y1 } }
+	for _, t in ipairs(avoid or {}) do
+		local next = {}
+		for _, r in ipairs(parts) do
+			local a, b = t - RAIL_CLEAR, t + RAIL_CLEAR
+			if b <= r[1] or a >= r[2] then next[#next + 1] = r
+			else
+				if a > r[1] then next[#next + 1] = { r[1], a } end
+				if b < r[2] then next[#next + 1] = { b, r[2] } end
+			end
+		end
+		parts = next
+	end
+	for _, r in ipairs(parts) do
+		local len = r[2] - r[1]
+		if len >= 0.5 then
+			local n = math.max(1, math.floor(len / 2.5 + 0.5))
+			local w = len / n
+			for i = 1, n do
+				models[#models + 1] = { id = CROSSWALK,
+					transf = transf.scaleXYZRotZTransl(vec3.new(1, w / 2.5, 1), 0, vec3.new(x, r[1] + w * (i - 0.5), 0)) }
+			end
+		end
 	end
 end
 
@@ -428,11 +447,12 @@ local function buildIsland(cfg)
 		addCrosswalkPaint(sub.models, c, yOuter, yCurb)
 		addCrosswalkPaint(sub.models, c, -yCurb, -yOuter)
 	end
-	addCrosswalkPaint(sub.models, c, -(PLATFORM_CENTRES[1] - PLATFORM_W / 2), PLATFORM_CENTRES[1] - PLATFORM_W / 2)
+	local rails = { -y1, y1, -y2, y2 }
+	addCrosswalkPaint(sub.models, c, -(PLATFORM_CENTRES[1] - PLATFORM_W / 2), PLATFORM_CENTRES[1] - PLATFORM_W / 2, rails)
 	if tracks == 2 then
 		local a, b = PLATFORM_CENTRES[1] + PLATFORM_W / 2, PLATFORM_CENTRES[2] - PLATFORM_W / 2
-		addCrosswalkPaint(sub.models, c, a, b)
-		addCrosswalkPaint(sub.models, c, -b, -a)
+		addCrosswalkPaint(sub.models, c, a, b, rails)
+		addCrosswalkPaint(sub.models, c, -b, -a, rails)
 	end
 
 	finishStation(sub, terminals)
@@ -550,9 +570,11 @@ local function terminalUpdate(params)
 	local pts = { p(c, yR + 5, 0), p(c, yR + 1.6, 0), p(c, yR - 1.6, 0) }
 	for _, q in ipairs(crossingPoints(c, ys[1] + 1.6, 0, plats, ys[count] - 3 - PLATFORM_W / 2 - 4, 0)) do pts[#pts + 1] = q end
 	add(laneutil.createLane(path(pts), { "PERSON" }, PERSON_SPEED, 2, true))
-	addCrosswalkPaint(sub.models, c, yR - 1.6, yR + 1.6)
-	addCrosswalkPaint(sub.models, c, ys[1] - 1.5, ys[1] + 1.6)
-	for k = 2, count do addCrosswalkPaint(sub.models, c, ys[k] - 1.5, ys[k] + 1.5) end
+	local rails = { yR }
+	for k = 1, count do rails[#rails + 1] = ys[k] end
+	addCrosswalkPaint(sub.models, c, yR - 1.6, yR + 1.6, rails)
+	addCrosswalkPaint(sub.models, c, ys[1] - 1.5, ys[1] + 1.6, rails)
+	for k = 2, count do addCrosswalkPaint(sub.models, c, ys[k] - 1.5, ys[k] + 1.5, rails) end
 
 	-- one paved walk along the crossing, from the far side to the last platform
 	addGroundStrip(sub, { { p(c, yR + 5), p(c, ys[count] - 3 - PLATFORM_W / 2 - 4) } }, 3, WALK_GTEX)

@@ -235,3 +235,8 @@ Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every gener
 - Terminals as one big asphalt ground face looked like a concrete blob; the user wants gravel under the tracks only, plus one paved walk along the crossing.
 - 18 m switches for the second track looked kinked; now 30 m.
 - **Tram track / bus lane tools** (`gui/construction/tools/tram_track_tool.script.tl`, `bus_lane_tool.script.tl`) are engine actions (ACTION_TRAM_TRACK_TOOL, ACTION_BUS_LANE_TOOL) with "Single Lane / Symmetric". There is no template field for bus/tram twins (only catenaryAdd/Remove). Hypothesis: the engine switches the edge to another template with the same geometry and the changed lane modes. Removing tracks from our centre street probably fell back to vanilla medium (same widths), and adding them back went to the vanilla outer lanes. Test: 76 lane-mode variants of the centre streets (`centre_N_v_<centre>_<outer>[_ne]`), not in the menu.
+
+## 26. Round 6 test results (2026-12-17)
+- Patch pattern gone (paving pieces removed). Terminals with gravel strips + paved walk look right; tram-only island tracks connect; 30 m switches look right.
+- Zebras covered the engine-drawn rails (our model lies above the street surface; the engine's rails are part of the surface, so they cannot be drawn above our model). Now the zebra leaves out 1.2 m on each side of every track centre.
+- **Lane-variant experiment failed:** the vanilla tram track / bus lane tools did not switch our centre streets to the 76 generated variants. The tools' logic is not template matching (or not by our variants). Variants removed. The tools stay unsupported on our streets; the stops themselves ignore them (`isAffectedByToolFn` = false).
