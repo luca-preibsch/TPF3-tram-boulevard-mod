@@ -49,6 +49,14 @@ return {
 			displayMode = "Sparse",
 		},
 		{
+			key = "lts_conn",
+			name = _("LTS_PARAM_CONN"),
+			values = { _("LTS_CONN_MIDDLE"), _("LTS_CONN_SIDE"), _("LTS_CONN_NONE"), },
+			defaultIndex = 1, -- 1-based in TF3
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
+		{
 			key = "lts_tracks",
 			name = _("LTS_PARAM_TRACKS"),
 			values = { "1", "2", },

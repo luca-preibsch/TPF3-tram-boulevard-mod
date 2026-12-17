@@ -246,3 +246,4 @@ Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every gener
 - Constructions decide through `isAffectedByToolScript` (`isAffectedByToolFn(captureParams, params, conConfigAdd, conConfigRemove)`) and `upgradeScript` (`upgradeFn(captureParams, params, slotId, constructionConfig)` returns the new params; the construction is then rebuilt).
 - Vanilla tram depot: affected by everything except bus lanes, takes over only `tramCatenary`, always rebuilds with tracks. Modular terminal: takes over `tramTrack`/`tramCatenary`.
 - Round 7 report: with `isAffectedByToolFn = false` the tool could remove tracks on our stops and the adjoining street but not add them back (game breaker). Now our stops follow the depot pattern.
+- Vanilla `town_new_medium_tram_electrified` = `town_new_medium` with `TRAM`, `ELECTRIC_TRAM` on the two OUTER car lanes (offset ±0.5), no `simBuildable`. So vanilla trams run at the side.

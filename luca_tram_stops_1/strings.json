@@ -37,7 +37,11 @@
         "LTS_REV_BOTH": "Both",
         "LTS_ISLAND_TRAM_NAME": "Tram Only Island Stop",
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Island stop on a tram-only track: one or two tracks per direction, optional crossover so trams can reverse here, electrification, platform length.",
-        "LTS_PARAM_ELEC": "Electrified"
+        "LTS_PARAM_ELEC": "Electrified",
+        "LTS_PARAM_CONN": "Connecting street",
+        "LTS_CONN_MIDDLE": "Tram in the middle",
+        "LTS_CONN_SIDE": "Tram at the side",
+        "LTS_CONN_NONE": "No tram"
     },
     "de": {
         "LTS_ISLAND_NAME": "Tram- & Bus-Inselhaltestelle",
@@ -77,6 +81,10 @@
         "LTS_REV_BOTH": "Beide",
         "LTS_ISLAND_TRAM_NAME": "Inselhaltestelle nur Tram",
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Inselhaltestelle an einem reinen Tramgleis: ein oder zwei Gleise je Richtung, optionaler Gleiswechsel zum Wenden, Elektrifizierung, Bahnsteiglänge.",
-        "LTS_PARAM_ELEC": "Elektrifiziert"
+        "LTS_PARAM_ELEC": "Elektrifiziert",
+        "LTS_PARAM_CONN": "Anschlussstraße",
+        "LTS_CONN_MIDDLE": "Tram in der Mitte",
+        "LTS_CONN_SIDE": "Tram am Rand",
+        "LTS_CONN_NONE": "Keine Tram"
     }
 }

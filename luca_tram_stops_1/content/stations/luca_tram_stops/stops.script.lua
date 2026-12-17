@@ -20,7 +20,6 @@ local laneutil = require "::/scripts/construction/laneutil.lua"
 local constructionutil = require "::/scripts/construction/constructionutil.lua"
 
 local TEMPLATE_DIR = "luca_tram_stops::/infrastructure/street/luca_tram_stops/"
-local VANILLA_TRAM_SMALL = "::/infrastructure/street/town/town_new_small_tram_electrified.street_template"
 local VANILLA_TRAM_TRACK = "::/infrastructure/street/tram/tram_new.street_template"
 local CROSSWALK = "luca_tram_stops::/models/luca_tram_stops/crosswalk.mdl"   -- 3 m x 2.5 m painted piece
 local TRACK = "luca_tram_stops::/models/luca_tram_stops/tramtrack.mdl"       -- 4 x 2 m vanilla tram track texture
@@ -478,12 +477,21 @@ local function islandStreetUpdate(params)
 	local elec = (params.lts_elec or 1) == 1
 	local tracks = params.lts_tracks or 1
 	local ne = elec and "" or "_ne"
+	-- connecting street: 1 = tram in the middle (our centre street, tram only: no bus lane), 2 = tram at the
+	-- side (vanilla town street, tracks on the outer lanes, the tram tool works on it), 3 = vanilla street
+	-- without tram (tracks can be added later with the tram tool). The 2-lane layout always uses the vanilla
+	-- small street (middle and side are the same there).
+	local conn = params.lts_conn or 1
+	local railType = elec and "ELECTRIC" or "YES"
 	local stub, stubTrack
 	if layout.stub == "small" then
-		stub = elec and VANILLA_TRAM_SMALL or "::/infrastructure/street/town/town_new_small.street_template"
-		stubTrack = elec and "ELECTRIC" or "YES"
+		stub = "::/infrastructure/street/town/town_new_small.street_template"
+		stubTrack = conn == 3 and "NO" or railType
+	elseif conn == 1 then
+		stub, stubTrack = TEMPLATE_DIR .. layout.stub .. "_tram" .. ne .. ".street_template", "NO"
 	else
-		stub, stubTrack = TEMPLATE_DIR .. layout.stub .. (buses and "_bus" or "_tram") .. ne .. ".street_template", "NO"
+		stub = "::/infrastructure/street/town/" .. (layout.stub == "centre_4" and "town_new_medium" or "town_new_large") .. ".street_template"
+		stubTrack = conn == 3 and "NO" or railType
 	end
 	local section = TEMPLATE_DIR .. "island_c" .. layout.n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne .. ".street_template"
 	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
@@ -680,6 +688,12 @@ return {
 		-- tramCatenary (tram-only roads) 1 = no catenary, 2 = electric. lts_elec: 1 = yes, 2 = no.
 		if cfg.tramCatenary == 2 or cfg.tramTrack == 3 then params.lts_elec = 1
 		elseif cfg.tramCatenary == 1 or cfg.tramTrack == 2 then params.lts_elec = 2 end
+		-- Tram & Bus island with a vanilla connecting street: the tool adds/removes the tracks of the
+		-- connecting street pieces (side <-> none); the stop's own tracks stay.
+		if params.lts_conn and params.lts_conn >= 2 then
+			if cfg.tramTrack == 1 then params.lts_conn = 3
+			elseif cfg.tramTrack == 2 or cfg.tramTrack == 3 then params.lts_conn = 2 end
+		end
 		return params
 	end,
 	islandFn = function(captureParams, params) return islandStreetUpdate(params) end,
