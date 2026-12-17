@@ -195,5 +195,12 @@ mod.io pages render with JavaScript (fetch returns only the title), and web sear
 - With vanilla tram-street stubs, the transition of the tracks from the outer lanes to the centre happens at the node and runs under the platform end if the section ends close to the platform. Now: centre-tram stubs (tracks stay at ±2.5 m) and 15 m section margin.
 - **Rail stations (vanilla `stations/rail.zip` modular_station.script.lua):** terminals on track edges use `vehicleNode = { -1, n }`, where n = node (entry) index counted over all `edgeLists` in order (`cumsum` of `#edgeList.edges`). `transportModes` = the edge lane's modes. No overlay lanes.
 - Vanilla rail tracks (`track/simple|standard|high_speed[_catenary]`) all allow `TRAM_TRACK`/`ELECTRIC_TRAM_TRACK`; min curve radius 40 m.
-- **Mesh format** (`.msh` + `.msh.blob`): see `tools/gen_mesh.py`. Counts and offsets are in bytes; float32 attributes; one uint16 index list per attribute. Our own crosswalk quad uses vanilla `::/infrastructure/street/shared/mat/new_crosswalk.mtl` (type `PHYS_TRANSPARENT_NRML_MAP`, wrapS REPEAT).
+- **Mesh format** (`.msh` + `.msh.blob`): see `tools/gen_mesh.py`. Counts and offsets are in bytes; float32 attributes; one **uint32** index list per attribute (first guess uint16 was wrong, see §21). Our own crosswalk quad uses vanilla `::/infrastructure/street/shared/mat/new_crosswalk.mtl` (type `PHYS_TRANSPARENT_NRML_MAP`, wrapS REPEAT).
 - Construction param `uiType = "ComboBox"` is valid (ConstructionScriptParam types: Button, Slider, ComboBox, IconButton, CheckBox).
+
+## 21. Round 3 crash (2026-12-17): mesh indices are uint32
+Selecting the Tram Island Stop crashed the game:
+`Configuration error ... Corrupted mesh indices: mesh index out of range. File path: luca_tram_stops::/models/luca_tram_stops/crosswalk_lod0.msh`
+(`VerifyMesh`, then "Uncaught exception while in class UI::CSelector" → ungraceful exit). The game loads the models of a construction when it is selected in the menu, so a bad mesh crashes at selection.
+Cause: index lists written as uint16. In vanilla meshes, read as uint32, the max index matches the element count exactly (border_straight_1m: normal max 6 / 7 normals, position max 21 / 22). Read as uint16, every second value is 0, which made uint16 look plausible.
+Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every generated mesh with the game's rule before writing.

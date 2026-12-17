@@ -5,8 +5,9 @@ Run from the repo root:  python tools/gen_mesh.py
 TF3 mesh format (learned from vanilla .msh/.msh.blob, see notes/findings.md):
 - <name>.msh is a Lua table: vertexAttr {position/uv0/normal/tangent = {count, numComp, offset}} and
   subMeshes {{indices = {position/uv0/normal/tangent = {count, offset}}}}. count and offset are in BYTES.
-- <name>.msh.blob holds little-endian float32 attribute arrays followed by one uint16 index list per
-  attribute (each attribute is indexed separately, like OBJ).
+- <name>.msh.blob holds little-endian float32 attribute arrays followed by one UINT32 index list per
+  attribute (each attribute is indexed separately, like OBJ). uint16 crashes the game ("Corrupted mesh
+  indices: mesh index out of range") - verified against vanilla meshes, see verify_vanilla().
 """
 import os
 import struct
@@ -25,9 +26,12 @@ def write_mesh(name, positions, uvs, normals, tangents, faces):
         blob += raw
     indices = {}
     for a, (key, _, _) in enumerate(attrs):
-        raw = struct.pack("<%dH" % len(faces), *[f[a] for f in faces])
+        raw = struct.pack("<%dI" % len(faces), *[f[a] for f in faces])
         indices[key] = (len(raw), len(blob))
         blob += raw
+    # self-check: every index must address an existing element of its attribute
+    for a, (key, data, comp) in enumerate(attrs):
+        assert max(f[a] for f in faces) < len(data), "index out of range for " + key
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, name + ".msh.blob"), "wb") as f:
         f.write(blob)
@@ -57,7 +61,36 @@ def quad(name, len_x, len_y, u_repeat, v_repeat):
     write_mesh(name, positions, uvs, normals, tangents, faces)
 
 
+def verify(msh_text, blob):
+    """Check a mesh the way the game does: uint32 indices within each attribute's element count."""
+    import re
+    attrs = dict((k, (int(c), int(n), int(o))) for k, c, n, o in
+                 re.findall(r"(\w+) = \{\s*count = (\d+),\s*numComp = (\d+),\s*offset = (\d+)", msh_text))
+    head = msh_text.split("vertexAttr")[0]
+    for k, c, o in re.findall(r"(\w+) = \{\s*count = (\d+),\s*offset = (\d+),\s*\}", head):
+        c, o = int(c), int(o)
+        idx = struct.unpack("<%dI" % (c // 4), blob[o:o + c])
+        n_elem = attrs[k][0] // (4 * attrs[k][1])
+        if max(idx) >= n_elem:
+            raise ValueError("%s: index %d >= %d elements" % (k, max(idx), n_elem))
+    return True
+
+
+def verify_vanilla():
+    """Sanity check of the format assumption on a vanilla mesh (read only)."""
+    import zipfile
+    z = zipfile.ZipFile(os.path.join("D:" + os.sep, "Spiele", "Steam", "steamapps", "common", "Transport Fever 3",
+                                     "base", "content", "stations", "street.zip"))
+    base = "street/modular_street_station/models/era_c/msh/border_straight_1m_lod0.msh"
+    verify(z.read(base).decode(), z.read(base + ".blob"))
+
+
 if __name__ == "__main__":
+    verify_vanilla()
     # crosswalk piece: 3 m along the street (x) x 2.5 m across (y); the vanilla street style draws
     # crossingCrosswalk with size { 3.0, 2.5 }
     quad("crosswalk_lod0", 3.0, 2.5, 1.0, 1.0)
+    for f in os.listdir(OUT):
+        if f.endswith(".msh"):
+            verify(open(os.path.join(OUT, f)).read(), open(os.path.join(OUT, f + ".blob"), "rb").read())
+            print("verified", f)

@@ -44,7 +44,7 @@ notes/                            findings + decisions
 - Regenerate streets: `python tools/gen_streets.py`
 - Syntax check before every hand-over: `find tram_boulevard_1 luca_tram_stops_1 -name "*.lua" -print0 | xargs -0 node tools/check_lua.js`
 - Offline stop test before every hand-over: `node tools/test_stops.js > out.txt; python -I tools/check_resources.py < out.txt` (must end with "0 failed" and "0 missing")
-- Regenerate meshes: `python tools/gen_mesh.py`
+- Regenerate meshes: `python tools/gen_mesh.py` (also verifies all our meshes: uint32 indices within range; a bad mesh crashes the game when the stop is selected)
 
 ## TF3 facts that bite (details in notes/findings.md)
 - Mods use `mod.json` + `_metadata/modinfo.json` + `content/` + `strings.json` (not TF2's `mod.lua`). Own resources: `tram_boulevard::/path/without/.lua`. Script refs: `tram_boulevard::/stations/tram_boulevard/tram_island_station.script@updateFn`.
@@ -61,6 +61,7 @@ notes/                            findings + decisions
 - Edge addons (`*.edge.lua`) align a model's x axis with the street, are not bent in curves, and `offset` is measured from the street's outer edge (negative = inwards). Only one decoration per side.
 - Construction edges shorter than ~20 m make a stop unbuildable ("Bau nicht möglich"). Keep every edge >= 20 m (the offline test enforces it).
 - Trams do NOT reverse on street tram lanes or laneLists. Reversing/crossovers need rail-type track (TRACK edges; terminals via `vehicleNode = { -1, global node index }`).
+- Own meshes: index lists are uint32 (not uint16). Always run `python tools/gen_mesh.py` after touching meshes.
 - Lanes connect where endpoints coincide exactly. `linkable = true` person lanes connect to nearby sidewalks.
 
 ## Status

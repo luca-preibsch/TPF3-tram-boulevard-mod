@@ -4,10 +4,10 @@ return {
 	subMeshes = {
 		{
 			indices = {
-				normal = { count = 12, offset = 132, },
-				position = { count = 12, offset = 108, },
-				tangent = { count = 12, offset = 144, },
-				uv0 = { count = 12, offset = 120, },
+				normal = { count = 24, offset = 156, },
+				position = { count = 24, offset = 108, },
+				tangent = { count = 24, offset = 180, },
+				uv0 = { count = 24, offset = 132, },
 			},
 		},
 	},
