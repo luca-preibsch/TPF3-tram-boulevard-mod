@@ -38,21 +38,13 @@ return {
 	soundConfig = {
 		builderAudioRes = "::/gui/construction/sound/buildoze_construction_small.builder_audio",
 	},
-	snapping = { rail = true, road = true, water = false, },
+	snapping = { rail = false, road = true, water = false, },
 	params = {
 		{
 			key = "lts_htracks",
 			name = _("LTS_PARAM_HTRACKS"),
 			values = { "1", "2", "3", "4", },
 			defaultIndex = 2, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
-			key = "lts_htype",
-			name = _("LTS_PARAM_HTYPE"),
-			values = { _("LTS_HTYPE_STREET"), _("LTS_HTYPE_RAIL"), },
-			defaultIndex = 1, -- 1-based in TF3
 			uiType = "Button",
 			displayMode = "Horizontal",
 		},

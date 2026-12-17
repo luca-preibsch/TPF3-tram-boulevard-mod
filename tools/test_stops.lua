@@ -104,13 +104,18 @@ local function check(name, fn, params)
 				end
 			end
 			if isPerson and lane.linkable then joined = true end
+			-- rail-like bidirectional lanes may end in a dead end (trams reverse there)
+			if not joined and not isPerson and lane.needsReservation and not lane.forwardOnly then joined = true end
 			if isPerson then
 				if joined then personJoins = personJoins + 1 end
 			elseif not joined then
 				errs[#errs + 1] = string.format("vehicle lane %d end (%.1f, %.1f) joins nothing", i - 1, pt[1], pt[2])
 			end
 		end
-		-- a walkway may be a dead end (platform), but it must be reachable from at least one end
+		-- a walkway may be a dead end (platform), but it must be reachable: an end or any node shared with another lane
+		if isPerson and personJoins == 0 then
+			for _, pt in ipairs(nodes) do if anyLaneNode(sub, pt, i) then personJoins = 1 end end
+		end
 		if isPerson and personJoins == 0 then errs[#errs + 1] = string.format("walkway %d is unreachable", i - 1) end
 	end
 	return #errs == 0, string.format("%d edge lists, %d lanes, %d terminals, %d models, cost %d%s",
@@ -126,17 +131,17 @@ local function run(label, fn, params)
 	print((ok and "ok   " or "FAIL ") .. label .. ": " .. msg)
 end
 
-for layout = 1, 6 do for tracks = 1, 2 do for bus = 1, 2 do for len = 1, 4 do
-	run(string.format("island layout=%d tracks=%d bus=%d len=%d", layout, tracks, bus, len), fns.islandFn,
-		{ lts_layout = layout, lts_tracks = tracks, lts_bus = bus, lts_length = len, year = 1985 })
-end end end end
+for layout = 1, 6 do for tracks = 1, 2 do for bus = 1, 2 do for rev = 1, 4 do for len = 1, 4 do
+	run(string.format("island layout=%d tracks=%d bus=%d rev=%d len=%d", layout, tracks, bus, rev, len), fns.islandFn,
+		{ lts_layout = layout, lts_tracks = tracks, lts_bus = bus, lts_reverse = rev, lts_length = len, year = 1985 })
+end end end end end
 for _, year in ipairs({ 1900, 1930, 1960, 2010 }) do run("island year=" .. year, fns.islandFn, { year = year }) end
 for st = 1, 3 do for len = 1, 4 do
 	run(string.format("terminal tracks=%d len=%d", st + 1, len), fns.terminalFn, { lts_tstops = st, lts_length = len, year = 1960 })
 end end
-for ht = 1, 4 do for typ = 1, 2 do for len = 1, 4 do
-	run(string.format("head tracks=%d type=%d len=%d", ht, typ, len), fns.headFn, { lts_htracks = ht, lts_htype = typ, lts_length = len, year = 1990 })
-end end end
+for ht = 1, 4 do for len = 1, 4 do
+	run(string.format("head tracks=%d len=%d", ht, len), fns.headFn, { lts_htracks = ht, lts_length = len, year = 1990 })
+end end
 run("head defaults", fns.headFn, {})
 run("island defaults (no params)", fns.islandFn, {})
 run("terminal defaults", fns.terminalFn, {})

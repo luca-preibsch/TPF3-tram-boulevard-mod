@@ -90,6 +90,8 @@ if __name__ == "__main__":
     # crosswalk piece: 3 m along the street (x) x 2.5 m across (y); the vanilla street style draws
     # crossingCrosswalk with size { 3.0, 2.5 }
     quad("crosswalk_lod0", 3.0, 2.5, 1.0, 1.0)
+    # tram track bed piece: 4 x 4 m, texture repeats every 2 m (vanilla tram_new style uses size { 2, 2 })
+    quad("trampaving_lod0", 4.0, 4.0, 2.0, 2.0)
     for f in os.listdir(OUT):
         if f.endswith(".msh"):
             verify(open(os.path.join(OUT, f)).read(), open(os.path.join(OUT, f + ".blob"), "rb").read())

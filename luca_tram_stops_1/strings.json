@@ -1,7 +1,7 @@
 {
     "en": {
         "LTS_ISLAND_NAME": "Tram Island Stop",
-        "LTS_ISLAND_DESC": "Tram and bus stop with island platforms between the tracks and the car lanes. Layouts for 2, 4 and 6-lane streets with the tram in the middle (or tram only), one or two tracks per direction (each with its own stop), platform length. Crossings with painted zebras at both ends.",
+        "LTS_ISLAND_DESC": "Tram and bus stop with island platforms between the tracks and the car lanes. Layouts for 2, 4 and 6-lane streets with the tram in the middle (or tram only), one or two tracks per direction (each with its own stop), optional crossover so trams can reverse (then trams only), platform length. One crossing in the middle.",
         "LTS_TERMINAL_NAME": "Tram Terminal Loop",
         "LTS_TERMINAL_DESC": "End of a tram line: the track fans out into 2 to 4 parallel stop tracks, then a single track turns in a half circle and runs back to the entry.",
         "LTS_CENTRE_4_BUS_NAME": "Street with centre tram (4 lanes, buses)",
@@ -14,8 +14,6 @@
         "LTS_CENTRE_6_TRAM_DESC": "Two car lanes per direction outside, trams only in the middle.",
         "LTS_ISLAND_STREET_NAME": "Tram island stop section",
         "LTS_ISLAND_STREET_DESC": "Street section inside a Luca's Tram Stops island stop.",
-        "LTS_TRACK_NAME": "Tram track (one way)",
-        "LTS_TRACK_DESC": "Single one-way tram track used by the terminal loop.",
         "LTS_NAME_PREFIX": "{townName} Tram Stop",
         "LTS_YES": "Yes",
         "LTS_NO": "No",
@@ -31,17 +29,17 @@
         "LTS_PARAM_BUS": "Buses",
         "LTS_PARAM_TTRACKS": "Stop tracks",
         "LTS_HEAD_NAME": "Tram Head Terminal",
-        "LTS_HEAD_DESC": "End of a tram line without a loop: the track fans out into 1 to 4 stop tracks ending at a head platform. Trams turn back at the track ends. Track type: tram street or tram rail (trams reverse like trains).",
+        "LTS_HEAD_DESC": "End of a tram line without a loop: the two-way tram track branches into 1 to 4 stop tracks ending at a head platform. Trams reverse at the platform.",
         "LTS_PARAM_HTRACKS": "Stop tracks",
-        "LTS_PARAM_HTYPE": "Track type",
-        "LTS_HTYPE_STREET": "Tram street",
-        "LTS_HTYPE_RAIL": "Tram rail",
-        "LTS_RAIL_NAME": "Tram rail track",
-        "LTS_RAIL_DESC": "Tram-only rail track used by the head terminal."
+        "LTS_PARAM_REVERSE": "Crossover for reversing",
+        "LTS_REV_NONE": "None",
+        "LTS_REV_START": "Start",
+        "LTS_REV_END": "End",
+        "LTS_REV_BOTH": "Both"
     },
     "de": {
         "LTS_ISLAND_NAME": "Tram-Inselhaltestelle",
-        "LTS_ISLAND_DESC": "Tram- und Bushaltestelle mit Inselbahnsteigen zwischen Gleisen und Autospuren. Varianten für 2-, 4- und 6-spurige Straßen mit Mittelgleis (oder nur Tram), ein oder zwei Gleise je Richtung (jedes mit eigenem Halt), Bahnsteiglänge. Zebrastreifen an beiden Enden.",
+        "LTS_ISLAND_DESC": "Tram- und Bushaltestelle mit Inselbahnsteigen zwischen Gleisen und Autospuren. Varianten für 2-, 4- und 6-spurige Straßen mit Mittelgleis (oder nur Tram), ein oder zwei Gleise je Richtung (jedes mit eigenem Halt), optionaler Gleiswechsel zum Wenden (dann nur Trams), Bahnsteiglänge. Ein Übergang in der Mitte.",
         "LTS_TERMINAL_NAME": "Tram-Wendeschleife",
         "LTS_TERMINAL_DESC": "Endstation: das Gleis teilt sich in 2 bis 4 parallele Haltegleise, danach führt ein einzelnes Gleis im Halbkreis zurück zur Einfahrt.",
         "LTS_CENTRE_4_BUS_NAME": "Straße mit Mittelgleis (4 Spuren, Busse)",
@@ -54,8 +52,6 @@
         "LTS_CENTRE_6_TRAM_DESC": "Außen je Richtung zwei Autospuren, in der Mitte nur Tram.",
         "LTS_ISLAND_STREET_NAME": "Tram-Inselhaltestelle Abschnitt",
         "LTS_ISLAND_STREET_DESC": "Straßenabschnitt in einer Inselhaltestelle von Luca's Tram Stops.",
-        "LTS_TRACK_NAME": "Tramgleis (Einrichtung)",
-        "LTS_TRACK_DESC": "Einzelnes Tramgleis in einer Richtung, für die Wendeschleife.",
         "LTS_NAME_PREFIX": "{townName} Tramhaltestelle",
         "LTS_YES": "Ja",
         "LTS_NO": "Nein",
@@ -71,12 +67,12 @@
         "LTS_PARAM_BUS": "Busse",
         "LTS_PARAM_TTRACKS": "Haltegleise",
         "LTS_HEAD_NAME": "Tram-Kopfendstelle",
-        "LTS_HEAD_DESC": "Endstation ohne Schleife: das Gleis teilt sich in 1 bis 4 Stumpfgleise, die an einem Kopfbahnsteig enden. Trams wenden am Gleisende. Gleisart: Straßengleis oder Tram-Schienengleis (Trams wenden wie Züge).",
+        "LTS_HEAD_DESC": "Endstation ohne Schleife: das zweigleisige Tramgleis verzweigt in 1 bis 4 Stumpfgleise, die an einem Kopfbahnsteig enden. Trams wenden am Bahnsteig.",
         "LTS_PARAM_HTRACKS": "Haltegleise",
-        "LTS_PARAM_HTYPE": "Gleisart",
-        "LTS_HTYPE_STREET": "Straßengleis",
-        "LTS_HTYPE_RAIL": "Schienengleis",
-        "LTS_RAIL_NAME": "Tram-Schienengleis",
-        "LTS_RAIL_DESC": "Schienengleis nur für Trams, für die Kopfendstelle."
+        "LTS_PARAM_REVERSE": "Gleiswechsel zum Wenden",
+        "LTS_REV_NONE": "Keiner",
+        "LTS_REV_START": "Anfang",
+        "LTS_REV_END": "Ende",
+        "LTS_REV_BOTH": "Beide"
     }
 }

@@ -204,3 +204,18 @@ Selecting the Tram Island Stop crashed the game:
 (`VerifyMesh`, then "Uncaught exception while in class UI::CSelector" → ungraceful exit). The game loads the models of a construction when it is selected in the menu, so a bad mesh crashes at selection.
 Cause: index lists written as uint16. In vanilla meshes, read as uint32, the max index matches the element count exactly (border_straight_1m: normal max 6 / 7 normals, position max 21 / 22). Read as uint16, every second value is 0, which made uint16 look plausible.
 Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every generated mesh with the game's rule before writing.
+
+## 22. Round 3 test results (2026-12-17)
+- **Not placeable ("Bau nicht möglich", no log entry):**
+  - island stop with 2 tracks per direction except "4 lanes, 1 car lane" (42 m section with 24 m stubs worked; 42 m with the 16 m vanilla small tram stub, and 50-58 m sections, failed);
+  - the terminal loop built from street edges with acute junctions (fan/merge);
+  - most head terminal variants (street edges fanning out from one node; rail variant).
+  Suspected: wide sections next to short (20 m) stubs, and acute street junctions.
+- Tram-only island section (tram_new style, `tramTrackType = "NO"`): **no rails drawn**. Two-track sections: the engine drew rails only on the inner tram lanes; the outer 6 m tram lanes looked like car lanes.
+- Painted crossings render (own mesh works), but the user wants one crossing in the middle, short zebras only between curb/platform/platform, no fence there.
+
+## 23. How the Ultimate Light Rail mod reverses trams and draws tracks (mrnickert_ultimate_metro, mod.io 6505008, read only, learning)
+- `station_turnback_track.lua`: station tracks are **laneLists** with modes `{ "TRAM", "ELECTRIC_TRAM", "TRAM_TRACK", "ELECTRIC_TRAM_TRACK" }`, `forwardOnly = false`, **`needsReservation = true`**. With those, trams reverse at stops like trains. A crossover is a 30 m S-curve laneList between the two tracks (two of them = scissors).
+- Rails are drawn as models: vanilla `::/infrastructure/track/shared/single_rail.mdl` (4 m along x, top at z 0.53) placed per step at ±1.435/2 m with z -0.52; plus own paving/rail meshes. Only the approaches are street edges (its own templates with tram_new style and tram + tram-track modes).
+- Its terminus: two lanes + crossover before a dead end; approach edge 10 m.
+- Vanilla tram track paving material: `::/infrastructure/street/tram/mat/new_medium_tram_paving.mtl` (size 2 x 2 in the tram_new style).

@@ -65,6 +65,14 @@ return {
 			displayMode = "Horizontal",
 		},
 		{
+			key = "lts_reverse",
+			name = _("LTS_PARAM_REVERSE"),
+			values = { _("LTS_REV_NONE"), _("LTS_REV_START"), _("LTS_REV_END"), _("LTS_REV_BOTH"), },
+			defaultIndex = 1, -- 1-based in TF3
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
+		{
 			key = "lts_length",
 			name = _("LTS_PARAM_LENGTH"),
 			values = { "30 m", "45 m", "60 m", "75 m", },
