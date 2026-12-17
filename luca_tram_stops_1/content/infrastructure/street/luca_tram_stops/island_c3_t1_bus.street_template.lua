@@ -42,7 +42,7 @@ return {
 			{
 				forward = false,
 				height = 0,
-				offset = 0,
+				offset = -0,
 				speed = 16.67,
 				transportModes = { "CAR", "BUS", "TRUCK", },
 				width = 4,
@@ -50,7 +50,7 @@ return {
 			{
 				forward = false,
 				height = 0,
-				offset = 0,
+				offset = -0,
 				speed = 16.67,
 				transportModes = { "CAR", "BUS", "TRUCK", },
 				width = 4,
@@ -60,7 +60,7 @@ return {
 				height = 0,
 				offset = -1,
 				speed = 16.67,
-				transportModes = { "TRAM", "ELECTRIC_TRAM", },
+				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
 				width = 7,
 			},
 			{
@@ -68,7 +68,7 @@ return {
 				height = 0,
 				offset = 1,
 				speed = 16.67,
-				transportModes = { "TRAM", "ELECTRIC_TRAM", },
+				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
 				width = 7,
 			},
 			{

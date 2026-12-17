@@ -1,6 +1,7 @@
 -- Offline test for luca_tram_stops stops.script.lua (run via: node tools/test_stops.js)
 -- Stubs the game helpers, runs every option combination and checks indices and node joins.
 local SCRIPT = ...
+USED = {} -- every street template and model referenced (checked by tools/check_resources.py)
 
 local function vnew(x, y, z) return { x = x, y = y, z = z } end
 local stubs = {
@@ -17,7 +18,14 @@ local stubs = {
 		addEdges = function(data, result, typ, params, free, snap, freeNodes)
 			result.edgeLists = result.edgeLists or {}
 			local entries = {}
-			for _, seg in ipairs(data) do entries[#entries + 1] = seg[1]; entries[#entries + 1] = seg[#seg] end
+			for _, seg in ipairs(data) do
+				entries[#entries + 1] = seg[1]; entries[#entries + 1] = seg[#seg]
+				local a, b = seg[1], seg[#seg]
+				local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+				-- the game refused a stop with a 3 m section edge ("Bau nicht moeglich"); keep every edge >= 20 m
+				if len < 19.9 then error(string.format("edge only %.1f m long (min 20 m)", len)) end
+			end
+			USED[params.type] = true
 			for _, i in ipairs(snap or {}) do assert(entries[i + 1], "snap node out of range " .. i) end
 			result.edgeLists[#result.edgeLists + 1] = { params = params, entries = entries, snapNodes = snap }
 		end,
@@ -65,8 +73,14 @@ local function check(name, fn, params)
 	local sub = res.subconstructions[1]
 	local errs = {}
 	for _, t in ipairs(sub.station.terminals) do
+		for _, m in ipairs(sub.models) do USED[m.id] = true end
 		local vl = sub.laneLists[t.vehicleNode[1] + 1]
-		if not vl then errs[#errs + 1] = "vehicle lane missing" else
+		if t.vehicleNode[1] == -1 then
+			-- rail-station style: node index counted over all edge lists
+			local total = 0
+			for _, list in ipairs(res.edgeLists) do total = total + #list.entries end
+			if t.vehicleNode[2] < 0 or t.vehicleNode[2] >= total then errs[#errs + 1] = "edge vehicleNode out of range" end
+		elseif not vl then errs[#errs + 1] = "vehicle lane missing" else
 			local n = #laneNodes(vl)
 			if t.vehicleNode[2] < 0 or t.vehicleNode[2] >= n then errs[#errs + 1] = "vehicleNode out of range" end
 		end
@@ -112,20 +126,22 @@ local function run(label, fn, params)
 	print((ok and "ok   " or "FAIL ") .. label .. ": " .. msg)
 end
 
-for size = 1, 3 do for pass = 1, 2 do for bus = 1, 2 do for stops = 1, 2 do for rev = 1, 4 do for cross = 1, 2 do
-	local label = string.format("island size=%d pass=%d bus=%d stops=%d rev=%d cross=%d", size, pass, bus, stops, rev, cross)
-	run(label, fns.islandFn, { lts_size = size, lts_pass = pass, lts_bus = bus, lts_stops = stops, lts_length = 2,
-		lts_reverse = rev, lts_crossing = cross, lts_fence = 1, year = 1985 })
-end end end end end end
-for len = 1, 4 do run("island length=" .. len, fns.islandFn, { lts_length = len, year = 1930 }) end
-for conn = 1, 3 do for st = 1, 3 do for len = 1, 4 do
-	run(string.format("terminal conn=%d stops=%d len=%d", conn, st + 1, len), fns.terminalFn,
-		{ lts_conn = conn, lts_tstops = st, lts_length = len, year = 1960 })
-end end end
-for s = 1, 2 do for cross = 1, 2 do
-	run(string.format("side size=%d cross=%d", s, cross), fns.sideFn, { lts_side_size = s, lts_length = 2, lts_crossing = cross, year = 2000 })
+for layout = 1, 6 do for tracks = 1, 2 do for bus = 1, 2 do for len = 1, 4 do
+	run(string.format("island layout=%d tracks=%d bus=%d len=%d", layout, tracks, bus, len), fns.islandFn,
+		{ lts_layout = layout, lts_tracks = tracks, lts_bus = bus, lts_length = len, year = 1985 })
+end end end end
+for _, year in ipairs({ 1900, 1930, 1960, 2010 }) do run("island year=" .. year, fns.islandFn, { year = year }) end
+for st = 1, 3 do for len = 1, 4 do
+	run(string.format("terminal tracks=%d len=%d", st + 1, len), fns.terminalFn, { lts_tstops = st, lts_length = len, year = 1960 })
 end end
+for ht = 1, 4 do for typ = 1, 2 do for len = 1, 4 do
+	run(string.format("head tracks=%d type=%d len=%d", ht, typ, len), fns.headFn, { lts_htracks = ht, lts_htype = typ, lts_length = len, year = 1990 })
+end end end
+run("head defaults", fns.headFn, {})
 run("island defaults (no params)", fns.islandFn, {})
 run("terminal defaults", fns.terminalFn, {})
-run("side defaults", fns.sideFn, {})
+local used = {}
+for k in pairs(USED) do used[#used + 1] = k end
+table.sort(used)
+for _, k in ipairs(used) do print("USES " .. k) end
 print(string.format("\n%d combinations, %d failed", total, failed))

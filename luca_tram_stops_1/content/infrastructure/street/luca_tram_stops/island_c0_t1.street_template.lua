@@ -25,30 +25,6 @@ return {
 		laneConfigs = {
 			{
 				forward = false,
-				height = 0.15,
-				offset = 0.15,
-				speed = 16.67,
-				transportModes = { "PERSON", "CARGO", },
-				width = 3,
-			},
-			{
-				forward = false,
-				height = 0,
-				offset = -0.5,
-				speed = 16.67,
-				transportModes = { "CAR", "BUS", "TRUCK", },
-				width = 5,
-			},
-			{
-				forward = false,
-				height = 0,
-				offset = 0,
-				speed = 16.67,
-				transportModes = { "CAR", "BUS", "TRUCK", },
-				width = 4,
-			},
-			{
-				forward = false,
 				height = 0,
 				offset = -1,
 				speed = 16.67,
@@ -63,30 +39,6 @@ return {
 				transportModes = { "TRAM", "ELECTRIC_TRAM", },
 				width = 7,
 			},
-			{
-				forward = true,
-				height = 0,
-				offset = 0,
-				speed = 16.67,
-				transportModes = { "CAR", "BUS", "TRUCK", },
-				width = 4,
-			},
-			{
-				forward = true,
-				height = 0,
-				offset = 0.5,
-				speed = 16.67,
-				transportModes = { "CAR", "BUS", "TRUCK", },
-				width = 5,
-			},
-			{
-				forward = true,
-				height = 0.15,
-				offset = -0.15,
-				speed = 16.67,
-				transportModes = { "PERSON", "CARGO", },
-				width = 3,
-			},
 		},
 		maintenanceCost = 110,
 		modifiers = {
@@ -98,7 +50,7 @@ return {
 		roadType = "STREET",
 		sidewalkFillGroundTex = "::/infrastructure/street/shared/street_sidewalk_fill.gtex",
 		simBuildable = false,
-		streetStyle = "::/infrastructure/street/town/town_new_large.street",
+		streetStyle = "::/infrastructure/street/tram/tram_new.street",
 		builderAudioRes = "::/gui/construction/sound/buildoze_street.builder_audio",
 	}
 end

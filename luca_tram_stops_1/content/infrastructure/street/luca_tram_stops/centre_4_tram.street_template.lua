@@ -10,9 +10,9 @@ return {
 		cost = 700,
 		defaultWithCrosswalk = true,
 		description = {
-			description = _("LTS_SIDE_MEDIUM_DESC"),
+			description = _("LTS_CENTRE_4_TRAM_DESC"),
 			icon = "::/infrastructure/street/town/town_new_large_tram_electrified.tga",
-			name = _("LTS_SIDE_MEDIUM_NAME"),
+			name = _("LTS_CENTRE_4_TRAM_NAME"),
 			previewIcon = "::/infrastructure/street/town/town_new_large_tram_electrified_preview.tga",
 		},
 		emissions = {
@@ -42,42 +42,26 @@ return {
 			{
 				forward = false,
 				height = 0,
-				offset = 0,
+				offset = 0.5,
 				speed = 16.67,
-				transportModes = { "CAR", "BUS", "TRUCK", },
+				transportModes = { "TRAM", "ELECTRIC_TRAM", },
 				width = 4,
 			},
 			{
 				forward = true,
 				height = 0,
-				offset = 0,
+				offset = -0.5,
 				speed = 16.67,
-				transportModes = { "CAR", "BUS", "TRUCK", },
+				transportModes = { "TRAM", "ELECTRIC_TRAM", },
 				width = 4,
 			},
 			{
 				forward = true,
 				height = 0,
-				offset = 0,
+				offset = 0.5,
 				speed = 16.67,
 				transportModes = { "CAR", "BUS", "TRUCK", },
-				width = 4,
-			},
-			{
-				forward = false,
-				height = 0,
-				offset = -1,
-				speed = 16.67,
-				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
-				width = 7,
-			},
-			{
-				forward = true,
-				height = 0,
-				offset = 1,
-				speed = 16.67,
-				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
-				width = 7,
+				width = 5,
 			},
 			{
 				forward = true,
@@ -92,9 +76,9 @@ return {
 		menuCategory = {
 			categories = {
 				{
-					category = "roads_large",
+					category = "roads_medium",
 					filterCategories = { },
-					order = 9302,
+					order = 9303,
 				},
 			},
 		},

@@ -23,8 +23,9 @@ Two mods in one repo. **Luca's Tram Stops** (`luca_tram_stops_1/`, current prior
 ## Repo layout
 ```
 luca_tram_stops_1/                mod "Luca's Tram Stops" (modId "luca_tram_stops")
-  content/infrastructure/street/luca_tram_stops/*.street_template.lua  GENERATED (island_c0..c3_bus/_tram, side_small/medium)
-  content/stations/luca_tram_stops/island|terminal_loop|side_stop.con.lua + stops.script.lua (ALL logic, one file: no mod-file require)
+  content/infrastructure/street/luca_tram_stops/*.street_template.lua  GENERATED (centre_*, island_c*_t*, tram_track_1, tram_rail)
+  content/models/luca_tram_stops/  crosswalk.mdl + crosswalk_lod0.msh(.blob) GENERATED mesh
+  content/stations/luca_tram_stops/island|terminal_loop|head_terminal.con.lua + stops.script.lua (ALL logic, one file: no mod-file require)
 tram_boulevard_1/                 the mod (modId "tram_boulevard"; folder keeps the _1 suffix)
   mod.json                        severityRemove "Critical"
   strings.json                    en + de; keys used with _("KEY")
@@ -34,13 +35,16 @@ tram_boulevard_1/                 the mod (modId "tram_boulevard"; folder keeps 
 tools/gen_streets.py              generates the street templates (edit this, not the output)
 tools/check_lua.js                Lua syntax check (cd tools && npm install once)
 tools/test_stops.js + .lua        offline run of stops.script.lua for every option combination (fengari Lua VM, stubbed game helpers)
+tools/check_resources.py          checks every template/model the stops use exists (pipe test_stops output into it)
+tools/gen_mesh.py                 generates our own meshes (.msh + .msh.blob)
 notes/                            findings + decisions
 ```
 
 ## Commands
 - Regenerate streets: `python tools/gen_streets.py`
 - Syntax check before every hand-over: `find tram_boulevard_1 luca_tram_stops_1 -name "*.lua" -print0 | xargs -0 node tools/check_lua.js`
-- Offline stop test before every hand-over: `node tools/test_stops.js` (must end with "0 failed")
+- Offline stop test before every hand-over: `node tools/test_stops.js > out.txt; python -I tools/check_resources.py < out.txt` (must end with "0 failed" and "0 missing")
+- Regenerate meshes: `python tools/gen_mesh.py`
 
 ## TF3 facts that bite (details in notes/findings.md)
 - Mods use `mod.json` + `_metadata/modinfo.json` + `content/` + `strings.json` (not TF2's `mod.lua`). Own resources: `tram_boulevard::/path/without/.lua`. Script refs: `tram_boulevard::/stations/tram_boulevard/tram_island_station.script@updateFn`.
@@ -55,10 +59,12 @@ notes/                            findings + decisions
 - Construction edges: use `tramTrackType = "NO"` with our templates; `"ELECTRIC"` adds extra track on the outer lanes.
 - Platform person lanes: the track must be on the LEFT of the lane direction, at platform height (z = 0.3).
 - Edge addons (`*.edge.lua`) align a model's x axis with the street, are not bent in curves, and `offset` is measured from the street's outer edge (negative = inwards). Only one decoration per side.
+- Construction edges shorter than ~20 m make a stop unbuildable ("Bau nicht möglich"). Keep every edge >= 20 m (the offline test enforces it).
+- Trams do NOT reverse on street tram lanes or laneLists. Reversing/crossovers need rail-type track (TRACK edges; terminals via `vehicleNode = { -1, global node index }`).
 - Lanes connect where endpoints coincide exactly. `linkable = true` person lanes connect to nearby sidewalks.
 
 ## Status
 - Phase 0: done.
-- **Current priority: "Luca's Tram Stops" (plan §10 and §12)**, a separate mod for vanilla streets, published first. Round 2 **built 2026-12-17, waiting for the user's in-game test**: Tram Island Stop (one entry, all options: 2/4/6 lanes, car lanes passing, buses, 1-2 stops per direction, length, reversing crossover, crossings, fence; benches and era shelters), Tram Terminal Loop, Side Tram Stop + Street with side tram (experimental). Catalogue and open items: plan §13.
+- **Current priority: "Luca's Tram Stops" (plan §10 and §12)**, a separate mod for vanilla streets, published first. Round 3 **built 2026-12-17, waiting for the user's in-game test**: Tram Island Stop (Layout 2/4/6 lanes incl. tram-only, 1-2 tracks per direction each with own stop, buses, length; zebras, fences, benches, era shelters), Tram Terminal Loop (2-4 parallel stop tracks + half-circle single track), Tram Head Terminal (1-4 stub tracks, tram street or tram rail), Streets with centre tram (4/6 lanes). Open: reversing with a real crossing (rail-based, after the rail test), placement into existing streets. Catalogue: plan §13.
 - Milestone 1 (boulevard): **done and tested 2026-12-02** ("Tram Boulevard" from 1940, cost 700/110; "Tram Island Station"). Open polish for the curb: make it wider (e.g. 0.8-1 m) and stop the "steps" on slopes (1 m pieces stay horizontal). Ideas: look for a slope/elevation option for edge addons (street style assets have `alignToElevation`), shorter pieces, or a different separator. Placing the station into an existing street moved to Milestone S.
 - Source on GitHub: `luca-preibsch/TPF3-tram-boulevard-mod`. Keep personal data (Steam ID, local user paths) out of committed files; put them in `CLAUDE.local.md` (ignored).

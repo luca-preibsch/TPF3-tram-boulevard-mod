@@ -41,17 +41,17 @@ return {
 	snapping = { rail = false, road = true, water = false, },
 	params = {
 		{
-			key = "lts_size",
-			name = _("LTS_PARAM_SIZE"),
-			values = { _("LTS_SIZE_2"), _("LTS_SIZE_4"), _("LTS_SIZE_6"), },
-			defaultIndex = 2, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
+			key = "lts_layout",
+			name = _("LTS_PARAM_LAYOUT"),
+			values = { _("LTS_LAYOUT_2_0"), _("LTS_LAYOUT_2_1"), _("LTS_LAYOUT_4_1"), _("LTS_LAYOUT_4_2"), _("LTS_LAYOUT_6_2"), _("LTS_LAYOUT_6_3"), },
+			defaultIndex = 3, -- 1-based in TF3
+			uiType = "ComboBox",
+			displayMode = "Sparse",
 		},
 		{
-			key = "lts_pass",
-			name = _("LTS_PARAM_PASS"),
-			values = { _("LTS_PASS_FEWER"), _("LTS_PASS_MORE"), },
+			key = "lts_tracks",
+			name = _("LTS_PARAM_TRACKS"),
+			values = { "1", "2", },
 			defaultIndex = 1, -- 1-based in TF3
 			uiType = "Button",
 			displayMode = "Horizontal",
@@ -65,42 +65,10 @@ return {
 			displayMode = "Horizontal",
 		},
 		{
-			key = "lts_stops",
-			name = _("LTS_PARAM_STOPS"),
-			values = { "1", "2", },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
 			key = "lts_length",
 			name = _("LTS_PARAM_LENGTH"),
 			values = { "30 m", "45 m", "60 m", "75 m", },
 			defaultIndex = 2, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
-			key = "lts_reverse",
-			name = _("LTS_PARAM_REVERSE"),
-			values = { _("LTS_REV_NONE"), _("LTS_REV_START"), _("LTS_REV_END"), _("LTS_REV_BOTH"), },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
-			key = "lts_crossing",
-			name = _("LTS_PARAM_CROSSING"),
-			values = { _("LTS_CROSS_ONE"), _("LTS_CROSS_BOTH"), },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
-			key = "lts_fence",
-			name = _("LTS_PARAM_FENCE"),
-			values = { _("LTS_YES"), _("LTS_NO"), },
-			defaultIndex = 1, -- 1-based in TF3
 			uiType = "Button",
 			displayMode = "Horizontal",
 		},

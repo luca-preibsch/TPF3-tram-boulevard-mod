@@ -41,16 +41,8 @@ return {
 	snapping = { rail = false, road = true, water = false, },
 	params = {
 		{
-			key = "lts_conn",
-			name = _("LTS_PARAM_CONN"),
-			values = { _("LTS_CONN_TRACK"), _("LTS_CONN_SMALL"), _("LTS_CONN_MEDIUM"), },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
 			key = "lts_tstops",
-			name = _("LTS_PARAM_STOPS"),
+			name = _("LTS_PARAM_TTRACKS"),
 			values = { "2", "3", "4", },
 			defaultIndex = 1, -- 1-based in TF3
 			uiType = "Button",
@@ -60,14 +52,6 @@ return {
 			key = "lts_length",
 			name = _("LTS_PARAM_LENGTH"),
 			values = { "30 m", "45 m", "60 m", "75 m", },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
-			key = "lts_fence",
-			name = _("LTS_PARAM_FENCE"),
-			values = { _("LTS_YES"), _("LTS_NO"), },
 			defaultIndex = 2, -- 1-based in TF3
 			uiType = "Button",
 			displayMode = "Horizontal",

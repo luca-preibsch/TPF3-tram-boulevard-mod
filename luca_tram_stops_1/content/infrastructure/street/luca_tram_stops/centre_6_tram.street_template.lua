@@ -10,9 +10,9 @@ return {
 		cost = 700,
 		defaultWithCrosswalk = true,
 		description = {
-			description = _("LTS_ISLAND_STREET_DESC"),
+			description = _("LTS_CENTRE_6_TRAM_DESC"),
 			icon = "::/infrastructure/street/town/town_new_large_tram_electrified.tga",
-			name = _("LTS_ISLAND_STREET_NAME"),
+			name = _("LTS_CENTRE_6_TRAM_NAME"),
 			previewIcon = "::/infrastructure/street/town/town_new_large_tram_electrified_preview.tga",
 		},
 		emissions = {
@@ -42,7 +42,7 @@ return {
 			{
 				forward = false,
 				height = 0,
-				offset = 0,
+				offset = -0,
 				speed = 16.67,
 				transportModes = { "CAR", "BUS", "TRUCK", },
 				width = 4,
@@ -50,18 +50,18 @@ return {
 			{
 				forward = false,
 				height = 0,
-				offset = -1,
+				offset = 0.5,
 				speed = 16.67,
-				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
-				width = 7,
+				transportModes = { "TRAM", "ELECTRIC_TRAM", },
+				width = 4,
 			},
 			{
 				forward = true,
 				height = 0,
-				offset = 1,
+				offset = -0.5,
 				speed = 16.67,
-				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
-				width = 7,
+				transportModes = { "TRAM", "ELECTRIC_TRAM", },
+				width = 4,
 			},
 			{
 				forward = true,
@@ -89,6 +89,15 @@ return {
 			},
 		},
 		maintenanceCost = 110,
+		menuCategory = {
+			categories = {
+				{
+					category = "roads_large",
+					filterCategories = { },
+					order = 9304,
+				},
+			},
+		},
 		modifiers = {
 			maxSpeedModifier = 0,
 			noiseModifier = 0,

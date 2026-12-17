@@ -10,9 +10,9 @@ return {
 		cost = 700,
 		defaultWithCrosswalk = true,
 		description = {
-			description = _("LTS_SIDE_SMALL_DESC"),
+			description = _("LTS_TRACK_DESC"),
 			icon = "::/infrastructure/street/town/town_new_large_tram_electrified.tga",
-			name = _("LTS_SIDE_SMALL_NAME"),
+			name = _("LTS_TRACK_NAME"),
 			previewIcon = "::/infrastructure/street/town/town_new_large_tram_electrified_preview.tga",
 		},
 		emissions = {
@@ -24,64 +24,15 @@ return {
 		fillGroundTex = "::/infrastructure/street/shared/town_street_fill.gtex",
 		laneConfigs = {
 			{
-				forward = false,
-				height = 0.15,
-				offset = 0.15,
-				speed = 16.67,
-				transportModes = { "PERSON", "CARGO", },
-				width = 3,
-			},
-			{
-				forward = false,
-				height = 0,
-				offset = -0.5,
-				speed = 16.67,
-				transportModes = { "CAR", "BUS", "TRUCK", },
-				width = 5,
-			},
-			{
 				forward = true,
 				height = 0,
 				offset = 0,
 				speed = 16.67,
-				transportModes = { "CAR", "BUS", "TRUCK", },
+				transportModes = { "TRAM", "ELECTRIC_TRAM", },
 				width = 4,
-			},
-			{
-				forward = false,
-				height = 0,
-				offset = -1,
-				speed = 16.67,
-				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
-				width = 7,
-			},
-			{
-				forward = true,
-				height = 0,
-				offset = 1,
-				speed = 16.67,
-				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
-				width = 7,
-			},
-			{
-				forward = true,
-				height = 0.15,
-				offset = -0.15,
-				speed = 16.67,
-				transportModes = { "PERSON", "CARGO", },
-				width = 3,
 			},
 		},
 		maintenanceCost = 110,
-		menuCategory = {
-			categories = {
-				{
-					category = "roads_medium",
-					filterCategories = { },
-					order = 9301,
-				},
-			},
-		},
 		modifiers = {
 			maxSpeedModifier = 0,
 			noiseModifier = 0,
@@ -91,7 +42,7 @@ return {
 		roadType = "STREET",
 		sidewalkFillGroundTex = "::/infrastructure/street/shared/street_sidewalk_fill.gtex",
 		simBuildable = false,
-		streetStyle = "::/infrastructure/street/town/town_new_large.street",
+		streetStyle = "::/infrastructure/street/tram/tram_new.street",
 		builderAudioRes = "::/gui/construction/sound/buildoze_street.builder_audio",
 	}
 end

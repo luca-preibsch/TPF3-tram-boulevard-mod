@@ -143,68 +143,142 @@ DECORATIONS = """		defaultEdgeDecorations = {
 OUT_LTS = os.path.join("luca_tram_stops_1", "content", "infrastructure", "street", "luca_tram_stops")
 
 TRAM_ONLY = ("TRAM", "ELECTRIC_TRAM")
-MIXED = ("CAR", "BUS", "TRUCK", "TRAM", "ELECTRIC_TRAM")
+STYLE_TOWN = "::/infrastructure/street/town/town_new_large.street"
+STYLE_TRAM = "::/infrastructure/street/tram/tram_new.street"
 
 
-def tram_lane(modes):
-    """7 m bus/tram lane whose path lies 2.5 m from its inner edge (outer 3 m = buffer/platform)."""
-    def fn(forward):
-        off = -TRAM_OFFSET if not forward else TRAM_OFFSET
-        return [lane(forward, W_BUFFER + W_TRAM, modes, offset=off)]
-    return fn
+def side_lanes(forward, inner_to_outer):
+    """Mirror helper: list of lane dicts given inner->outer for one side; returns outer->inner (left half)
+    or inner->outer (right half). 'inward' offsets are given as positive numbers."""
+    out = []
+    for w, modes, inward, height, outward_sw in inner_to_outer:
+        if outward_sw:   # sidewalk path shifted outwards (vanilla)
+            off = 0.15 if not forward else -0.15
+        else:            # path shifted inwards (towards the centre)
+            off = -inward if not forward else inward
+        out.append(lane(forward, w, modes, height=height, offset=off))
+    return out if forward else list(reversed(out))
 
 
-def side_street(n_car):
-    """Side-running tram street (Luca's Tram Stops, EXPERIMENTAL): both tram tracks on the right side.
-    Left to right: sidewalk | car B (n) | car A (n) | tram B 7 m | tram A 7 m | sidewalk.
-    Lanes are NOT grouped by direction (tram B lies right of car A); vanilla never does this.
-    Tram B path 4.5 m from its left edge (platform B = its left 3 m, next to the car lanes),
-    tram A path 2.5 m from its left edge (platform A = its right 3 m, next to the sidewalk)."""
-    lanes = [lane(False, W_SIDEWALK, SIDEWALK, height=0.15, offset=0.15),
-             lane(False, W_CAR_OUT, CAR, offset=-CAR_OUT_OFFSET)]
-    lanes += [lane(False, W_CAR_IN, CAR) for _ in range(n_car - 1)]
-    lanes += [lane(True, W_CAR_IN, CAR) for _ in range(n_car)]
-    lanes += [lane(False, W_BUFFER + W_TRAM, TRAMBUS, offset=-TRAM_OFFSET),
-              lane(True, W_BUFFER + W_TRAM, TRAMBUS, offset=TRAM_OFFSET),
-              lane(True, W_SIDEWALK, SIDEWALK, height=0.15, offset=-0.15)]
-    return lanes
+def street_two_sides(inner_to_outer):
+    return side_lanes(False, inner_to_outer) + side_lanes(True, inner_to_outer)
+
+
+def island_section(n_car, tracks, tram_modes):
+    """Luca's Tram Stops island section, per side from the centre:
+    tram lane 1 (7 m, path 2.5 m from centre, platform 1 = 4..7 m),
+    [tram lane 2 (6 m, path 8.5 m, platform 2 = 10..13 m)], car lanes, sidewalk (only if n_car >= 1)."""
+    side = [(W_BUFFER + W_TRAM, tram_modes, TRAM_OFFSET, 0.0, False)]
+    if tracks == 2:
+        side.append((6.0, tram_modes, 1.5, 0.0, False))
+    if n_car >= 1:
+        side += [(W_CAR_IN, CAR, 0.0, 0.0, False)] * (n_car - 1)
+        side.append((W_CAR_OUT, CAR, CAR_OUT_OFFSET, 0.0, False))
+        side.append((W_SIDEWALK, SIDEWALK, 0.0, 0.15, True))
+    return street_two_sides(side)
+
+
+def centre_tram_street(n_car, tram_modes):
+    """Street with the tram in the middle (tracks 5 m apart like tram_new), car lanes outside.
+    Same width as the vanilla street of the same lane count (4 lanes: 24 m, 6 lanes: 32 m)."""
+    side = [(4.0, tram_modes, -0.5, 0.0, False)]  # 4 m lane, path 2.5 m from centre (shifted 0.5 m outwards)
+    side += [(W_CAR_IN, CAR, 0.0, 0.0, False)] * (n_car - 1)
+    side.append((W_CAR_OUT, CAR, CAR_OUT_OFFSET, 0.0, False))
+    side.append((W_SIDEWALK, SIDEWALK, 0.0, 0.15, True))
+    return street_two_sides(side)
 
 
 def variants():
-    # out dir, file name, string key, lanes, menu (category, order) or None, decorated
-    # Buffer must be the offset kind: buffer_empty (A) and buffer_curb (C) CRASH the game - lanes without
-    # vehicle modes count as sidewalks ("Sidewalk in inner lane" -> Valid(result.laneConfigs)).
+    # out dir, file name, string key, lanes, menu (category, order) or None, decorated, style
+    # Every lane except the two outermost must allow vehicles: lanes without vehicle modes count as
+    # sidewalks and crash the game ("Sidewalk in inner lane" -> Valid(result.laneConfigs)).
     v = [
-        (OUT, "tram_boulevard", "TB_STREET", full(buffer_offset, 2), ("roads_large", 375), True),
+        (OUT, "tram_boulevard", "TB_STREET", full(buffer_offset, 2), ("roads_large", 375), True, STYLE_TOWN),
         # Stop section used inside the Tram Island Station: same lanes, no buffer decoration
-        (OUT, "tram_boulevard_stop", "TB_STREET", full(buffer_offset, 2), None, False),
+        (OUT, "tram_boulevard_stop", "TB_STREET", full(buffer_offset, 2), None, False, STYLE_TOWN),
     ]
-    # Luca's Tram Stops: island stop sections, n = car lanes per direction passing the stop (0..3).
-    # n = 0: cars share the tram lane and wait behind a stopping tram.
-    v.append((OUT_LTS, "island_c0", "LTS_ISLAND_STREET", full(tram_lane(MIXED), 0), None, False))
-    for n in (1, 2, 3):
-        v.append((OUT_LTS, "island_c%d_bus" % n, "LTS_ISLAND_STREET", full(tram_lane(TRAMBUS), n), None, False))
-        v.append((OUT_LTS, "island_c%d_tram" % n, "LTS_ISLAND_STREET", full(tram_lane(TRAM_ONLY), n), None, False))
-    v.append((OUT_LTS, "side_small", "LTS_SIDE_SMALL", side_street(1), ("roads_medium", 9301), False))
-    v.append((OUT_LTS, "side_medium", "LTS_SIDE_MEDIUM", side_street(2), ("roads_large", 9302), False))
+    # Luca's Tram Stops -------------------------------------------------------------------------
+    # Streets with the tram in the middle (menu), with or without buses on the tram lane
+    for n_lanes, n_car, cat, order in ((4, 1, "roads_medium", 9301), (6, 2, "roads_large", 9302)):
+        v.append((OUT_LTS, "centre_%d_bus" % n_lanes, "LTS_CENTRE_%d_BUS" % n_lanes,
+                  centre_tram_street(n_car, TRAMBUS), (cat, order), False, STYLE_TOWN))
+        v.append((OUT_LTS, "centre_%d_tram" % n_lanes, "LTS_CENTRE_%d_TRAM" % n_lanes,
+                  centre_tram_street(n_car, TRAM_ONLY), (cat, order + 2), False, STYLE_TOWN))
+    # Island stop sections: n = car lanes per direction passing (0 = tram-only stop), t = tracks per direction
+    for t in (1, 2):
+        v.append((OUT_LTS, "island_c0_t%d" % t, "LTS_ISLAND_STREET", island_section(0, t, TRAM_ONLY), None, False, STYLE_TRAM))
+        for n in (1, 2, 3):
+            v.append((OUT_LTS, "island_c%d_t%d_bus" % (n, t), "LTS_ISLAND_STREET", island_section(n, t, TRAMBUS), None, False, STYLE_TOWN))
+            v.append((OUT_LTS, "island_c%d_t%d_tram" % (n, t), "LTS_ISLAND_STREET", island_section(n, t, TRAM_ONLY), None, False, STYLE_TOWN))
+    # Single one-way tram track (terminal loop)
+    v.append((OUT_LTS, "tram_track_1", "LTS_TRACK", [lane(True, 4.0, TRAM_ONLY)], None, False, STYLE_TRAM))
     return v
 
 
+# Tram-only rail track (roadType TRACK) for the head-end terminal (rail variant). Rail tracks let trams
+# reverse like trains and get real switches. Field set follows vanilla track/simple/simple_catenary,
+# but trams only and a tighter curve radius (vanilla rail: 40 m).
+RAIL_TEMPLATE = """-- GENERATED by tools/gen_streets.py - edit the generator, not this file.
+function data()
+return {
+		availability = { yearFrom = 1900, yearTo = 0, },
+		borderGroundTex = "::/infrastructure/track/shared/ballast.gtex",
+		cost = 80,
+		description = {
+			description = _("LTS_RAIL_DESC"),
+			icon = "::/infrastructure/track/simple/simple_catenary.tga",
+			name = _("LTS_RAIL_NAME"),
+			previewIcon = "::/infrastructure/track/simple/simple_catenary_preview.tga",
+		},
+		emissions = { noise = 0, pollution = 0, pollutionRadius = 0, radius = 0, },
+		fillGroundTex = "::/infrastructure/track/shared/ballast_fill.gtex",
+		laneConfigs = {
+			{
+				forward = true,
+				height = 0.53,
+				offset = 0,
+				speed = 16.67,
+				transportModes = { "TRAM_TRACK", "ELECTRIC_TRAM_TRACK", },
+				width = 4,
+			},
+		},
+		maintenanceCost = 12,
+		maxSlope = 0.13,
+		maxSlopeBuild = 0.085,
+		maxSlopeShape = 0.16,
+		minCurveRadius = 15,
+		minCurveRadiusBuild = 18,
+		modifiers = { maxSpeedModifier = 0, noiseModifier = 0, pollutionModifier = 0, },
+		roadType = "TRACK",
+		sidewalkFillGroundTex = "::/infrastructure/street/shared/street_sidewalk_fill.gtex",
+		speedCoeffs = { 0.85, 30, 0.6, },
+		streetStyle = "::/infrastructure/track/simple/simple.street",
+		trackDistance = 5,
+		builderAudioRes = "::/gui/construction/sound/buildoze_track.builder_audio",
+	}
+end
+"""
+
+
 def main():
-    for out, name, key, lanes, menu, decorated in variants():
+    for out, name, key, lanes, menu, decorated, style in variants():
         os.makedirs(out, exist_ok=True)
         total = sum(l["width"] for l in lanes)
         text = TEMPLATE % dict(
             year=1940, cost=700, maint=110, key=key,
             menu=(MENU % menu) if menu else "",
             decorations=DECORATIONS if decorated else "",
-            style="::/infrastructure/street/town/town_new_large.street",
+            style=style,
             lanes="".join(lua_lane(l) for l in lanes),
         )
         path = os.path.join(out, name + ".street_template.lua")
         with open(path, "w", newline=chr(10), encoding="utf-8") as f:
             f.write(text)
         print("%s: %d lanes, %.2f m wide" % (path, len(lanes), total))
+    path = os.path.join(OUT_LTS, "tram_rail.street_template.lua")
+    with open(path, "w", newline=chr(10), encoding="utf-8") as f:
+        f.write(RAIL_TEMPLATE)
+    print("%s: tram-only rail track" % path)
 
 
 if __name__ == "__main__":

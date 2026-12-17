@@ -1,0 +1,37 @@
+-- Painted crosswalk piece (3 m along the street x 2.5 m across). Our own flat mesh (tools/gen_mesh.py)
+-- with the vanilla street crosswalk material (referenced with "::/", not copied).
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 1.5, 1.25, 0.05, },
+			bbMin = { -1.5, -1.25, 0, },
+		},
+		collider = {
+			params = {
+				halfExtents = { 1.5, 1.25, 0.01, },
+			},
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+			type = "BOX",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "::/infrastructure/street/shared/mat/new_crosswalk.mtl", },
+							mesh = "luca_tram_stops::/models/luca_tram_stops/crosswalk_lod0.msh",
+							name = "crosswalk",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0.03, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 600,
+			},
+		},
+		metadata = { },
+		version = 2,
+	}
+end

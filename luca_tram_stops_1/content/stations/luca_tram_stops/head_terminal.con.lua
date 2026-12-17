@@ -1,4 +1,4 @@
--- Luca's Tram Stops: side_stop (logic in stops.script.lua)
+-- Luca's Tram Stops: head_terminal (logic in stops.script.lua)
 function data()
 return {
 	availability = {
@@ -6,8 +6,8 @@ return {
 		yearTo = 0,
 	},
 	description = {
-		name = _("LTS_SIDESTOP_NAME"),
-		description = _("LTS_SIDESTOP_DESC"),
+		name = _("LTS_HEAD_NAME"),
+		description = _("LTS_HEAD_DESC"),
 		icon = "::/stations/street/small_stops/small_new_twosided.tga",
 		previewIcon = "::/stations/street/small_stops/small_new_twosided_preview.tga",
 		cargoTypeSet = {
@@ -38,12 +38,20 @@ return {
 	soundConfig = {
 		builderAudioRes = "::/gui/construction/sound/buildoze_construction_small.builder_audio",
 	},
-	snapping = { rail = false, road = true, water = false, },
+	snapping = { rail = true, road = true, water = false, },
 	params = {
 		{
-			key = "lts_side_size",
-			name = _("LTS_PARAM_SIZE"),
-			values = { _("LTS_SIDE_SIZE_SMALL"), _("LTS_SIDE_SIZE_MEDIUM"), },
+			key = "lts_htracks",
+			name = _("LTS_PARAM_HTRACKS"),
+			values = { "1", "2", "3", "4", },
+			defaultIndex = 2, -- 1-based in TF3
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
+		{
+			key = "lts_htype",
+			name = _("LTS_PARAM_HTYPE"),
+			values = { _("LTS_HTYPE_STREET"), _("LTS_HTYPE_RAIL"), },
 			defaultIndex = 1, -- 1-based in TF3
 			uiType = "Button",
 			displayMode = "Horizontal",
@@ -56,29 +64,13 @@ return {
 			uiType = "Button",
 			displayMode = "Horizontal",
 		},
-		{
-			key = "lts_crossing",
-			name = _("LTS_PARAM_CROSSING"),
-			values = { _("LTS_CROSS_ONE"), _("LTS_CROSS_BOTH"), },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
-			key = "lts_fence",
-			name = _("LTS_PARAM_FENCE"),
-			values = { _("LTS_YES"), _("LTS_NO"), },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
 	},
 	isAffectedByToolScript = {
 		fileName = "luca_tram_stops::/stations/luca_tram_stops/stops.script@isAffectedByToolFn",
 		params = {},
 	},
 	updateScript = {
-		fileName = "luca_tram_stops::/stations/luca_tram_stops/stops.script@sideFn",
+		fileName = "luca_tram_stops::/stations/luca_tram_stops/stops.script@headFn",
 		params = {},
 	},
 }

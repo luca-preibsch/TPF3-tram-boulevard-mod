@@ -187,3 +187,13 @@ mod.io pages render with JavaScript (fetch returns only the title), and web sear
 - Fence: harbour railing `::/stations/water/models/safeguard_metal.mdl` (6.25 m along x, 0..1.2 m in y, 1.37 m high). We squeeze it to 25 % depth and 80 % height. Orientation not yet verified in game.
 - Painted crosswalk attempt: the island section is split into separate edges at the crossing position, so a node lies there. Unverified whether the engine paints a crosswalk at a node between two edges of the same street.
 - Road tools on stops: `isAffectedByToolFn` returns false (tram-track/catenary tools). Effect of the other road tools (decorations, crosswalk tool, bus-lane tool) on construction edges: unknown, test item.
+
+## 20. Round 2 test results and round 3 facts (2026-12-17)
+- **"Not buildable" island stops** (reversing "none"/"end", crossings at both ends): the section was split at the crossing, leaving a 3 m edge. The game refuses edges that short. The offline test now rejects edges < 20 m.
+- **No painted crosswalk** at a node between two edges of the same street (engine paints none there).
+- **Trams did not reverse** on the invisible crossover laneList between the two tram lanes of the stop section (with bidirectional stopping lanes). Together with the existence of the "Underground Tram Turnaround" mod: trams do not reverse on street tram lanes or construction laneLists.
+- With vanilla tram-street stubs, the transition of the tracks from the outer lanes to the centre happens at the node and runs under the platform end if the section ends close to the platform. Now: centre-tram stubs (tracks stay at ±2.5 m) and 15 m section margin.
+- **Rail stations (vanilla `stations/rail.zip` modular_station.script.lua):** terminals on track edges use `vehicleNode = { -1, n }`, where n = node (entry) index counted over all `edgeLists` in order (`cumsum` of `#edgeList.edges`). `transportModes` = the edge lane's modes. No overlay lanes.
+- Vanilla rail tracks (`track/simple|standard|high_speed[_catenary]`) all allow `TRAM_TRACK`/`ELECTRIC_TRAM_TRACK`; min curve radius 40 m.
+- **Mesh format** (`.msh` + `.msh.blob`): see `tools/gen_mesh.py`. Counts and offsets are in bytes; float32 attributes; one uint16 index list per attribute. Our own crosswalk quad uses vanilla `::/infrastructure/street/shared/mat/new_crosswalk.mtl` (type `PHYS_TRANSPARENT_NRML_MAP`, wrapS REPEAT).
+- Construction param `uiType = "ComboBox"` is valid (ConstructionScriptParam types: Button, Slider, ComboBox, IconButton, CheckBox).

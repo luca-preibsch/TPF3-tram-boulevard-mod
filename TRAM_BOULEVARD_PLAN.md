@@ -230,3 +230,16 @@ Principle: **only useful things, no bloat.** Variants are **options of one stop*
 - One menu entry each: "Tram Island Stop" (all island options), "Tram Terminal Loop", "Side Tram Stop (experimental)", plus the two "Street with side tram" street types.
 - All option combinations pass the offline test (`node tools/test_stops.js`).
 - Not done yet: painted crosswalk (only tried: section split at the crossing so the engine may paint one); placement into an existing street; crossover track rendering (the crossover lanes are invisible); look of the transition into the stop.
+
+### Update 2026-12-17 (round 3, after the user's round-2 test)
+Decisions from the test:
+- **Island stop:**
+  - One "Layout" option (TF3 options cannot change their values based on another option): 2 lanes tram only, 2 lanes + 1 car lane, 4 lanes + 1 or 2, 6 lanes + 2 or 3.
+  - The connecting street has the tram **in the middle** (our "Street with centre tram" types, 4 and 6 lanes, with or without buses).
+  - Crossings with painted zebras at **both ends always**; fences always (not an option).
+  - "Tracks per direction" 1 or 2 means **separate parallel tracks, each with its own stop** (2 = 4 stops).
+  - The 2-lane tram-only layout has no cars and uses the vanilla tram-track look. Mixed streets cannot get a track-bed look in the middle, because textures are per street type, not per lane.
+- **Reversing:** must be a real track crossing, not a loop. Not possible between lanes of one street edge, and the invisible crossover didn't work in game. It is possible on rail-type tracks (vanilla rail stations do it, trains/trams reverse there). Waiting for the head-terminal rail test (street-to-rail connection) before building it into the island stop.
+- **Terminal loop:** 2-4 parallel stop tracks, merged into a single track that turns in a half circle back to the entry.
+- **New: head-end terminal (Kopfendstelle):** 1-4 stop tracks fanned out from one entry track, ending at a head platform; no car lanes. Track type option: tram street (two-way dead ends) or tram rail (reverse like trains).
+- Side stop removed for now.
