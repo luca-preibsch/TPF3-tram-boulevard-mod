@@ -131,17 +131,22 @@ local function run(label, fn, params)
 	print((ok and "ok   " or "FAIL ") .. label .. ": " .. msg)
 end
 
-for layout = 1, 6 do for tracks = 1, 2 do for bus = 1, 2 do for rev = 1, 4 do for len = 1, 4 do
-	run(string.format("island layout=%d tracks=%d bus=%d rev=%d len=%d", layout, tracks, bus, rev, len), fns.islandFn,
-		{ lts_layout = layout, lts_tracks = tracks, lts_bus = bus, lts_reverse = rev, lts_length = len, year = 1985 })
+for layout = 1, 5 do for tracks = 1, 2 do for bus = 1, 2 do for elec = 1, 2 do for len = 1, 4 do
+	run(string.format("island layout=%d tracks=%d bus=%d elec=%d len=%d", layout, tracks, bus, elec, len), fns.islandFn,
+		{ lts_layout = layout, lts_tracks = tracks, lts_bus = bus, lts_elec = elec, lts_length = len, year = 1985 })
 end end end end end
+for tracks = 1, 2 do for rev = 1, 4 do for elec = 1, 2 do for len = 1, 4 do
+	run(string.format("island-tram tracks=%d rev=%d elec=%d len=%d", tracks, rev, elec, len), fns.islandTramFn,
+		{ lts_tracks = tracks, lts_reverse = rev, lts_elec = elec, lts_length = len, year = 1960 })
+end end end end
 for _, year in ipairs({ 1900, 1930, 1960, 2010 }) do run("island year=" .. year, fns.islandFn, { year = year }) end
-for st = 1, 3 do for len = 1, 4 do
-	run(string.format("terminal tracks=%d len=%d", st + 1, len), fns.terminalFn, { lts_tstops = st, lts_length = len, year = 1960 })
-end end
-for ht = 1, 4 do for len = 1, 4 do
-	run(string.format("head tracks=%d len=%d", ht, len), fns.headFn, { lts_htracks = ht, lts_length = len, year = 1990 })
-end end
+for st = 1, 3 do for elec = 1, 2 do for len = 1, 4 do
+	run(string.format("terminal tracks=%d elec=%d len=%d", st + 1, elec, len), fns.terminalFn, { lts_tstops = st, lts_elec = elec, lts_length = len, year = 1960 })
+end end end
+for ht = 1, 4 do for elec = 1, 2 do for len = 1, 4 do
+	run(string.format("head tracks=%d elec=%d len=%d", ht, elec, len), fns.headFn, { lts_htracks = ht, lts_elec = elec, lts_length = len, year = 1990 })
+end end end
+run("island-tram defaults", fns.islandTramFn, {})
 run("head defaults", fns.headFn, {})
 run("island defaults (no params)", fns.islandFn, {})
 run("terminal defaults", fns.terminalFn, {})

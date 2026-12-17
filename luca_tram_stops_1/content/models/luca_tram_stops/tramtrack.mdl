@@ -1,0 +1,37 @@
+-- Tram track (rails texture) piece, 4 m along x x 2 m across. Our own flat mesh (tools/gen_mesh.py)
+-- with the vanilla street tram track material (also used by vanilla station models) (referenced with "::/", not copied).
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 2, 1, 0.05, },
+			bbMin = { -2, -1, 0, },
+		},
+		collider = {
+			params = {
+				halfExtents = { 2, 1, 0.01, },
+			},
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+			type = "BOX",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "::/infrastructure/street/shared/mat/new_tram_track.mtl", },
+							mesh = "luca_tram_stops::/models/luca_tram_stops/tramtrack_lod0.msh",
+							name = "tramtrack",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0.02, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 600,
+			},
+		},
+		metadata = { },
+		version = 2,
+	}
+end

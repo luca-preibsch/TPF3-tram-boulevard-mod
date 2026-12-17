@@ -133,6 +133,9 @@ MENU = """		menuCategory = {
 		},
 """
 
+CATENARY = """		%s = "luca_tram_stops::/infrastructure/street/luca_tram_stops/%s.street_template",
+"""
+
 DEFAULT_DECORATION = "tram_boulevard::/infrastructure/edge_addons/tb_buffer_curb.edge"
 DECORATIONS = """		defaultEdgeDecorations = {
 			{ "%s", false, },
@@ -165,12 +168,12 @@ def street_two_sides(inner_to_outer):
 
 
 def island_section(n_car, tracks, tram_modes):
-    """Luca's Tram Stops island section, per side from the centre:
-    tram lane 1 (7 m, path 2.5 m from centre, platform 1 = 4..7 m),
-    [tram lane 2 (6 m, path 8.5 m, platform 2 = 10..13 m)], car lanes, sidewalk (only if n_car >= 1)."""
-    side = [(W_BUFFER + W_TRAM, tram_modes, TRAM_OFFSET, 0.0, False)]
-    if tracks == 2:
-        side.append((6.0, tram_modes, 1.5, 0.0, False))
+    """Luca's Tram Stops island section, per side from the centre: ONE tram lane (path 2.5 m from the
+    centre) whose width also holds the platform(s) - 7 m for one track, 13 m for two tracks (the second
+    track and its switches are drawn by the stop itself, so the engine does not build long lane merges) -,
+    then car lanes and a sidewalk (only if n_car >= 1)."""
+    width = 7.0 if tracks == 1 else 13.0
+    side = [(width, tram_modes, width / 2 - 2.5, 0.0, False)]
     if n_car >= 1:
         side += [(W_CAR_IN, CAR, 0.0, 0.0, False)] * (n_car - 1)
         side.append((W_CAR_OUT, CAR, CAR_OUT_OFFSET, 0.0, False))
@@ -188,39 +191,52 @@ def centre_tram_street(n_car, tram_modes):
     return street_two_sides(side)
 
 
+# electrified ("") and non-electrified ("_ne") tram modes
+TRAM_MODES = {
+    ("bus", ""): ("BUS", "TRAM", "ELECTRIC_TRAM"), ("bus", "_ne"): ("BUS", "TRAM"),
+    ("tram", ""): ("TRAM", "ELECTRIC_TRAM"), ("tram", "_ne"): ("TRAM",),
+}
+
+
 def variants():
-    # out dir, file name, string key, lanes, menu (category, order) or None, decorated, style
+    # out dir, file name, string key, lanes, menu (category, order) or None, decorated, style, catenary twin
     # Every lane except the two outermost must allow vehicles: lanes without vehicle modes count as
     # sidewalks and crash the game ("Sidewalk in inner lane" -> Valid(result.laneConfigs)).
     v = [
-        (OUT, "tram_boulevard", "TB_STREET", full(buffer_offset, 2), ("roads_large", 375), True, STYLE_TOWN),
+        (OUT, "tram_boulevard", "TB_STREET", full(buffer_offset, 2), ("roads_large", 375), True, STYLE_TOWN, None),
         # Stop section used inside the Tram Island Station: same lanes, no buffer decoration
-        (OUT, "tram_boulevard_stop", "TB_STREET", full(buffer_offset, 2), None, False, STYLE_TOWN),
+        (OUT, "tram_boulevard_stop", "TB_STREET", full(buffer_offset, 2), None, False, STYLE_TOWN, None),
     ]
     # Luca's Tram Stops -------------------------------------------------------------------------
-    # Streets with the tram in the middle (menu), with or without buses on the tram lane
-    for n_lanes, n_car, cat, order in ((4, 1, "roads_medium", 9301), (6, 2, "roads_large", 9302)):
-        v.append((OUT_LTS, "centre_%d_bus" % n_lanes, "LTS_CENTRE_%d_BUS" % n_lanes,
-                  centre_tram_street(n_car, TRAMBUS), (cat, order), False, STYLE_TOWN))
-        v.append((OUT_LTS, "centre_%d_tram" % n_lanes, "LTS_CENTRE_%d_TRAM" % n_lanes,
-                  centre_tram_street(n_car, TRAM_ONLY), (cat, order + 2), False, STYLE_TOWN))
-    # Island stop sections: n = car lanes per direction passing (0 = tram-only stop), t = tracks per direction
-    for t in (1, 2):
-        v.append((OUT_LTS, "island_c0_t%d" % t, "LTS_ISLAND_STREET", island_section(0, t, TRAM_ONLY), None, False, STYLE_TRAM))
-        for n in (1, 2, 3):
-            v.append((OUT_LTS, "island_c%d_t%d_bus" % (n, t), "LTS_ISLAND_STREET", island_section(n, t, TRAMBUS), None, False, STYLE_TOWN))
-            v.append((OUT_LTS, "island_c%d_t%d_tram" % (n, t), "LTS_ISLAND_STREET", island_section(n, t, TRAM_ONLY), None, False, STYLE_TOWN))
+    for elec in ("", "_ne"):
+        twin = "_ne" if elec == "" else ""
+        # Streets with the tram in the middle; electrified ones in the menu, the catenary tool switches twins
+        for n_lanes, n_car, cat, order in ((4, 1, "roads_medium", 9301), (6, 2, "roads_large", 9302)):
+            for kind, extra in (("bus", 0), ("tram", 2)):
+                name = "centre_%d_%s" % (n_lanes, kind)
+                v.append((OUT_LTS, name + elec, "LTS_CENTRE_%d_%s" % (n_lanes, kind.upper()),
+                          centre_tram_street(n_car, TRAM_MODES[(kind, elec)]),
+                          (cat, order + extra) if elec == "" else None, False, STYLE_TOWN, name + twin))
+        # Island stop sections: n = car lanes per direction passing (0 = tram-only stop), t = tracks per direction
+        for t in (1, 2):
+            v.append((OUT_LTS, "island_c0_t%d%s" % (t, elec), "LTS_ISLAND_STREET",
+                      island_section(0, t, TRAM_MODES[("tram", elec)]), None, False, STYLE_TRAM, None))
+            for n in (1, 2, 3):
+                for kind in ("bus", "tram"):
+                    v.append((OUT_LTS, "island_c%d_t%d_%s%s" % (n, t, kind, elec), "LTS_ISLAND_STREET",
+                              island_section(n, t, TRAM_MODES[(kind, elec)]), None, False, STYLE_TOWN, None))
     return v
 
 
 def main():
-    for out, name, key, lanes, menu, decorated, style in variants():
+    for out, name, key, lanes, menu, decorated, style, twin in variants():
         os.makedirs(out, exist_ok=True)
         total = sum(l["width"] for l in lanes)
         text = TEMPLATE % dict(
             year=1940, cost=700, maint=110, key=key,
             menu=(MENU % menu) if menu else "",
-            decorations=DECORATIONS if decorated else "",
+            decorations=(DECORATIONS if decorated else "") + (CATENARY % (
+                "catenaryRemove" if not name.endswith("_ne") else "catenaryAdd", twin) if twin else ""),
             style=style,
             lanes="".join(lua_lane(l) for l in lanes),
         )

@@ -72,3 +72,10 @@ Street "Tram Boulevard" (de "Tram-Boulevard"), file `tram_boulevard.street_templ
 - Terminal loop and head terminal: only the entry is a street edge (vanilla tram_new); everything inside is laneLists with drawn rails and track bed (no street junctions). Head terminal stop tracks are rail-like so trams reverse at the platform; the rail-track variant is dropped (user: not all trams run on real rails).
 - Island: one crossing in the middle with short zebras, no fence there, shelter beside it; stubs 40 m; we draw rails where the engine does not (tram-only section, second track) and a track bed when buses are off.
 - Drawn visuals: rails stretched up to 12 m on straights, 2.5 m steps in curves (model count).
+
+## D17 (2026-12-17): Round 5
+- Two island menu entries: "Tram Island Stop" (streets with cars: layout, tracks, buses, electrification, length) and "Tram-only Island Stop" (tracks, reversing crossover, electrification, length). Reversing only on tram-only.
+- Island sections have ONE tram lane per direction (7 m, or 13 m with two tracks). The second track is our own lane with 18 m switches, straight along the platform, drawn by us. Crossovers (20 m) start right at the platform end or after the switches.
+- Drawn tracks: vanilla tram track texture on our 4 x 2 m strip (u along the rails) + 4 x 4 m paving piece, fixed piece length 4 m (no cross stretching); terminals get an asphalt ground face.
+- Electrification option everywhere: non-electric templates (suffix _ne), stub tramTrackType "YES", lane modes without ELECTRIC_*. Centre streets have catenaryAdd/catenaryRemove twins.
+- Terminal loop: straight return track on the far side, half circle at the end, forecourt between, crossing over the return track. Head terminal: head platform joins the platform ends.

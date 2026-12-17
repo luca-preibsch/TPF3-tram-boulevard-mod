@@ -23,13 +23,17 @@ local TEMPLATE_DIR = "luca_tram_stops::/infrastructure/street/luca_tram_stops/"
 local VANILLA_TRAM_SMALL = "::/infrastructure/street/town/town_new_small_tram_electrified.street_template"
 local VANILLA_TRAM_TRACK = "::/infrastructure/street/tram/tram_new.street_template"
 local CROSSWALK = "luca_tram_stops::/models/luca_tram_stops/crosswalk.mdl"   -- 3 m x 2.5 m painted piece
-local PAVING = "luca_tram_stops::/models/luca_tram_stops/trampaving.mdl"     -- 4 m x 4 m track bed piece
-local RAIL = "::/infrastructure/track/shared/single_rail.mdl"                 -- vanilla 4 m rail, top at z 0.53
+local PAVING = "luca_tram_stops::/models/luca_tram_stops/trampaving.mdl"     -- 4 x 4 m tram paving piece
+local TRACK = "luca_tram_stops::/models/luca_tram_stops/tramtrack.mdl"       -- 4 x 2 m vanilla tram track texture
+-- (Idea kept for later, user: "grass through tracks" = bare vanilla rails ::/infrastructure/track/shared/single_rail.mdl
+--  without paving, as the round-4 terminals looked.)
+local FLOOR_GTEX = "::/infrastructure/street/shared/town_street_fill.gtex"     -- asphalt ground (terminal floor)
 
 local LENGTHS = { 30, 45, 60, 75 }
 local STUB = 40          -- street piece at each end (m); short pieces next to wide sections were refused
 local MARGIN = 15        -- street between platform end and the end of the stop section (m)
-local XOVER = 30         -- crossover length (m)
+local XOVER = 20         -- crossover length (m)
+local SW = 18            -- switch length of the second track (m)
 local CAP = 0.8          -- platform end cap length (m)
 local PLATFORM_W = 3.0   -- platform width (m)
 local Z_PLATFORM = 0.3
@@ -37,14 +41,18 @@ local Z_SIDEWALK = 0.15
 local SIDEWALK_PATH = 1.65 -- sidewalk path beyond the curb (3 m lane centre 1.5 + vanilla offset 0.15)
 local TRACK_PATHS = { 2.5, 8.5 }      -- island: tram paths from the centre, track 1 and 2 per direction
 local PLATFORM_CENTRES = { 5.5, 11.5 } -- island: platform 1 = 4..7 m, platform 2 = 10..13 m from the centre
-local HALF_GAUGE = 1.435 / 2
-local BED_W = 3.2                      -- drawn track bed width (m)
 
 local VEHICLE_SPEED = 50
 local PERSON_SPEED = 2
-local MODES_TRAMBUS = { "BUS", "TRAM", "ELECTRIC_TRAM" }
-local MODES_TRAM = { "TRAM", "ELECTRIC_TRAM" }
-local MODES_RAILTRAM = { "TRAM", "ELECTRIC_TRAM", "TRAM_TRACK", "ELECTRIC_TRAM_TRACK" }
+-- lane modes; elec = electrified (electric trams allowed)
+local function streetModes(buses, elec)
+	local m = buses and { "BUS", "TRAM" } or { "TRAM" }
+	if elec then m[#m + 1] = "ELECTRIC_TRAM" end
+	return m
+end
+local function railModes(elec)
+	return elec and { "TRAM", "ELECTRIC_TRAM", "TRAM_TRACK", "ELECTRIC_TRAM_TRACK" } or { "TRAM", "TRAM_TRACK" }
+end
 
 -- ---------------------------------------------------------------------------------------------------
 -- geometry helpers
@@ -74,14 +82,14 @@ local function sample(seg)
 	if #seg == 2 then
 		local a, b = seg[1], seg[2]
 		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
-		local n = math.max(1, math.ceil(len / 12)) -- straight: long pieces (a rail stretches without visible change)
+		local n = math.max(1, math.ceil(len / 4)) -- 4 m pieces (the mesh length)
 		local pts = {}
 		for i = 0, n do local t = i / n; pts[#pts + 1] = { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t } end
 		return pts
 	end
 	local P0, P1, P2, P3 = seg[1], seg[2], seg[3], seg[4]
 	local approx = math.sqrt((P3[1] - P0[1]) ^ 2 + (P3[2] - P0[2]) ^ 2)
-	local n = math.max(4, math.ceil(approx / 2.5))
+	local n = math.max(4, math.ceil(approx / 2.5)) -- curves: shorter pieces
 	local pts = {}
 	for i = 0, n do
 		local t = i / n
@@ -92,8 +100,8 @@ local function sample(seg)
 	return pts
 end
 
--- Draw a tram track along segments: two vanilla rail pieces (flush with the ground) and, if bed, a
--- track-bed strip. The rail piece is 4 m long along x, so it is scaled to each step's length.
+-- Draw a tram track along segments with the vanilla tram track texture (4 m pieces, never stretched
+-- across), optionally on a paving strip. Pieces keep their texture scale, so no patch pattern.
 local function addTrackVisual(models, segs, bed)
 	for _, seg in ipairs(segs) do
 		local pts = sample(seg)
@@ -104,17 +112,23 @@ local function addTrackVisual(models, segs, bed)
 			if len > 0.01 then
 				local nx, ny = -dy / len, dx / len
 				local mx, my = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
-				for _, side in ipairs({ -1, 1 }) do
-					models[#models + 1] = { id = RAIL, transf = { dx / 4, dy / 4, 0, 0, nx, ny, 0, 0, 0, 0, 1, 0,
-						mx + side * HALF_GAUGE * nx, my + side * HALF_GAUGE * ny, -0.52, 1 } }
-				end
+				models[#models + 1] = { id = TRACK, transf = { dx / 4, dy / 4, 0, 0, nx, ny, 0, 0, 0, 0, 1, 0, mx, my, 0, 1 } }
 				if bed then
-					models[#models + 1] = { id = PAVING, transf = { dx / 4, dy / 4, 0, 0, nx * BED_W / 4, ny * BED_W / 4, 0, 0,
+					models[#models + 1] = { id = PAVING, transf = { dx / 4, dy / 4, 0, 0, nx * 0.8, ny * 0.8, 0, 0,
 						0, 0, 1, 0, mx, my, 0, 1 } }
 				end
 			end
 		end
 	end
+end
+
+-- rectangle of ground texture (asphalt) under a terminal
+local function addFloor(sub, x0, y0, x1, y1)
+	sub.groundFaces = sub.groundFaces or {}
+	sub.groundFaces[#sub.groundFaces + 1] = {
+		face = { { x0, y0, 0 }, { x1, y0, 0 }, { x1, y1, 0 }, { x0, y1, 0 } },
+		modes = { { type = "FILL", key = FLOOR_GTEX }, { type = "STROKE_OUTER", key = "::/infrastructure/street/shared/street_border.gtex" } },
+	}
 end
 
 local function uniqueSorted(values, desc)
@@ -146,14 +160,14 @@ end
 
 -- lanes
 local function streetTramLane(segs, modes)
-	local lane = laneutil.createLane(segs, modes or MODES_TRAM, VEHICLE_SPEED, 3, false)
+	local lane = laneutil.createLane(segs, modes, VEHICLE_SPEED, 3, false)
 	lane.forwardOnly = true
 	return lane
 end
 
 -- rail-like lane: trams may reverse on it (bidirectional) and it is reserved like a rail track
-local function railLane(segs, bidirectional)
-	local lane = laneutil.createLane(segs, MODES_RAILTRAM, 40, 3, false)
+local function railLane(segs, bidirectional, elec)
+	local lane = laneutil.createLane(segs, railModes(elec), 40, 3, false)
 	lane.forwardOnly = not bidirectional
 	lane.needsReservation = true
 	return lane
@@ -276,51 +290,39 @@ local function crossingPoints(x, yStart, zStart, plats, yEnd, zEnd)
 end
 
 -- ---------------------------------------------------------------------------------------------------
--- Island stop. Layouts: street size and car lanes per direction passing the stop.
-local LAYOUTS = {
-	{ stub = "track", n = 0 },    -- 2 lanes, tram only (no cars)
-	{ stub = "small", n = 1 },    -- 2 lanes, 1 car lane passes (connects to the vanilla small tram street)
-	{ stub = "centre_4", n = 1 }, -- 4 lanes, 1 passes
-	{ stub = "centre_4", n = 2 }, -- 4 lanes, 2 pass
-	{ stub = "centre_6", n = 2 }, -- 6 lanes, 2 pass
-	{ stub = "centre_6", n = 3 }, -- 6 lanes, 3 pass
-}
-
-local function islandUpdate(params)
-	local layout = LAYOUTS[params.lts_layout or 3] or LAYOUTS[3]
-	local n = layout.n
-	local buses = n >= 1 and (params.lts_bus or 1) == 1
-	local tracks = params.lts_tracks or 1
-	local L = LENGTHS[params.lts_length or 2] or 45
-	local rev = params.lts_reverse or 1                         -- 1 none, 2 start, 3 end, 4 both
-	local revW, revE = (rev == 2 or rev == 4), (rev == 3 or rev == 4)
-	local reversing = revW or revE
-
-	local section = "island_c" .. n .. "_t" .. tracks .. (n == 0 and "" or (buses and "_bus" or "_tram"))
-	local yZone = tracks == 1 and 7 or 13                         -- tram lanes incl. platforms, per side
-	local yCurb = yZone + (n >= 1 and (5 + 4 * (n - 1)) or 0)      -- inner edge of the sidewalk
+-- Island stop (shared by "Tram Island Stop" = street with cars, and "Tram-only Island Stop").
+-- cfg: n (car lanes per direction, 0 = tram only), tracks (1/2 per direction), buses, elec, L,
+--      revW/revE (crossover for reversing, tram only), stub/stubTrack/section, year
+-- Track 1 of each direction runs on the section's tram lane (one wide lane per direction). Track 2 is
+-- our own lane with an 18 m switch at each end, straight along the platform, drawn by us.
+local function buildIsland(cfg)
+	local n, tracks, L = cfg.n, cfg.tracks, cfg.L
+	local reversing = cfg.revW or cfg.revE
+	local tramOnly = n == 0
+	local yZone = tracks == 1 and 7 or 13
+	local yCurb = yZone + (n >= 1 and (5 + 4 * (n - 1)) or 0)
 	local ySidewalk = yCurb + SIDEWALK_PATH
-	local tramLook = not buses                                     -- tram-only: draw the track bed
-
-	local stub, stubTrack
-	if layout.stub == "track" then stub, stubTrack = VANILLA_TRAM_TRACK, "ELECTRIC"
-	elseif layout.stub == "small" then stub, stubTrack = VANILLA_TRAM_SMALL, "ELECTRIC"
-	else stub, stubTrack = TEMPLATE_DIR .. layout.stub .. (buses and "_bus" or "_tram") .. ".street_template", "NO" end
-
-	print(string.format("[LucasTramStops] island: section=%s stub=%s length=%d reverse=%d year=%s",
-		section, layout.stub, L, rev, tostring(params.year)))
+	local modes = streetModes(cfg.buses, cfg.elec)
 
 	local pa, pb, c = -L / 2, L / 2, 0
-	local W = pa - MARGIN - (revW and (XOVER + 10) or 0)
-	local E = pb + MARGIN + (revE and (XOVER + 10) or 0)
+	local zoneW = tracks == 2 and (pa - 2 - SW) or (pa - 1)   -- where the station tracks start/end
+	local zoneE = tracks == 2 and (pb + 2 + SW) or (pb + 1)
+	local W, E
+	if tramOnly then
+		W = zoneW - 3 - (cfg.revW and XOVER or 0)
+		E = zoneE + 3 + (cfg.revE and XOVER or 0)
+	else -- car lanes shift outwards at the section ends: keep them away from the platforms
+		W = zoneW - (tracks == 2 and 6 or (MARGIN - 1))
+		E = zoneE + (tracks == 2 and 6 or (MARGIN - 1))
+	end
 
 	local result = { subconstructions = {} }
 	constructionutil.addEdges({ { p(W - STUB, 0), p(W, 0) } }, result, "STREET",
-		{ type = stub, tramTrackType = stubTrack }, false, { 0 }, { 0 })
+		{ type = cfg.stub, tramTrackType = cfg.stubTrack }, false, { 0 }, { 0 })
 	constructionutil.addEdges({ { p(W, 0), p(E, 0) } }, result, "STREET",
-		{ type = TEMPLATE_DIR .. section .. ".street_template", tramTrackType = "NO" }, false, {}, {})
+		{ type = cfg.section, tramTrackType = "NO" }, false, {}, {})
 	constructionutil.addEdges({ { p(E, 0), p(E + STUB, 0) } }, result, "STREET",
-		{ type = stub, tramTrackType = stubTrack }, false, { 1 }, { 1 })
+		{ type = cfg.stub, tramTrackType = cfg.stubTrack }, false, { 1 }, { 1 })
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
 	local sub = { laneLists = {}, models = {} }
@@ -330,63 +332,76 @@ local function islandUpdate(params)
 	local px0, px1 = pa + CAP + 0.5, pb - CAP - 0.5
 	local shelterX = c + math.min(10, L / 2 - 6)
 	local terminals = {}
+	local y1, y2 = TRACK_PATHS[1], TRACK_PATHS[2]
+
+	-- track 1 (stopping lanes on the section's tram paths)
+	local xs1 = { W, c, E }
+	if tracks == 2 then xs1[#xs1 + 1] = pa - 2 - SW; xs1[#xs1 + 1] = pb + 2 + SW end
+	if cfg.revW then xs1[#xs1 + 1] = zoneW - XOVER; xs1[#xs1 + 1] = zoneW end
+	if cfg.revE then xs1[#xs1 + 1] = zoneE; xs1[#xs1 + 1] = zoneE + XOVER end
+	local function copy(t) local r = {}; for i, v in ipairs(t) do r[i] = v end; return r end
+	local nodesA, nodesB = uniqueSorted(copy(xs1), false), uniqueSorted(copy(xs1), true)
+	local segA, segB = line(nodesA, -y1), line(nodesB, y1)
+	local tramA, tramB, modes1
+	if reversing then
+		tramA, tramB, modes1 = add(railLane(segA, true, cfg.elec)), add(railLane(segB, true, cfg.elec)), railModes(cfg.elec)
+	else
+		tramA, tramB, modes1 = add(streetTramLane(segA, modes)), add(streetTramLane(segB, modes)), modes
+	end
+	if tramOnly then addTrackVisual(sub.models, { { p(W, -y1), p(E, -y1) }, { p(W, y1), p(E, y1) } }, true) end
+
+	-- track 2: switch out of track 1, straight along platform 2, switch back in
+	local tramA2, tramB2, nodesA2, nodesB2
+	if tracks == 2 then
+		local a0, a1, b1, b0 = pa - 2 - SW, pa - 2, pb + 2, pb + 2 + SW
+		local segA2 = { cubic(p(a0, -y1), p(a1, -y2), EAST, EAST), { p(a1, -y2), p(c, -y2) }, { p(c, -y2), p(b1, -y2) },
+			cubic(p(b1, -y2), p(b0, -y1), EAST, EAST) }
+		local segB2 = { cubic(p(b0, y1), p(b1, y2), WEST, WEST), { p(b1, y2), p(c, y2) }, { p(c, y2), p(a1, y2) },
+			cubic(p(a1, y2), p(a0, y1), WEST, WEST) }
+		nodesA2, nodesB2 = { a0, a1, c, b1, b0 }, { b0, b1, c, a1, a0 }
+		tramA2, tramB2 = add(streetTramLane(segA2, modes)), add(streetTramLane(segB2, modes))
+		addTrackVisual(sub.models, segA2, tramOnly)
+		addTrackVisual(sub.models, segB2, tramOnly)
+	end
+
+	-- crossovers (scissors) right after the station zone, for reversing
+	local function crossover(x0)
+		for _, s in ipairs({ -1, 1 }) do
+			local seg = { cubic(p(x0, s * y1), p(x0 + XOVER, -s * y1), EAST, EAST) }
+			add(railLane(seg, true, cfg.elec))
+			addTrackVisual(sub.models, seg, tramOnly)
+		end
+	end
+	if cfg.revW then crossover(zoneW - XOVER) end
+	if cfg.revE then crossover(zoneE) end
+
+	-- platforms and terminals
 	for j = 1, tracks do
-		local y, yc = TRACK_PATHS[j], PLATFORM_CENTRES[j]
-		local xsA, xsB = { W, c, E }, { W, c, E }
-		local withXover = reversing and j == 1
-		if withXover and revW then
-			for _, x in ipairs({ W + 5, W + 5 + XOVER }) do xsA[#xsA + 1] = x; xsB[#xsB + 1] = x end
-		end
-		if withXover and revE then
-			for _, x in ipairs({ E - 5 - XOVER, E - 5 }) do xsA[#xsA + 1] = x; xsB[#xsB + 1] = x end
-		end
-		local nodesA, nodesB = uniqueSorted(xsA, false), uniqueSorted(xsB, true)
-		local tramA, tramB
-		if withXover then
-			tramA = add(railLane(line(nodesA, -y), true))
-			tramB = add(railLane(line(nodesB, y), true))
-		else
-			tramA = add(streetTramLane(line(nodesA, -y), buses and MODES_TRAMBUS or MODES_TRAM))
-			tramB = add(streetTramLane(line(nodesB, y), buses and MODES_TRAMBUS or MODES_TRAM))
-		end
+		local yc = PLATFORM_CENTRES[j]
 		local laneA, platNodesA = platformLane({ px0, c, px1 }, -yc, "A")
 		local laneB, platNodesB = platformLane({ px0, c, px1 }, yc, "B")
 		local platA, platB = add(laneA), add(laneB)
-		-- rail-like stops (with crossover) serve trams only; buses cannot reverse
-		local modes = withXover and MODES_RAILTRAM or (buses and MODES_TRAMBUS or MODES_TRAM)
-		terminals[#terminals + 1] = makeTerminal(platA, platNodesA, c, tramA, nodesA, modes, 2 * j - 1)
-		terminals[#terminals + 1] = makeTerminal(platB, platNodesB, c, tramB, nodesB, modes, 2 * j)
-		-- fence only on the outermost platform; gap at the crossing in the middle
-		addPlatformKit(sub.models, { dir = "A", xa = pa, xb = pb, yc = -yc, year = params.year,
-			fence = j == tracks, gapX = c, shelterX = shelterX })
-		addPlatformKit(sub.models, { dir = "B", xa = pa, xb = pb, yc = yc, year = params.year,
-			fence = j == tracks, gapX = c, shelterX = shelterX })
-		-- rails the engine does not draw: the whole tram-only section and every second track
-		local drawRails = n == 0 or j == 2
-		if drawRails or tramLook then
-			addTrackVisual(sub.models, { { p(W, -y), p(E, -y) }, { p(W, y), p(E, y) } }, tramLook)
+		if j == 1 then
+			terminals[#terminals + 1] = makeTerminal(platA, platNodesA, c, tramA, nodesA, modes1, 1)
+			terminals[#terminals + 1] = makeTerminal(platB, platNodesB, c, tramB, nodesB, modes1, 2)
+		else
+			terminals[#terminals + 1] = makeTerminal(platA, platNodesA, c, tramA2, nodesA2, modes, 3)
+			terminals[#terminals + 1] = makeTerminal(platB, platNodesB, c, tramB2, nodesB2, modes, 4)
 		end
+		addPlatformKit(sub.models, { dir = "A", xa = pa, xb = pb, yc = -yc, year = cfg.year,
+			fence = j == tracks, gapX = c, shelterX = shelterX })
+		addPlatformKit(sub.models, { dir = "B", xa = pa, xb = pb, yc = yc, year = cfg.year,
+			fence = j == tracks, gapX = c, shelterX = shelterX })
 	end
 
-	-- crossovers (scissors) between the two inner tracks, drawn with rails
-	local function crossover(x0)
-		for _, s in ipairs({ -1, 1 }) do
-			local seg = { cubic(p(x0, s * TRACK_PATHS[1]), p(x0 + XOVER, -s * TRACK_PATHS[1]), EAST, EAST) }
-			add(railLane(seg, true))
-			addTrackVisual(sub.models, seg, tramLook)
-		end
-	end
-	if revW then crossover(W + 5) end
-	if revE then crossover(E - 5 - XOVER) end
-
-	-- one crossing in the middle: sidewalk -> platforms -> sidewalk, zebras only on the road and track parts
+	-- one crossing in the middle: sidewalk -> platforms -> sidewalk, zebras only on road and track parts
 	local plats = {}
 	for j = tracks, 1, -1 do plats[#plats + 1] = { PLATFORM_CENTRES[j], PLATFORM_W / 2 } end
 	for j = 1, tracks do plats[#plats + 1] = { -PLATFORM_CENTRES[j], PLATFORM_W / 2 } end
 	local yStart = n >= 1 and ySidewalk or (yZone + 2.5)
 	local zEnd = n >= 1 and Z_SIDEWALK or 0
 	local pts = crossingPoints(c, yStart, zEnd, plats, -yStart, zEnd)
-	if n >= 1 then -- step down/up at the curbs
+	if n >= 1 then
 		table.insert(pts, 2, p(c, yCurb - 0.1, 0))
 		table.insert(pts, #pts, p(c, -(yCurb - 0.1), 0))
 	end
@@ -411,33 +426,76 @@ local function islandUpdate(params)
 	return result
 end
 
+-- "Tram Island Stop": street with cars. Layouts: street size / car lanes per direction passing.
+local STREET_LAYOUTS = {
+	{ stub = "small", n = 1 },    -- 2 lanes, 1 car lane passes (connects to the vanilla small tram street)
+	{ stub = "centre_4", n = 1 }, -- 4 lanes, 1 passes
+	{ stub = "centre_4", n = 2 }, -- 4 lanes, 2 pass
+	{ stub = "centre_6", n = 2 }, -- 6 lanes, 2 pass
+	{ stub = "centre_6", n = 3 }, -- 6 lanes, 3 pass
+}
+
+local function islandStreetUpdate(params)
+	local layout = STREET_LAYOUTS[params.lts_layout or 2] or STREET_LAYOUTS[2]
+	local buses = (params.lts_bus or 1) == 1
+	local elec = (params.lts_elec or 1) == 1
+	local tracks = params.lts_tracks or 1
+	local ne = elec and "" or "_ne"
+	local stub, stubTrack
+	if layout.stub == "small" then
+		stub = elec and VANILLA_TRAM_SMALL or "::/infrastructure/street/town/town_new_small.street_template"
+		stubTrack = elec and "ELECTRIC" or "YES"
+	else
+		stub, stubTrack = TEMPLATE_DIR .. layout.stub .. (buses and "_bus" or "_tram") .. ne .. ".street_template", "NO"
+	end
+	local section = TEMPLATE_DIR .. "island_c" .. layout.n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne .. ".street_template"
+	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
+	return buildIsland({ n = layout.n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
+		stub = stub, stubTrack = stubTrack, section = section, year = params.year })
+end
+
+-- "Tram-only Island Stop": no cars, vanilla tram track look, optional crossover for reversing.
+local function islandTramUpdate(params)
+	local elec = (params.lts_elec or 1) == 1
+	local tracks = params.lts_tracks or 1
+	local rev = params.lts_reverse or 1 -- 1 none, 2 start, 3 end, 4 both
+	local section = TEMPLATE_DIR .. "island_c0_t" .. tracks .. (elec and "" or "_ne") .. ".street_template"
+	print(string.format("[LucasTramStops] island (tram only): tracks=%d reverse=%d elec=%s year=%s", tracks, rev, tostring(elec), tostring(params.year)))
+	return buildIsland({ n = 0, tracks = tracks, buses = false, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
+		revW = rev == 2 or rev == 4, revE = rev == 3 or rev == 4,
+		stub = VANILLA_TRAM_TRACK, stubTrack = elec and "ELECTRIC" or "YES", section = section, year = params.year })
+end
+
 -- ---------------------------------------------------------------------------------------------------
--- Terminal loop: entry (vanilla tram-only street) -> the track fans out into 2-4 parallel stop tracks
--- (one direction, platform right of each), they merge and a single track turns in a half circle and runs
--- back to the entry. Everything inside is laneLists with drawn rails and track bed (no street junctions).
+-- Terminal loop: entry (vanilla tram-only track) -> fan into 2-4 parallel stop tracks (platform right of
+-- each) -> merge -> half circle -> straight return track along the far side -> back to the entry.
+-- Between the stop tracks and the return track lies a paved forecourt; the crossing in the middle runs
+-- from the far side over the return track and all stop tracks. Inside everything is lanes + drawn track.
 local SPACING = 6   -- between parallel stop tracks: 1.5 + 3 m platform + 1.5
 local LOOP_R = 12   -- half circle radius (m)
 
 local function terminalUpdate(params)
 	local count = (params.lts_tstops or 1) + 1 -- 2..4 stop tracks
 	local L = LENGTHS[params.lts_length or 2] or 45
-	print(string.format("[LucasTramStops] terminal loop: tracks=%d length=%d year=%s", count, L, tostring(params.year)))
+	local elec = (params.lts_elec or 1) == 1
+	local modes = streetModes(false, elec)
+	print(string.format("[LucasTramStops] terminal loop: tracks=%d length=%d elec=%s year=%s", count, L, tostring(elec), tostring(params.year)))
 
-	local xs = 45
+	local xs = 35
 	local pa = xs + 3
 	local pb = pa + L
 	local c = (pa + pb) / 2
 	local xe = pb + 3
 	local ys = {}
 	for k = 1, count do ys[k] = -2.5 - (k - 1) * SPACING end
-	local yM = (ys[1] + ys[count]) / 2
-	local xm = xe + 25
-	local cy = yM + LOOP_R
+	local xm = xe + 18
+	local yR = ys[1] + 2 * LOOP_R            -- return track
+	local cy = ys[1] + LOOP_R
 	local kk = 0.5523 * LOOP_R
 
 	local result = { subconstructions = {} }
 	constructionutil.addEdges({ { p(-STUB, 0), p(0, 0) } }, result, "STREET",
-		{ type = VANILLA_TRAM_TRACK, tramTrackType = "ELECTRIC" }, false, { 0 }, { 0 })
+		{ type = VANILLA_TRAM_TRACK, tramTrackType = elec and "ELECTRIC" or "YES" }, false, { 0 }, { 0 })
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
 	local sub = { laneLists = {}, models = {} }
@@ -445,37 +503,41 @@ local function terminalUpdate(params)
 	local function add(lane) Ls[#Ls + 1] = lane; return #Ls - 1 end
 	local function track(segs)
 		addTrackVisual(sub.models, segs, true)
-		return add(streetTramLane(segs))
+		return add(streetTramLane(segs, modes))
 	end
 
-	track({ { p(0, -2.5), p(10, -2.5) } })                                    -- entry
+	track({ { p(0, -2.5), p(8, -2.5) } })                                     -- entry
 	local terminals = {}
 	local px0, px1 = pa + CAP + 0.5, pb - CAP - 0.5
 	for k = 1, count do
-		track({ cubic(p(10, -2.5), p(xs, ys[k]), EAST, EAST) })                -- fan
+		track({ cubic(p(8, -2.5), p(xs, ys[k]), EAST, EAST) })                 -- fan
 		local nodes = { xs, c, xe }
 		local stop = track(line(nodes, ys[k]))                                  -- stop track
-		track({ cubic(p(xe, ys[k]), p(xm, yM), EAST, EAST) })                  -- merge
+		track({ cubic(p(xe, ys[k]), p(xm, ys[1]), EAST, EAST) })               -- merge
 		local yc = ys[k] - 3
 		local lane, platNodes = platformLane({ px0, c, px1 }, yc, "A")
 		local plat = add(lane)
-		terminals[#terminals + 1] = makeTerminal(plat, platNodes, c, stop, nodes, MODES_TRAM, k)
+		terminals[#terminals + 1] = makeTerminal(plat, platNodes, c, stop, nodes, modes, k)
 		addPlatformKit(sub.models, { dir = "A", xa = pa, xb = pb, yc = yc, year = params.year,
 			fence = false, gapX = c, shelterX = c + math.min(10, L / 2 - 6) })
 	end
-	track({ { p(xm, yM), p(xm + kk, yM), p(xm + LOOP_R, cy - kk), p(xm + LOOP_R, cy) },              -- half circle
-		{ p(xm + LOOP_R, cy), p(xm + LOOP_R, cy + kk), p(xm + kk, cy + LOOP_R), p(xm, cy + LOOP_R) } })
-	track({ cubic(p(xm, cy + LOOP_R), p(10, 2.5), WEST, WEST) })              -- back to the entry
-	track({ { p(10, 2.5), p(0, 2.5) } })                                      -- exit
+	track({ { p(xm, ys[1]), p(xm + kk, ys[1]), p(xm + LOOP_R, cy - kk), p(xm + LOOP_R, cy) },        -- half circle
+		{ p(xm + LOOP_R, cy), p(xm + LOOP_R, cy + kk), p(xm + kk, yR), p(xm, yR) } })
+	track({ { p(xm, yR), p(40, yR) } })                                       -- straight return
+	track({ cubic(p(40, yR), p(8, 2.5), WEST, WEST) })                        -- down to the entry
+	track({ { p(8, 2.5), p(0, 2.5) } })                                       -- exit
 
-	-- crossing in the middle over all stop tracks, onto every platform
+	-- crossing in the middle: far side -> return track -> forecourt -> stop tracks and platforms
 	local plats = {}
 	for k = 1, count do plats[#plats + 1] = { ys[k] - 3, PLATFORM_W / 2 } end
-	add(laneutil.createLane(path(crossingPoints(c, ys[1] + 3, 0, plats, ys[count] - 3 - PLATFORM_W / 2 - 4, 0)),
-		{ "PERSON" }, PERSON_SPEED, 2, true))
-	addCrosswalkPaint(sub.models, c, ys[1] - 1.5, ys[1] + 3)
+	local pts = { p(c, yR + 5, 0), p(c, yR + 1.6, 0), p(c, yR - 1.6, 0) }
+	for _, q in ipairs(crossingPoints(c, ys[1] + 1.6, 0, plats, ys[count] - 3 - PLATFORM_W / 2 - 4, 0)) do pts[#pts + 1] = q end
+	add(laneutil.createLane(path(pts), { "PERSON" }, PERSON_SPEED, 2, true))
+	addCrosswalkPaint(sub.models, c, yR - 1.6, yR + 1.6)
+	addCrosswalkPaint(sub.models, c, ys[1] - 1.5, ys[1] + 1.6)
 	for k = 2, count do addCrosswalkPaint(sub.models, c, ys[k] - 1.5, ys[k] + 1.5) end
 
+	addFloor(sub, 0, ys[count] - 3 - PLATFORM_W / 2 - 3, xm + LOOP_R + 3, yR + 5)
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
 	result.snapPoint = snapAt(-STUB)
@@ -485,58 +547,58 @@ local function terminalUpdate(params)
 end
 
 -- ---------------------------------------------------------------------------------------------------
--- Head terminal ("Kopfendstelle"): entry (vanilla two-way tram-only street) -> 1-4 single stop tracks
--- side by side, each with its own platform, ending at a head platform. Trams arrive on a branch from the
--- incoming lane, stop, reverse (rail-like lanes) and leave on a branch into the outgoing lane.
--- With one stop track this is a single track used in both directions.
+-- Head terminal ("Kopfendstelle"): entry (vanilla two-way tram-only track) -> 1-4 single stop tracks side by
+-- side, each with its own platform, ending at a head platform that joins all platforms. Trams arrive on a
+-- branch from the incoming lane, stop, reverse (rail-like lanes) and leave on a branch into the outgoing
+-- lane. With one stop track this is a single track used in both directions.
 local function headUpdate(params)
 	local count = params.lts_htracks or 2
 	local L = LENGTHS[params.lts_length or 2] or 45
-	print(string.format("[LucasTramStops] head terminal: tracks=%d length=%d year=%s", count, L, tostring(params.year)))
+	local elec = (params.lts_elec or 1) == 1
+	print(string.format("[LucasTramStops] head terminal: tracks=%d length=%d elec=%s year=%s", count, L, tostring(elec), tostring(params.year)))
 
-	local xs = 40
+	local xs = 35
 	local pa = xs + 3
 	local pb = pa + L
 	local c = (pa + pb) / 2
-	local xt = pb + 2           -- track ends
-	local xh = xt + 2           -- head platform centre line
+	local xh = pb + PLATFORM_W / 2   -- head platform centre line, joins the platform ends at x = pb
 	local ys = {}
 	for k = 1, count do ys[k] = ((count + 1) / 2 - k) * SPACING end
 
 	local result = { subconstructions = {} }
 	constructionutil.addEdges({ { p(-STUB, 0), p(0, 0) } }, result, "STREET",
-		{ type = VANILLA_TRAM_TRACK, tramTrackType = "ELECTRIC" }, false, { 0 }, { 0 })
+		{ type = VANILLA_TRAM_TRACK, tramTrackType = elec and "ELECTRIC" or "YES" }, false, { 0 }, { 0 })
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
 	local sub = { laneLists = {}, models = {} }
 	local Ls = sub.laneLists
 	local function add(lane) Ls[#Ls + 1] = lane; return #Ls - 1 end
-
 	local function drawn(segs, lane) addTrackVisual(sub.models, segs, true); return add(lane) end
-	local inSeg, outSeg = { { p(0, -2.5), p(10, -2.5) } }, { { p(10, 2.5), p(0, 2.5) } }
-	drawn(inSeg, streetTramLane(inSeg))
-	drawn(outSeg, streetTramLane(outSeg))
+
+	local modes = streetModes(false, elec)
+	local inSeg, outSeg = { { p(0, -2.5), p(8, -2.5) } }, { { p(8, 2.5), p(0, 2.5) } }
+	drawn(inSeg, streetTramLane(inSeg, modes))
+	drawn(outSeg, streetTramLane(outSeg, modes))
 
 	local terminals = {}
 	local px0, px1 = pa + CAP + 0.5, pb - CAP - 0.5
 	for k = 1, count do
-		local fanIn = { cubic(p(10, -2.5), p(xs, ys[k]), EAST, EAST) }
-		local fanOut = { cubic(p(xs, ys[k]), p(10, 2.5), WEST, WEST) }
-		drawn(fanIn, railLane(fanIn, false))
-		drawn(fanOut, railLane(fanOut, false))
-		local nodes = { xs, c, xt }
+		local fanIn = { cubic(p(8, -2.5), p(xs, ys[k]), EAST, EAST) }
+		local fanOut = { cubic(p(xs, ys[k]), p(8, 2.5), WEST, WEST) }
+		drawn(fanIn, railLane(fanIn, false, elec))
+		drawn(fanOut, railLane(fanOut, false, elec))
+		local nodes = { xs, c, pb }
 		local stopSegs = line(nodes, ys[k])
-		local stop = drawn(stopSegs, railLane(stopSegs, true))
+		local stop = drawn(stopSegs, railLane(stopSegs, true, elec))
 		local yc = ys[k] - 3
 		local lane, platNodes = platformLane({ px0, c, px1 }, yc, "A")
 		local plat = add(lane)
-		terminals[#terminals + 1] = makeTerminal(plat, platNodes, c, stop, nodes, MODES_RAILTRAM, k)
+		terminals[#terminals + 1] = makeTerminal(plat, platNodes, c, stop, nodes, railModes(elec), k)
 		addPlatformKit(sub.models, { dir = "A", xa = pa, xb = pb, yc = yc, year = params.year, fence = false })
-		-- walkway from the platform end onto the head platform
 		add(laneutil.createLane(path({ p(px1, yc, Z_PLATFORM), p(xh, yc, Z_PLATFORM) }), { "PERSON" }, PERSON_SPEED, 2, false))
 	end
 
-	-- head platform (the curb at the track ends), linkable at both sides
+	-- head platform across all track ends (the curb), joined to the side platforms, linkable at both sides
 	local yTop, yBottom = ys[1] + 1.5, ys[count] - 3 - PLATFORM_W / 2
 	local era = eraOf(params.year)
 	local len = yTop - yBottom
@@ -552,6 +614,7 @@ local function headUpdate(params)
 	head[#head + 1] = p(xh, yBottom - 4, 0)
 	add(laneutil.createLane(path(head), { "PERSON" }, PERSON_SPEED, 2, true))
 
+	addFloor(sub, 0, yBottom - 3, pb + PLATFORM_W + 3, yTop + 3)
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
 	result.snapPoint = snapAt(-STUB)
@@ -567,7 +630,8 @@ return {
 		-- keep the tram-track / catenary tools away from the stops (removing tracks on a stop crashed the game)
 		return false
 	end,
-	islandFn = function(captureParams, params) return islandUpdate(params) end,
+	islandFn = function(captureParams, params) return islandStreetUpdate(params) end,
+	islandTramFn = function(captureParams, params) return islandTramUpdate(params) end,
 	terminalFn = function(captureParams, params) return terminalUpdate(params) end,
 	headFn = function(captureParams, params) return headUpdate(params) end,
 }

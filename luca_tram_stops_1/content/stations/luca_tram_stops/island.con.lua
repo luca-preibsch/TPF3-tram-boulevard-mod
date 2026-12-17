@@ -43,8 +43,8 @@ return {
 		{
 			key = "lts_layout",
 			name = _("LTS_PARAM_LAYOUT"),
-			values = { _("LTS_LAYOUT_2_0"), _("LTS_LAYOUT_2_1"), _("LTS_LAYOUT_4_1"), _("LTS_LAYOUT_4_2"), _("LTS_LAYOUT_6_2"), _("LTS_LAYOUT_6_3"), },
-			defaultIndex = 3, -- 1-based in TF3
+			values = { _("LTS_LAYOUT_2_1"), _("LTS_LAYOUT_4_1"), _("LTS_LAYOUT_4_2"), _("LTS_LAYOUT_6_2"), _("LTS_LAYOUT_6_3"), },
+			defaultIndex = 2, -- 1-based in TF3
 			uiType = "ComboBox",
 			displayMode = "Sparse",
 		},
@@ -65,9 +65,9 @@ return {
 			displayMode = "Horizontal",
 		},
 		{
-			key = "lts_reverse",
-			name = _("LTS_PARAM_REVERSE"),
-			values = { _("LTS_REV_NONE"), _("LTS_REV_START"), _("LTS_REV_END"), _("LTS_REV_BOTH"), },
+			key = "lts_elec",
+			name = _("LTS_PARAM_ELEC"),
+			values = { _("LTS_YES"), _("LTS_NO"), },
 			defaultIndex = 1, -- 1-based in TF3
 			uiType = "Button",
 			displayMode = "Horizontal",

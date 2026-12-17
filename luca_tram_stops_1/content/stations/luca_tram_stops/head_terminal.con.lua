@@ -23,7 +23,7 @@ return {
 			{
 				category = "road_buildings",
 				filterCategories = { "passenger", },
-				order = 9203,
+				order = 9204,
 			},
 		},
 	},
@@ -45,6 +45,14 @@ return {
 			name = _("LTS_PARAM_HTRACKS"),
 			values = { "1", "2", "3", "4", },
 			defaultIndex = 2, -- 1-based in TF3
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
+		{
+			key = "lts_elec",
+			name = _("LTS_PARAM_ELEC"),
+			values = { _("LTS_YES"), _("LTS_NO"), },
+			defaultIndex = 1, -- 1-based in TF3
 			uiType = "Button",
 			displayMode = "Horizontal",
 		},

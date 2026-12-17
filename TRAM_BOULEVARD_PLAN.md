@@ -243,3 +243,8 @@ Decisions from the test:
 - **Terminal loop:** 2-4 parallel stop tracks, merged into a single track that turns in a half circle back to the entry.
 - **New: head-end terminal (Kopfendstelle):** 1-4 stop tracks fanned out from one entry track, ending at a head platform; no car lanes. Track type option: tram street (two-way dead ends) or tram rail (reverse like trains).
 - Side stop removed for now.
+
+### Ideas parked (2026-12-17)
+- "Grass through tracks": bare vanilla rails (single_rail.mdl) without paving, as the round-4 terminals looked by accident. Possible later as a look option.
+- Catenary over drawn tracks (terminals, second tracks, crossovers): not drawn yet; electric trams still run (electrification comes from the lane modes).
+- Tram street tool on our centre-tram streets: removing works, adding back does not; outer-lane tracks via the tool should render properly. To investigate with screenshots.

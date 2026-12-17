@@ -9,6 +9,7 @@ return {
 		borderGroundTex = "::/infrastructure/street/shared/town_street_border.gtex",
 		cost = 700,
 		defaultWithCrosswalk = true,
+		catenaryRemove = "luca_tram_stops::/infrastructure/street/luca_tram_stops/centre_6_tram_ne.street_template",
 		description = {
 			description = _("LTS_CENTRE_6_TRAM_DESC"),
 			icon = "::/infrastructure/street/town/town_new_large_tram_electrified.tga",

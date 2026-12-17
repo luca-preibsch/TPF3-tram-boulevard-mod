@@ -49,11 +49,15 @@ def write_mesh(name, positions, uvs, normals, tangents, faces):
     print("%s: %d bytes blob" % (name, len(blob)))
 
 
-def quad(name, len_x, len_y, u_repeat, v_repeat):
-    """Flat quad on z = 0, centred on the origin; u runs along y (across the road), v along x."""
+def quad(name, len_x, len_y, u_repeat, v_repeat, u_along_x=False):
+    """Flat quad on z = 0, centred on the origin. Default: u runs along y (across), v along x.
+    u_along_x: u along x (needed when the material only repeats in u along the length, e.g. tram track)."""
     hx, hy = len_x / 2, len_y / 2
     positions = [(-hx, -hy, 0), (hx, -hy, 0), (hx, hy, 0), (-hx, hy, 0)]
-    uvs = [(0, 0), (0, v_repeat), (u_repeat, v_repeat), (u_repeat, 0)]
+    if u_along_x:
+        uvs = [(0, 0), (u_repeat, 0), (u_repeat, v_repeat), (0, v_repeat)]
+    else:
+        uvs = [(0, 0), (0, v_repeat), (u_repeat, v_repeat), (u_repeat, 0)]
     normals = [(0, 0, 1)]
     tangents = [(0, 1, 0, 1)]
     tris = [(0, 1, 2), (0, 2, 3)]  # counter-clockwise seen from above
@@ -92,6 +96,9 @@ if __name__ == "__main__":
     quad("crosswalk_lod0", 3.0, 2.5, 1.0, 1.0)
     # tram track bed piece: 4 x 4 m, texture repeats every 2 m (vanilla tram_new style uses size { 2, 2 })
     quad("trampaving_lod0", 4.0, 4.0, 2.0, 2.0)
+    # tram track (rails texture) piece: 4 m along x, 2 m across; vanilla street tram track tiles 2 x 2 m
+    # and repeats only along the rails (wrapS), so u runs along x
+    quad("tramtrack_lod0", 4.0, 2.0, 2.0, 1.0, u_along_x=True)
     for f in os.listdir(OUT):
         if f.endswith(".msh"):
             verify(open(os.path.join(OUT, f)).read(), open(os.path.join(OUT, f + ".blob"), "rb").read())

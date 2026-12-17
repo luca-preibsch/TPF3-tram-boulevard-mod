@@ -219,3 +219,12 @@ Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every gener
 - Rails are drawn as models: vanilla `::/infrastructure/track/shared/single_rail.mdl` (4 m along x, top at z 0.53) placed per step at ±1.435/2 m with z -0.52; plus own paving/rail meshes. Only the approaches are street edges (its own templates with tram_new style and tram + tram-track modes).
 - Its terminus: two lanes + crossover before a dead end; approach edge 10 m.
 - Vanilla tram track paving material: `::/infrastructure/street/tram/mat/new_medium_tram_paving.mtl` (size 2 x 2 in the tram_new style).
+
+## 24. Round 4 test results (2026-12-17)
+- Tram-only island stops show tracks (drawn) and the crossover renders, but the crossover zone (30 m + margins) was far too long; the 2-lane street version showed no crossover rails (drawn rails at z 0.01 are hidden in an asphalt street).
+- "Weird pattern" on the drawn track bed: my paving pieces were stretched differently per piece (12 m straights, 3.2 m width on a 4 x 4 m quad), which shows as square patches. On the terminals (no street underneath) the paving did not show at all; only the bare rails were visible ("grass through tracks" - kept as an idea for a later option).
+- Two-track islands: the engine merged the second tram lane into the stub's single tram lane with long curves at the nodes, colliding with the platforms; the outer lanes looked like car lanes.
+- Tram street tool: the user could remove the tracks of our centre-tram streets but not add them back; adding tracks on the outer lanes should also work and render properly. Not investigated yet.
+- Vanilla models use street materials too: `/infrastructure/street/shared/mat/new_tram_track.mtl` (104 vanilla .mdl uses), `/infrastructure/street/tram/mat/new_medium_tram_paving.mtl` (7). The tram track material repeats only along u (wrapS), so our track mesh maps u along the rails.
+- Vanilla tram_new (tram-only) look = ground `street_fill.gtex` (gravel_03) + tram track/paving materials. `town_street_fill.gtex` = asphalt_01.
+- groundFaces: `{ face = { {x,y,z}, ... }, modes = { { type = "FILL", key = gtex }, { type = "STROKE_OUTER", key = gtex } } }` (texCoords optional).

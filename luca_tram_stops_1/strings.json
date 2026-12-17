@@ -1,7 +1,7 @@
 {
     "en": {
         "LTS_ISLAND_NAME": "Tram Island Stop",
-        "LTS_ISLAND_DESC": "Tram and bus stop with island platforms between the tracks and the car lanes. Layouts for 2, 4 and 6-lane streets with the tram in the middle (or tram only), one or two tracks per direction (each with its own stop), optional crossover so trams can reverse (then trams only), platform length. One crossing in the middle.",
+        "LTS_ISLAND_DESC": "Tram and bus stop in a street with the tram in the middle: island platforms between the tracks and the car lanes. Layouts for 2, 4 and 6-lane streets, one or two tracks per direction (each with its own stop), buses, electrification, platform length. One crossing in the middle.",
         "LTS_TERMINAL_NAME": "Tram Terminal Loop",
         "LTS_TERMINAL_DESC": "End of a tram line: the track fans out into 2 to 4 parallel stop tracks, then a single track turns in a half circle and runs back to the entry.",
         "LTS_CENTRE_4_BUS_NAME": "Street with centre tram (4 lanes, buses)",
@@ -19,7 +19,6 @@
         "LTS_NO": "No",
         "LTS_PARAM_LENGTH": "Platform length",
         "LTS_PARAM_LAYOUT": "Street / car lanes passing",
-        "LTS_LAYOUT_2_0": "2 lanes, tram only",
         "LTS_LAYOUT_2_1": "2 lanes, 1 car lane passes",
         "LTS_LAYOUT_4_1": "4 lanes, 1 car lane passes",
         "LTS_LAYOUT_4_2": "4 lanes, 2 car lanes pass",
@@ -35,11 +34,14 @@
         "LTS_REV_NONE": "None",
         "LTS_REV_START": "Start",
         "LTS_REV_END": "End",
-        "LTS_REV_BOTH": "Both"
+        "LTS_REV_BOTH": "Both",
+        "LTS_ISLAND_TRAM_NAME": "Tram-only Island Stop",
+        "LTS_ISLAND_TRAM_DESC": "Island stop on a tram-only track: one or two tracks per direction, optional crossover so trams can reverse here, electrification, platform length.",
+        "LTS_PARAM_ELEC": "Electrified"
     },
     "de": {
         "LTS_ISLAND_NAME": "Tram-Inselhaltestelle",
-        "LTS_ISLAND_DESC": "Tram- und Bushaltestelle mit Inselbahnsteigen zwischen Gleisen und Autospuren. Varianten für 2-, 4- und 6-spurige Straßen mit Mittelgleis (oder nur Tram), ein oder zwei Gleise je Richtung (jedes mit eigenem Halt), optionaler Gleiswechsel zum Wenden (dann nur Trams), Bahnsteiglänge. Ein Übergang in der Mitte.",
+        "LTS_ISLAND_DESC": "Tram- und Bushaltestelle in einer Straße mit Mittelgleis: Inselbahnsteige zwischen Gleisen und Autospuren. Varianten für 2-, 4- und 6-spurige Straßen, ein oder zwei Gleise je Richtung (jedes mit eigenem Halt), Busse, Elektrifizierung, Bahnsteiglänge. Ein Übergang in der Mitte.",
         "LTS_TERMINAL_NAME": "Tram-Wendeschleife",
         "LTS_TERMINAL_DESC": "Endstation: das Gleis teilt sich in 2 bis 4 parallele Haltegleise, danach führt ein einzelnes Gleis im Halbkreis zurück zur Einfahrt.",
         "LTS_CENTRE_4_BUS_NAME": "Straße mit Mittelgleis (4 Spuren, Busse)",
@@ -57,7 +59,6 @@
         "LTS_NO": "Nein",
         "LTS_PARAM_LENGTH": "Bahnsteiglänge",
         "LTS_PARAM_LAYOUT": "Straße / vorbeiführende Autospuren",
-        "LTS_LAYOUT_2_0": "2 Spuren, nur Tram",
         "LTS_LAYOUT_2_1": "2 Spuren, 1 Autospur vorbei",
         "LTS_LAYOUT_4_1": "4 Spuren, 1 Autospur vorbei",
         "LTS_LAYOUT_4_2": "4 Spuren, 2 Autospuren vorbei",
@@ -73,6 +74,9 @@
         "LTS_REV_NONE": "Keiner",
         "LTS_REV_START": "Anfang",
         "LTS_REV_END": "Ende",
-        "LTS_REV_BOTH": "Beide"
+        "LTS_REV_BOTH": "Beide",
+        "LTS_ISLAND_TRAM_NAME": "Tram-Inselhaltestelle (nur Tram)",
+        "LTS_ISLAND_TRAM_DESC": "Inselhaltestelle an einem reinen Tramgleis: ein oder zwei Gleise je Richtung, optionaler Gleiswechsel zum Wenden, Elektrifizierung, Bahnsteiglänge.",
+        "LTS_PARAM_ELEC": "Elektrifiziert"
     }
 }
