@@ -150,6 +150,20 @@ run("island-tram defaults", fns.islandTramFn, {})
 run("head defaults", fns.headFn, {})
 run("island defaults (no params)", fns.islandFn, {})
 run("terminal defaults", fns.terminalFn, {})
+-- tram tool: the stop must react, keep its tracks on removal and take over the catenary choice
+local function up(cfg, elec) return fns.upgradeFn({}, { lts_elec = elec }, 0, cfg).lts_elec end
+local toolCases = {
+	{ "tool remove tracks keeps stop", fns.isAffectedByToolFn({}, {}, { tramTrack = 1 }, {}) == true and up({ tramTrack = 1 }, 1) == 1 },
+	{ "tool electric track", up({ tramTrack = 3 }, 2) == 1 },
+	{ "tool track without catenary", up({ tramTrack = 2 }, 1) == 2 },
+	{ "tool tram-only catenary on/off", up({ tramCatenary = 2 }, 2) == 1 and up({ tramCatenary = 1 }, 1) == 2 },
+	{ "tool bus lane ignored", fns.isAffectedByToolFn({}, {}, { busLane = true }, {}) == false },
+}
+for _, c in ipairs(toolCases) do
+	total = total + 1
+	if not c[2] then failed = failed + 1 end
+	print((c[2] and "ok   " or "FAIL ") .. c[1])
+end
 local used = {}
 for k in pairs(USED) do used[#used + 1] = k end
 table.sort(used)

@@ -665,9 +665,22 @@ end
 -- ---------------------------------------------------------------------------------------------------
 function data()
 return {
+	-- Tram track / catenary tool (like the vanilla tram depot): the stop reacts to the tool and rebuilds
+	-- itself via upgradeFn. Its tracks are always kept (removal is ignored); only the catenary choice is
+	-- taken over as "Electrified". Without this the tool stripped tracks that could not be added back.
 	isAffectedByToolFn = function(captureParams, params, conConfigAdd, conConfigRemove)
-		-- keep the tram-track / catenary tools away from the stops (removing tracks on a stop crashed the game)
+		if conConfigAdd and (conConfigAdd.tramTrack or conConfigAdd.tramCatenary) then return true end
+		if conConfigRemove and (conConfigRemove.tramTrack or conConfigRemove.tramCatenary) then return true end
 		return false
+	end,
+	upgradeFn = function(captureParams, params, slotId, constructionConfig)
+		local cfg = constructionConfig or {}
+		print(string.format("[LucasTramStops] tool upgrade: tramTrack=%s tramCatenary=%s", tostring(cfg.tramTrack), tostring(cfg.tramCatenary)))
+		-- tool values (gui construction_react_util): tramTrack 1 = none, 2 = no catenary, 3 = electric;
+		-- tramCatenary (tram-only roads) 1 = no catenary, 2 = electric. lts_elec: 1 = yes, 2 = no.
+		if cfg.tramCatenary == 2 or cfg.tramTrack == 3 then params.lts_elec = 1
+		elseif cfg.tramCatenary == 1 or cfg.tramTrack == 2 then params.lts_elec = 2 end
+		return params
 	end,
 	islandFn = function(captureParams, params) return islandStreetUpdate(params) end,
 	islandTramFn = function(captureParams, params) return islandTramUpdate(params) end,

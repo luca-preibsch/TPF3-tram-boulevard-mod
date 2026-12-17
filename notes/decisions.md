@@ -85,3 +85,6 @@ Street "Tram Boulevard" (de "Tram-Boulevard"), file `tram_boulevard.street_templ
 - Tram-only island sections use the stub's tramTrackType (engine draws main tracks); end pieces 20 m for tram-only stops and terminals.
 - Second-track switches 30 m.
 - Experiment: lane-mode variants of the centre streets so the vanilla tram/bus tools can switch to them.
+
+## D19. Stops react to the tram tool like the vanilla tram depot
+The tram track / catenary tool rebuilds our stops (`upgradeFn`). Removing tracks is ignored (a tram stop always keeps its tracks); "with/without catenary" switches the Electrified option. Bus lane tool: still ignored. Why: ignoring the tool let it strip tracks that could not be restored; making the stop non-street is impossible because the stubs must be street edges to connect to the player's streets.

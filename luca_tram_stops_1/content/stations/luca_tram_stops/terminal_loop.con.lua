@@ -69,6 +69,10 @@ return {
 		fileName = "luca_tram_stops::/stations/luca_tram_stops/stops.script@isAffectedByToolFn",
 		params = {},
 	},
+	upgradeScript = {
+		fileName = "luca_tram_stops::/stations/luca_tram_stops/stops.script@upgradeFn",
+		params = { },
+	},
 	updateScript = {
 		fileName = "luca_tram_stops::/stations/luca_tram_stops/stops.script@terminalFn",
 		params = {},

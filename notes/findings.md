@@ -240,3 +240,9 @@ Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every gener
 - Patch pattern gone (paving pieces removed). Terminals with gravel strips + paved walk look right; tram-only island tracks connect; 30 m switches look right.
 - Zebras covered the engine-drawn rails (our model lies above the street surface; the engine's rails are part of the surface, so they cannot be drawn above our model). Now the zebra leaves out 1.2 m on each side of every track centre.
 - **Lane-variant experiment failed:** the vanilla tram track / bus lane tools did not switch our centre streets to the 76 generated variants. The tools' logic is not template matching (or not by our variants). Variants removed. The tools stay unsupported on our streets; the stops themselves ignore them (`isAffectedByToolFn` = false).
+
+## 27. Tram track tool on constructions (vanilla code, 2026-12-17)
+- The tool is `ACTION_STREET_BUILDER_UPGRADER` (gui `construction_react_util.tl`): it sets `edgeModifier.tramTrackType` from `tramTrack` (1 = NO, 2 = YES, 3 = ELECTRIC) or `tramOnlyRoadCatenary` (1 = YES, 2 = ELECTRIC).
+- Constructions decide through `isAffectedByToolScript` (`isAffectedByToolFn(captureParams, params, conConfigAdd, conConfigRemove)`) and `upgradeScript` (`upgradeFn(captureParams, params, slotId, constructionConfig)` returns the new params; the construction is then rebuilt).
+- Vanilla tram depot: affected by everything except bus lanes, takes over only `tramCatenary`, always rebuilds with tracks. Modular terminal: takes over `tramTrack`/`tramCatenary`.
+- Round 7 report: with `isAffectedByToolFn = false` the tool could remove tracks on our stops and the adjoining street but not add them back (game breaker). Now our stops follow the depot pattern.
