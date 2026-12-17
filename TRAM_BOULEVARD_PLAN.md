@@ -186,3 +186,43 @@ Publishing: GitHub repo `luca-preibsch/TPF3-tram-boulevard-mod` (source), mod.io
   2. Kerbside bulb-out ("Haltestellenkap"): the platform extends from the sidewalk to the outer track, and cars wait behind the tram.
   3. Placement into an existing street, painted crosswalk, lane-end markings, furniture (benches, fence).
   4. In-street terminus with crossover (last; only for reversible trams; an off-street version exists in the light rail mod).
+
+## 13. Luca's Tram Stops: catalogue and scope (user list 2026-12-17)
+
+Principle: **only useful things, no bloat.** Variants are **options of one stop**, not separate menu entries. **All known bugs must be fixed before release.**
+
+### Stop types (menu entries)
+1. **Island stop** (centre island between track and car lanes). Street sizes and car lanes passing the stop:
+   - 6-lane street: 2 or 3 car lanes per direction pass the stop;
+   - 4-lane street: 1 or 2 pass;
+   - 2-lane street: 0 pass (cars share the tram lane and wait behind a stopping tram) or 1 passes.
+   - Option: **one or two stops per direction**, one after another, for multi-line setups.
+   - Round 1 built: 6-lane with 2 passing, 4-lane with 1 passing.
+2. **Side stop**: a normal street with a tram stop attached to one of its sides. *Exact layout to be confirmed with the user.*
+3. **Terminal loop**: 2 to 4 stops one after another in one direction, then the track loops back as a single track. Works for all trams, including single-ended ones.
+4. *Proposed, to be confirmed:* **Kap (bulb-out, "Haltestellenkap")**: the sidewalk extends to the outer track and cars wait behind the tram. For 2- and 4-lane streets with tram in mixed traffic.
+5. *Optional, to be confirmed:* **Centre platform (Mittelbahnsteig)**: one platform between the two tracks, for double-ended trams and narrow streets.
+- Not planned (exists elsewhere or not possible): underground/elevated stops (vanilla, Hary's mod), off-street light rail station with crossover (light rail mod), "Zeitinsel" (needs signal control).
+
+### Options (where they make sense)
+- Platform length (30/45/60/75 m).
+- Car lanes passing the stop (see above).
+- Stops per direction: 1 or 2.
+- **Reversing**: none, at one end, or at both ends. This adds a crossover and some length. Only works for reversible (double-ended) trams; the description must say so.
+- **Buses**: share the tram lanes and use the island, or tram-only.
+- Directions served: both, A only, B only (from the boulevard M2 list).
+- Shelter: none or era-matched vanilla (done: `small_mid` before 1980, `small_new` from 1980).
+
+### Look
+- Like now, plus **painted pedestrian crossings** at the stop ends.
+- On tram-only track: a **pedestrian crossing over the tracks** (paved crossing / curbs to walk on that trams can drive over).
+- **Fences** on island platforms facing the car lanes.
+- **Benches** on island platforms (vanilla `::/assets/stations/street/bench_era_*`).
+- A clean **transition** into the stop: lane-end markings and an enforced merge, not a lane running into the platform end.
+
+### Known bugs to fix before release
+1. A small street can't be connected to a stop's end ("Bau nicht möglich").
+2. A stop can't be placed into an existing street (collision); only at street ends.
+3. Waiting passengers' facing direction is still unconfirmed on both platforms (fixed in code, not yet seen in game).
+4. Round 1 (large/medium islands) is untested in game.
+5. Tram Boulevard only: the curb is too narrow and forms "steps" on slopes (not part of this mod, but must be fixed before the boulevard release).
