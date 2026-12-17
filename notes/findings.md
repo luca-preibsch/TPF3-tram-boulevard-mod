@@ -151,3 +151,20 @@ Curb sat on the lane line at 7 m → moved to 6.55 m from the centre and doubled
 - Menus, connections (vanilla large, large with tram, small street), station, lines: all work. Log clean.
 - Loading a save that contains a construction whose `.con` file no longer exists (renamed `probe_stop.con`) does not crash: the game logs `Replacing construction ... with placeholder ::/placeholders/generic.con`. Street templates that disappear were not checked.
 - Curb (`tb_curb_1m.mdl`) now textured, but **still too narrow**, and on slopes each 1 m piece stays **horizontal**, so it looks like steps. Edge addon models do not follow the street's incline here.
+
+## 17. Existing mods with similar features (research 2026-12-17)
+mod.io pages render with JavaScript (fetch returns only the title), and web search indexes little TF3 mod content, so this relies on search snippets and installed mods (read only).
+- **Street Lab** (`hary_street_lab`, mod.io 6505795, rev 20, installed). "3 Bus Boulevard 4+2" with option Tram = Yes is the closest match to the island station:
+  - a fixed 120 m construction between two vanilla **medium tram streets** (`town_new_medium_tram_electrified`);
+  - the bus/tram lanes swing to the centre (paths ±2 m), car lanes swing out (±10 / ±14 m);
+  - 50 m waiting islands at ±4.65 m between the tram and car lanes, boarding on the right; one terminal per direction for BUS/TRAM/ELECTRIC_TRAM;
+  - its own road/track mesh (`tram/bus_boulevard/road_tram.mdl`) plus vanilla tram poles; from 1980.
+  - Only parameter is tram yes/no: no length, era or street-size options, no placement into an existing street, no crossover.
+  - Also "1 Bus Island with Outer Through Lanes" (prototype, from 2000).
+- **Bus And Truck Bay** (`deadeye_tpf3_bus_bay`, installed): curbside bus/truck bays as street types and an upgrade tool; no central tram lanes or islands. Has a junction taper tool (useful idea for S's lane-end transition).
+- **Zurich Bellevue Tram Station** (`etienne_tram_bellevue_gare`, installed): a specific modular square station, not a street stop.
+- Not installed, could not be checked (pages unreadable). Should be checked in the in-game Mod Hub:
+  - **Better Road Tools**: per search snippet "adds lanes and islands to existing roads", one use "separate bus or tram line". Possible overlap with the boulevard.
+  - **Ultimate Light Rail**: per snippet, configurable platforms incl. island platforms and a "Tram Road Station" add-on. Possible overlap with the station.
+- Others found, no overlap: Roads Plus (tram-only roads), Road Tunnel Approach (tunnels), Underground Tram Turnaround (loop for the underground stop), Teardrop End Station (terminus).
+- **No mod found that offers a buildable boulevard street type with central tram lanes separated from the car lanes.**
