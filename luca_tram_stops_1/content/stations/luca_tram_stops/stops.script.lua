@@ -578,15 +578,20 @@ local function buildIsland(cfg)
 		table.insert(pts, #pts, p(c, -(yCurb - 0.1), 0))
 	end
 	add(laneutil.createLane(path(pts), { "PERSON" }, PERSON_SPEED, 2, true))
-	-- Walkways along both sidewalks from the crosswalk to the inner nodes W/E, ending EXACTLY on the
-	-- sidewalk lanes of the stop's own street pieces (lanes join where end points coincide, at nodes the
-	-- construction owns, as the tram lanes do). The linkable crosswalk alone ended on the stop's own
-	-- sidewalk and was apparently never linked: nobody waited, alighting passengers vanished (user test).
-	if n >= 1 then
-		for _, s in ipairs({ 1, -1 }) do
-			add(laneutil.createLane(path({ p(W, s * ySidewalk, Z_SIDEWALK), p(c, s * ySidewalk, Z_SIDEWALK),
-				p(E, s * ySidewalk, Z_SIDEWALK) }), { "PERSON" }, PERSON_SPEED, 2, false))
-		end
+	-- Pedestrian connection, copied from the Tram Boulevard station (where people verifiably waited and
+	-- boarded): a LINKABLE walkway end 2.5 m from a joint between street pieces. The linkable crosswalk in
+	-- the middle of the stop (~25 m from any joint) and walkways ending exactly ON the joint (the engine
+	-- builds junction geometry there) both left the platforms unconnected: nobody waited, alighting
+	-- passengers vanished (user tests 2026-12-18). So walkways run from the crosswalk along both sides to
+	-- 2.5 m before the joints: on the sidewalk (z 0.15) to the inner joints W/E when the stop has
+	-- sidewalks, otherwise (no car lanes, tram-only) at ground level to the outer joints where the
+	-- player's street with its sidewalks connects.
+	for _, s in ipairs({ 1, -1 }) do
+		local y, z = s * yStart, zEnd
+		local x0, x1 = W + 2.5, E - 2.5
+		if n == 0 then x0, x1 = Wo + 2.5, Eo - 2.5 end
+		add(laneutil.createLane(path({ p(x0, y, z), p(c, y, z) }), { "PERSON" }, PERSON_SPEED, 2, true))
+		add(laneutil.createLane(path({ p(c, y, z), p(x1, y, z) }), { "PERSON" }, PERSON_SPEED, 2, true))
 	end
 	local yOuter = PLATFORM_CENTRES[tracks] + PLATFORM_W / 2
 	if n >= 1 then
@@ -842,6 +847,11 @@ local function headUpdate(params)
 	head[#head + 1] = p(xh, yBottom, Z_PLATFORM)
 	head[#head + 1] = p(xh, yBottom - 4, 0)
 	add(laneutil.createLane(path(head), { "PERSON" }, PERSON_SPEED, 2, true))
+	-- walkways from both ends of the head platform along the outer sides back to 2.5 m from the entry joint
+	-- (linkable ends near a joint, the pattern that connects pedestrians, see buildIsland)
+	for _, y in ipairs({ yTop + 4, yBottom - 4 }) do
+		add(laneutil.createLane(path({ p(xh, y, 0), p(2.5, y, 0) }), { "PERSON" }, PERSON_SPEED, 2, true))
+	end
 
 	-- whole footprint: levelled like the vanilla tram depot (EQUAL terrain alignment, so the ground does not
 	-- poke through tracks and platforms on slopes) and covered with gravel, which grows no grass (the

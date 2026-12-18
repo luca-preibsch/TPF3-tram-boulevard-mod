@@ -119,9 +119,9 @@ local function check(name, fn, params)
 		end
 		if isPerson and personJoins == 0 then errs[#errs + 1] = string.format("walkway %d is unreachable", i - 1) end
 	end
-	-- pedestrians: stops with sidewalks need a walkway ending ON a sidewalk (z 0.15) at an inner edge node
-	-- (a node that is not a snap node); the linkable crosswalk alone was never linked (user test 2026-12-18)
-	if params.lts_cars and params.lts_cars >= 2 then
+	-- pedestrians: island stops need a LINKABLE walkway end within 3 m of an edge node (pattern of the
+	-- working Tram Boulevard station); a linkable end far from any joint was never linked (user tests)
+	if fn == fns.islandFn or fn == fns.islandTramFn then
 		local inner = {}
 		for _, list in ipairs(res.edgeLists) do
 			local snaps = {}
@@ -130,16 +130,18 @@ local function check(name, fn, params)
 		end
 		local joined = false
 		for _, lane in ipairs(sub.laneLists) do
-			if lane.transportModes[1] == "PERSON" then
+			if lane.transportModes[1] == "PERSON" and lane.linkable then
 				local nodes = laneNodes(lane)
 				for _, pt in ipairs({ nodes[1], nodes[#nodes] }) do
-					for _, x in ipairs(inner) do
-						if math.abs(pt[1] - x) < 0.01 and math.abs((pt[3] or 0) - 0.15) < 0.01 then joined = true end
+					for _, list in ipairs(res.edgeLists) do
+						for _, e in ipairs(list.entries) do
+							if math.abs(pt[1] - e[1]) <= 3.0 then joined = true end
+						end
 					end
 				end
 			end
 		end
-		if not joined then errs[#errs + 1] = "no walkway joins a sidewalk at an inner node" end
+		if not joined then errs[#errs + 1] = "no linkable walkway end near a street joint" end
 	end
 	return #errs == 0, string.format("%d edge lists, %d lanes, %d terminals, %d models, cost %d%s",
 		#res.edgeLists, #sub.laneLists, #sub.station.terminals, #sub.models, res.cost,
