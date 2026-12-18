@@ -23,6 +23,10 @@ local TEMPLATE_DIR = "luca_tram_stops::/infrastructure/street/luca_tram_stops/"
 local VANILLA_TRAM_TRACK = "::/infrastructure/street/tram/tram_new.street_template"
 local CROSSWALK = "luca_tram_stops::/models/luca_tram_stops/crosswalk.mdl"   -- 3 m x 2.5 m painted piece
 local TRACK = "luca_tram_stops::/models/luca_tram_stops/tramtrack.mdl"       -- 4 x 2 m vanilla tram track texture
+local WIRE = "luca_tram_stops::/models/luca_tram_stops/tramwire.mdl"        -- 4 m overhead wire piece
+local MAST = "::/assets/streets/tram_pole_crossbar.mdl" -- vanilla tram mast; arm along +y, ends 3.13 m out at z 5.2
+local WIRE_Z = 5.15     -- wire height: just under the end of the mast arm
+local MAST_REACH = 3.0  -- a mast this far beside a track holds the wire over it
 -- (Idea kept for later, user: "grass through tracks" = bare vanilla rails ::/infrastructure/track/shared/single_rail.mdl
 --  without paving, as the round-4 terminals looked.)
 local GRAVEL_GTEX = "::/infrastructure/street/shared/street_fill.gtex"        -- gravel, as under vanilla tram tracks
@@ -122,6 +126,44 @@ local function addGroundStrip(sub, segs, width, gtex)
 			end
 		end
 	end
+end
+
+-- Overhead wire along segments (drawn tracks get no catenary from the engine), 4 m pieces like the track.
+local function addWire(sub, segs)
+	for _, seg in ipairs(segs) do
+		local pts = sample(seg)
+		for i = 1, #pts - 1 do
+			local a, b = pts[i], pts[i + 1]
+			local dx, dy = b[1] - a[1], b[2] - a[2]
+			local len = math.sqrt(dx * dx + dy * dy)
+			if len > 0.01 then
+				local nx, ny = -dy / len, dx / len
+				sub.models[#sub.models + 1] = { id = WIRE,
+					transf = { dx / 4, dy / 4, 0, 0, nx, ny, 0, 0, 0, 0, 1, 0, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, WIRE_Z, 1 } }
+			end
+		end
+	end
+end
+
+-- Mast at (x, y) whose arm reaches MAST_REACH towards +y (armDir 1) or -y (armDir -1).
+local function addMast(sub, x, y, armDir)
+	sub.models[#sub.models + 1] = { id = MAST,
+		transf = transf.mul(transf.transl(vec3.new(x, y, 0)), transf.rotZ(armDir > 0 and 0 or math.pi)) }
+end
+
+-- Mast positions along a platform from x0 to x1, at most ~25 m apart, kept 5 m clear of the shelter.
+local function mastXs(x0, x1, shelterX)
+	local n = math.max(1, math.ceil((x1 - x0) / 25))
+	local xs = {}
+	for i = 0, n do
+		local x = x0 + (x1 - x0) * i / n
+		if math.abs(x - shelterX) < 5 then
+			x = (x < shelterX) and (shelterX - 5) or (shelterX + 5)
+			if x < x0 or x > x1 then x = nil end
+		end
+		if x then xs[#xs + 1] = x end
+	end
+	return xs
 end
 
 -- Draw a tram track along segments with the vanilla tram track texture (4 m pieces). With ground, a gravel
@@ -611,6 +653,13 @@ local function headUpdate(params)
 	local inSeg, outSeg = { { p(0, -2.5), p(8, -2.5) } }, { { p(8, 2.5), p(0, 2.5) } }
 	drawn(inSeg, streetTramLane(inSeg, modes))
 	drawn(outSeg, streetTramLane(outSeg, modes))
+	-- overhead line (electrified only): the engine wires only the entry piece, so masts + wires for the rest
+	local function wire(segs) if elec then addWire(sub, segs) end end
+	wire(inSeg); wire(outSeg)
+	if elec then
+		addMast(sub, 6, -2.5 - MAST_REACH, 1)
+		addMast(sub, 6, 2.5 + MAST_REACH, -1)
+	end
 
 	local terminals = {}
 	local px0, px1 = pa + CAP + 0.5, pb - CAP - 0.5
@@ -623,6 +672,10 @@ local function headUpdate(params)
 		local stopSegs = line(nodes, ys[k])
 		local stop = drawn(stopSegs, railLane(stopSegs, true, elec))
 		local yc = ys[k] - 3
+		wire(fanIn); wire(fanOut); wire(stopSegs)
+		if elec then -- masts on the platform centre line (3 m from the track), arm over the track
+			for _, mx in ipairs(mastXs(pa + CAP + 1.5, pb - CAP - 1.5, c)) do addMast(sub, mx, yc, 1) end
+		end
 		local lane, platNodes = platformLane({ px0, c, px1 }, yc, "A")
 		local plat = add(lane)
 		terminals[#terminals + 1] = makeTerminal(plat, platNodes, c, stop, nodes, railModes(elec), k)

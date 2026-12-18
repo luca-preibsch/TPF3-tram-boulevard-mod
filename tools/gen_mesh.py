@@ -65,6 +65,26 @@ def quad(name, len_x, len_y, u_repeat, v_repeat, u_along_x=False):
     write_mesh(name, positions, uvs, normals, tangents, faces)
 
 
+def tube(name, len_x, size):
+    """Thin square tube along x (overhead wire), centred on the origin, 4 sides, no end caps."""
+    hx, h = len_x / 2, size / 2
+    # corners of the cross-section (y, z), counter-clockwise seen from +x
+    cs = [(-h, -h), (h, -h), (h, h), (-h, h)]
+    positions = [(x, y, z) for x in (-hx, hx) for (y, z) in cs]   # 0-3 at -x, 4-7 at +x
+    uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    normals = [(0, 0, -1), (0, 1, 0), (0, 0, 1), (0, -1, 0)]      # bottom, +y, top, -y
+    tangents = [(1, 0, 0, 1)]
+    faces = []
+    for k in range(4):
+        a, b = k, (k + 1) % 4
+        quad = [a, b, b + 4, a + 4]                                # counter-clockwise seen from outside
+        uv = [0, 1, 2, 3]
+        for t in ((0, 1, 2), (0, 2, 3)):
+            for i in t:
+                faces.append((quad[i], uv[i], k, 0))
+    write_mesh(name, positions, uvs, normals, tangents, faces)
+
+
 def verify(msh_text, blob):
     """Check a mesh the way the game does: uint32 indices within each attribute's element count."""
     import re
@@ -97,6 +117,8 @@ if __name__ == "__main__":
     # tram track (rails texture) piece: 4 m along x, 2 m across; vanilla street tram track tiles 2 x 2 m
     # and repeats only along the rails (wrapS), so u runs along x
     quad("tramtrack_lod0", 4.0, 2.0, 2.0, 1.0, u_along_x=True)
+    # overhead wire piece for drawn tracks: 4 m along x, 3 cm thick (vanilla tram cable material)
+    tube("tramwire_lod0", 4.0, 0.03)
     for f in os.listdir(OUT):
         if f.endswith(".msh"):
             verify(open(os.path.join(OUT, f)).read(), open(os.path.join(OUT, f + ".blob"), "rb").read())

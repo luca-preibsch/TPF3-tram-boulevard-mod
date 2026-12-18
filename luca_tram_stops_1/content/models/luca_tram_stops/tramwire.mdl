@@ -1,0 +1,37 @@
+-- Overhead wire piece for tracks drawn by Luca's Tram Stops: 4 m along x, 3 cm thick. Our own mesh
+-- (tools/gen_mesh.py) with the vanilla street tram cable material (referenced with "::/", not copied).
+function data()
+return {
+		boundingInfo = {
+			bbMax = { 2, 0.02, 0.02, },
+			bbMin = { -2, -0.02, -0.02, },
+		},
+		collider = {
+			params = {
+				halfExtents = { 2, 0.02, 0.02, },
+			},
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+			type = "BOX",
+		},
+		lods = {
+			{
+				node = {
+					children = {
+						{
+							materials = { "::/infrastructure/street/shared/mat/tram_cable.mtl", },
+							mesh = "luca_tram_stops::/models/luca_tram_stops/tramwire_lod0.msh",
+							name = "tramwire",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 600,
+			},
+		},
+		metadata = { },
+		version = 2,
+	}
+end
