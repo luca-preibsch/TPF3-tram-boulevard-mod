@@ -887,33 +887,23 @@ end
 
 -- ---------------------------------------------------------------------------------------------------
 -- ---------------------------------------------------------------------------------------------------
--- Left-hand traffic (the "Left Hand Traffic" mod, mod.io 6418096). That mod flips the lane directions of
--- all street templates when they load, and converts station constructions by reversing their road lanes,
--- but it refuses (keeps right-hand) any construction with a lane that mixes road and rail modes. Our
--- rail-like lanes (TRAM + TRAM_TRACK, needed for reversing) are such lanes: tram-only stops with a
--- crossover and the terminus. Those we mirror ourselves (y -> -y). Road-only stops (Bus/Tram stop,
--- tram-only stop without crossover) are converted by that mod; we leave them alone.
-local LHT_PROBE = "town_new_medium" -- vanilla two-way street; its first car lane is forward = false in RHT
+-- Left-hand traffic (the "Left Hand Traffic" mod, mod.io 6418096, modId left_hand_traffic_1). That mod flips
+-- the lane directions of all street templates when they load and converts station constructions by
+-- reversing their road lanes AND their street edges; on our Bus/Tram stop that left no rails and no
+-- overhead wire (user test 2026-12-18). It refuses (keeps unchanged) any construction with a lane that
+-- mixes road and rail modes. So in left-hand traffic we mirror every stop ourselves (y -> -y) and make
+-- sure it carries a rail-like lane (a short unconnected marker lane if it has none), so that mod skips it.
+-- Detection: the game API is not available in updateFn (api.res nil), but the LHT mod's own config file
+-- can be loaded when (and only when) that mod is active.
 local lhtCache = nil
 
 local function leftHandTraffic()
 	if LTS_FORCE_LHT ~= nil then return LTS_FORCE_LHT end -- offline test hook
 	if lhtCache ~= nil then return lhtCache end
-	local ok, value = pcall(function()
-		local rep = api.res.streetTemplateRep
-		for _, name in pairs(rep.getAll()) do
-			local n = tostring(name)
-			if n:find(LHT_PROBE .. ".", 1, true) and n:find("town", 1, true) then
-				local id = rep.find(n)
-				local t = rep.getAsTable and rep.getAsTable(id) or rep.get(id)
-				return t.laneConfigs[2].forward == true
-			end
-		end
-		return false
-	end)
-	print("[LucasTramStops] left-hand traffic: " .. tostring(ok and value) .. (ok and "" or (" (detection failed: " .. tostring(value) .. ")")))
-	if ok then lhtCache = value end
-	return ok and value or false
+	local ok, cfg = pcall(require, "left_hand_traffic_1::/lht/config.lua")
+	lhtCache = ok and type(cfg) == "table" and cfg.modId == "left_hand_traffic_1" or false
+	print("[LucasTramStops] left-hand traffic: " .. tostring(lhtCache))
+	return lhtCache
 end
 
 -- deep copy without shared sub-tables (lane points are shared between segments; mirror each only once)
@@ -1000,10 +990,19 @@ local function mirrorResult(result)
 end
 
 local function forTraffic(result)
-	if leftHandTraffic() and hasRailLane(result) then
-		print("[LucasTramStops] left-hand traffic: mirrored the stop (rail-like lanes, not converted by the LHT mod)")
-		return mirrorResult(result)
+	if not leftHandTraffic() then return result end
+	local had = hasRailLane(result)
+	result = mirrorResult(result)
+	if not had then
+		-- unconnected 3 m rail-like marker lane under the middle of the stop: the LHT mod then keeps the
+		-- construction as it is (its preflight refuses mixed road/rail lanes) instead of converting it twice
+		local sub = result.subconstructions[1]
+		local marker = laneutil.createLane({ { p(-1.5, 0, -1), p(1.5, 0, -1) } }, railModes(false), 10, 1, false)
+		marker.forwardOnly = false
+		marker.needsReservation = true
+		sub.laneLists[#sub.laneLists + 1] = marker
 	end
+	print("[LucasTramStops] left-hand traffic: stop mirrored" .. (had and "" or " (+ marker lane)"))
 	return result
 end
 

@@ -252,3 +252,7 @@ Decisions from the test:
 ### Known limitations / open questions (2026-12-17, after round 6)
 - Vanilla tram track and bus lane tools on our "Street with centre tram": not supported (engine logic unknown; the lane-variant experiment failed). Stops ignore the tools.
 - "Street markings" for the Bus/Tram Island Stop: user asked, skipped for now; which markings exactly (lane-end/merge arrows, tram lane markings)?
+
+### Future work (Luca's / KITRIK's Tram Stops)
+- Highways cannot be connected directly to the island stops (user report 2026-12-18): investigate snapping/width/sidewalk mismatch between highway templates and the stop's end pieces.
+- 2 tracks per direction: rebuild the second track from rail-like lanes (routing crash, D29), test on a separate map.

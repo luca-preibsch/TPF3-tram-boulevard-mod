@@ -209,7 +209,9 @@ end end end end
 for ht = 1, 4 do for elec = 1, 2 do for len = 1, 4 do
 	run(string.format("LHT head tracks=%d elec=%d len=%d", ht, elec, len), fns.headFn, { lts_htracks = ht, lts_elec = elec, lts_length = len, year = 1990 })
 end end end
-for cars = 1, 4 do run(string.format("LHT island cars=%d", cars - 1), fns.islandFn, { lts_cars = cars, year = 1985 }) end
+for cars = 1, 4 do for bus = 1, 2 do for elec = 1, 2 do
+	run(string.format("LHT island cars=%d bus=%d elec=%d", cars - 1, bus, elec), fns.islandFn, { lts_cars = cars, lts_bus = bus, lts_elec = elec, year = 1985 })
+end end end
 LTS_FORCE_LHT = nil
 local used = {}
 for k in pairs(USED) do used[#used + 1] = k end
