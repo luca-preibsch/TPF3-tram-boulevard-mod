@@ -477,7 +477,12 @@ local function buildIsland(cfg)
 	-- the player's street, lines found no route). 10 m is the shortest piece proven buildable. 3 car lanes
 	-- passing (46-58 m wide) could not be connected with 10 m or 13 m but works with 20 m (user tests
 	-- 2026-12-18). User choice: 15 m for all other variants, 20 m for 3 car lanes passing.
+	-- 2 tracks per direction (26-58 m wide): 15 m ends only connected at an angle, never straight (user
+	-- test 2026-12-18; the angled joint is also a suspect for the routing crash). Widths that worked:
+	-- 30 m / 15 m, 38 m / 15 m, 46 m / 20 m; 46 m / 13 m failed. So 2-track ends: 45 % of the width.
+	local halfWidth = n >= 1 and (yCurb + 3) or yZone
 	local endLen = cfg.tramStop and 20 or (n >= 3 and 20 or 15)
+	if tracks == 2 and not cfg.tramStop then endLen = math.max(15, math.ceil(0.45 * 2 * halfWidth)) end
 	local ends = { { cfg.section, endLen } }
 	local function endPieces(x0, dir)
 		local x = x0
