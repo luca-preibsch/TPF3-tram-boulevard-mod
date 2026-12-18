@@ -24,19 +24,19 @@ return {
 		fillGroundTex = "::/infrastructure/street/shared/town_street_fill.gtex",
 		laneConfigs = {
 			{
-				forward = false,
-				height = 0,
-				offset = 4,
-				speed = 16.67,
-				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
-				width = 13,
-			},
-			{
 				forward = true,
 				height = 0,
 				offset = -4,
 				speed = 16.67,
-				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", },
+				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", "TRAM_TRACK", "ELECTRIC_TRAM_TRACK", },
+				width = 13,
+			},
+			{
+				forward = false,
+				height = 0,
+				offset = 4,
+				speed = 16.67,
+				transportModes = { "BUS", "TRAM", "ELECTRIC_TRAM", "TRAM_TRACK", "ELECTRIC_TRAM_TRACK", },
 				width = 13,
 			},
 		},
