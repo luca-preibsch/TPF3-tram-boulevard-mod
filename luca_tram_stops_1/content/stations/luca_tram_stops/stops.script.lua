@@ -603,10 +603,10 @@ local function islandStreetUpdate(params)
 		section, sectionTrack = TEMPLATE_DIR .. "island_c0_t" .. tracks .. ne .. ".street_template", elec and "ELECTRIC" or "YES"
 	else
 		local base = TEMPLATE_DIR .. "island_c" .. n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne
-		-- tracks on the outer (car) lanes: tramTrackType on our templates adds them to the outer lanes, along
-		-- the whole stop and its end pieces (the tram tool cannot do it lane by lane on construction edges)
-		local outer = (params.lts_outer or 1) == 2
-		section, sectionTrack = base .. ".street_template", outer and (elec and "ELECTRIC" or "YES") or "NO"
+		-- tramTrackType "NO": tracks on the stop's own outer lanes made the engine lay every possible tram
+		-- connection at the inner joint right after the platforms (track tangle, user test 2026-12-18).
+		-- Outer-lane tracks belong on the player's street; trams merge into the middle at the outer joint.
+		section, sectionTrack = base .. ".street_template", "NO"
 	end
 	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
 	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
@@ -856,11 +856,6 @@ return {
 		-- tramCatenary (tram-only roads) 1 = no catenary, 2 = electric. lts_elec: 1 = yes, 2 = no.
 		if cfg.tramCatenary == 2 or cfg.tramTrack == 3 then params.lts_elec = 1
 		elseif cfg.tramCatenary == 1 or cfg.tramTrack == 2 then params.lts_elec = 2 end
-		-- Bus/Tram stop: the tool switches the tracks on the outer lanes (the stop's own tracks always stay)
-		if params.lts_outer then
-			if cfg.tramTrack == 1 then params.lts_outer = 1
-			elseif cfg.tramTrack == 2 or cfg.tramTrack == 3 then params.lts_outer = 2 end
-		end
 		return params
 	end,
 	islandFn = function(captureParams, params) return islandStreetUpdate(params) end,

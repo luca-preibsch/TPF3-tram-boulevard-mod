@@ -132,10 +132,10 @@ local function run(label, fn, params)
 	print((ok and "ok   " or "FAIL ") .. label .. ": " .. msg)
 end
 
-for cars = 1, 4 do for tracks = 1, 2 do for bus = 1, 2 do for elec = 1, 2 do for len = 1, 4 do for outer = 1, 2 do
-	run(string.format("island cars=%d tracks=%d bus=%d elec=%d len=%d outer=%d", cars - 1, tracks, bus, elec, len, outer), fns.islandFn,
-		{ lts_cars = cars, lts_tracks = tracks, lts_bus = bus, lts_elec = elec, lts_length = len, lts_outer = outer, year = 1985 })
-end end end end end end
+for cars = 1, 4 do for tracks = 1, 2 do for bus = 1, 2 do for elec = 1, 2 do for len = 1, 4 do
+	run(string.format("island cars=%d tracks=%d bus=%d elec=%d len=%d", cars - 1, tracks, bus, elec, len), fns.islandFn,
+		{ lts_cars = cars, lts_tracks = tracks, lts_bus = bus, lts_elec = elec, lts_length = len, year = 1985 })
+end end end end end
 for tracks = 1, 2 do for rev = 1, 4 do for elec = 1, 2 do for len = 1, 4 do
 	run(string.format("island-tram tracks=%d rev=%d elec=%d len=%d", tracks, rev, elec, len), fns.islandTramFn,
 		{ lts_tracks = tracks, lts_reverse = rev, lts_elec = elec, lts_length = len, year = 1960 })
@@ -158,8 +158,6 @@ local toolCases = {
 	{ "tool electric track", up({ tramTrack = 3 }, 2) == 1 },
 	{ "tool track without catenary", up({ tramTrack = 2 }, 1) == 2 },
 	{ "tool tram-only catenary on/off", up({ tramCatenary = 2 }, 2) == 1 and up({ tramCatenary = 1 }, 1) == 2 },
-	{ "tool outer tracks on/off", fns.upgradeFn({}, { lts_outer = 1, lts_elec = 1 }, 0, { tramTrack = 3 }).lts_outer == 2
-		and fns.upgradeFn({}, { lts_outer = 2, lts_elec = 1 }, 0, { tramTrack = 1 }).lts_outer == 1 },
 	{ "tool bus lane ignored", fns.isAffectedByToolFn({}, {}, { busLane = true }, {}) == false },
 }
 for _, c in ipairs(toolCases) do
