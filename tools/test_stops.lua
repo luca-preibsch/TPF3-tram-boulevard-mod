@@ -89,6 +89,21 @@ local function check(name, fn, params)
 			if not pl or pe[2] < 0 or pe[2] >= #pl.segs then errs[#errs + 1] = "personEdge out of range " .. pe[2] end
 		end
 	end
+	-- the fixed split node between two section edges must not coincide with a lane node (trams would
+	-- join the street lane there and bypass the stop)
+	for _, list in ipairs(res.edgeLists) do
+		if #list.entries == 4 then
+			local sx = list.entries[2][1]
+			for i, lane in ipairs(sub.laneLists) do
+				for _, n in ipairs(laneNodes(lane)) do
+					if math.abs(n[1] - sx) < 0.05 and lane.transportModes[1] ~= "PERSON" then
+						errs[#errs + 1] = string.format("lane %d has a node at the split node x=%.2f", i - 1, sx)
+					end
+				end
+			end
+			if #(list.snapNodes or {}) ~= 2 then errs[#errs + 1] = "section must snap at both outer ends" end
+		end
+	end
 	-- every lane end must join something: an edge node (vehicle lanes at y=+-path), another lane, or be linkable
 	for i, lane in ipairs(sub.laneLists) do
 		local nodes = laneNodes(lane)

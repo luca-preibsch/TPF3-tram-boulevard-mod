@@ -457,8 +457,15 @@ local function buildIsland(cfg)
 	-- tram-only: the engine draws the main tracks of the section itself (tramTrackType like the stub), so
 	-- they connect to the outgoing track; street sections: "NO" (their tram lanes draw rails anyway and
 	-- "ELECTRIC" would add tracks on the outer car lanes)
-	constructionutil.addEdges({ { p(W, 0), p(E, 0) } }, result, "STREET",
-		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, { 0, 1 }, { 0, 1 })
+	-- Two edges with a FIXED node between them; only the outer ends are free (snap) nodes. An edge whose
+	-- nodes are all free is released as an ordinary street (the stop and its street had to be bulldozed
+	-- separately); an edge with one fixed node stays part of the construction. The split node lies 0.5 m
+	-- off the middle, so no lane node of the stop coincides with it (lanes join where endpoints coincide).
+	-- Each edge must be >= 20 m: short stops are stretched to 41 m.
+	if E - W < 41 then local grow = (41 - (E - W)) / 2; W, E = W - grow, E + grow end
+	local S = (W + E) / 2 + 0.5
+	constructionutil.addEdges({ { p(W, 0), p(S, 0) }, { p(S, 0), p(E, 0) } }, result, "STREET",
+		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, { 0, 3 }, { 0, 3 })
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
 	local sub = { laneLists = {}, models = {} }
