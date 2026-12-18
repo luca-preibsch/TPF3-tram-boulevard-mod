@@ -621,6 +621,25 @@ local function buildIsland(cfg)
 
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
+	-- Left-hand traffic: the LHT mod rewrites our street templates on load (directions, busAndTramRight),
+	-- after which the engine draws neither rails nor overhead wire on the stop's tram lanes (user tests
+	-- 2026-12-18). forTraffic() calls this before mirroring: draw them ourselves along the whole stop.
+	result._lhtVisuals = function()
+		local hw = n >= 1 and (yCurb + 2.5) or (yZone - 0.5) -- cross-span poles: outer sidewalk / road edge
+		for _, s in ipairs({ -1, 1 }) do
+			addTrackVisual(sub, { { p(Wo, s * y1), p(Eo, s * y1) } }, false)
+			if cfg.elec then addWireLine(sub, { { Wo, s * y1 }, { Eo, s * y1 } }) end
+		end
+		if cfg.elec then
+			for _, mx in ipairs(mastXs(px0 + 1, px1 - 1, shelterX)) do
+				addArmMast(sub, mx, -y1, 1) -- on platform A (y -5.5), arm over the track at -2.5
+				addArmMast(sub, mx, y1, -1)
+			end
+			local xs = { Wo + 2, Eo - 2 }
+			if pa - (Wo + 2) > 20 then xs[#xs + 1] = (pa + Wo) / 2; xs[#xs + 1] = (pb + Eo) / 2 end
+			for _, x in ipairs(xs) do addCrossSpan(sub, x, -hw, hw, { -y1, y1 }) end
+		end
+	end
 	result.snapPoint = snapAt(Wo)
 	-- vanilla pricing: like the Two-Sided Road Stop, 30000 per stop (terminal) and maintenance = cost / 6;
 	-- a crossover costs as much as one stop
@@ -990,7 +1009,10 @@ local function mirrorResult(result)
 end
 
 local function forTraffic(result)
+	local visuals = result._lhtVisuals
+	result._lhtVisuals = nil
 	if not leftHandTraffic() then return result end
+	if visuals then visuals() end -- own rails and overhead wire (drawn in RHT coordinates, mirrored below)
 	local had = hasRailLane(result)
 	result = mirrorResult(result)
 	if not had then
