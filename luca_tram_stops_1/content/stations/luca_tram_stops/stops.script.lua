@@ -946,13 +946,24 @@ end
 
 -- 4x4 column-major transform T -> Ry * T * Ry (Ry = mirror in y): a proper rigid transform again
 -- (no mirrored model, so no inverted faces), placed and turned like the mirror image
-local function mirrorTransf(t)
+-- frontAlongY: models whose front points along their own y axis (mast arm, shelter front, bench seat):
+-- T -> Ry * T * Rx instead, which keeps that front pointing at the mirrored track (the Ry*T*Ry variant
+-- turned masts and shelters away from the track, user test 2026-12-18; platform edges and fences, whose
+-- asymmetry runs along their x axis, need Ry*T*Ry).
+local function mirrorTransf(t, frontAlongY)
 	if type(t) ~= "table" or #t ~= 16 then return end
-	local s = { 1, -1, 1, 1 }
+	local rowS = { 1, -1, 1, 1 }
+	local colS = frontAlongY and { -1, 1, 1, 1 } or { 1, -1, 1, 1 }
 	for col = 0, 3 do for row = 0, 3 do
 		local k = col * 4 + row + 1
-		t[k] = t[k] * s[row + 1] * s[col + 1]
+		t[k] = t[k] * rowS[row + 1] * colS[col + 1]
 	end end
+end
+
+local function frontAlongY(id)
+	id = tostring(id)
+	return id:find("tram_pole_crossbar", 1, true) ~= nil or id:find("/small_stops/", 1, true) ~= nil
+		or id:find("bench_era", 1, true) ~= nil
 end
 
 local function mirrorY(v) if type(v) == "table" and type(v[2]) == "number" then v[2] = -v[2] end end
@@ -974,7 +985,7 @@ local function mirrorResult(result)
 	end
 	if result.snapPoint then mirrorTransf(result.snapPoint.transf) end
 	for _, sub in ipairs(result.subconstructions or {}) do
-		for _, m in ipairs(sub.models or {}) do mirrorTransf(m.transf) end
+		for _, m in ipairs(sub.models or {}) do mirrorTransf(m.transf, frontAlongY(m.id)) end
 		for _, lane in ipairs(sub.laneLists or {}) do
 			for _, n in ipairs(lane.nodes or {}) do mirrorY(n[1]); mirrorY(n[2]) end
 			for _, seg in ipairs(lane.segs or {}) do for _, pt in ipairs(seg) do mirrorY(pt) end end -- offline test lanes
