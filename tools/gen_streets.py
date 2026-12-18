@@ -247,6 +247,21 @@ def variants():
                 for kind in ("bus", "tram"):
                     v.append((OUT_LTS, "island_c%d_t%d_%s%s" % (n, t, kind, elec), "LTS_ISLAND_STREET",
                               island_section(n, t, TRAM_MODES[(kind, elec)]), None, False, STYLE_TOWN, None))
+    # Left-hand traffic variants (used by the stops when the Left Hand Traffic mod is active): that mod
+    # flips `forward` of every road lane on load, and a lane's offset is applied relative to its driving
+    # direction, so a 1 m shifted tram path moved from 2.5 m to 4.5 m (under the platform: no visible
+    # rails, stop lanes not joined, user test 2026-12-18). The _lht variants carry negated road-lane
+    # offsets, so the paths land in the right place again after the flip. Sidewalks are not flipped.
+    road = ("CAR", "BUS", "TRUCK", "TRAM", "ELECTRIC_TRAM")
+    for out, name, key, lanes, menu, decorated, style, twin in list(v):
+        if out == OUT_LTS and name.startswith("island_"):
+            lht = []
+            for l in lanes:
+                l2 = dict(l)
+                if any(m in road for m in l["modes"]):
+                    l2["offset"] = -l["offset"]
+                lht.append(l2)
+            v.append((out, name + "_lht", key, lht, None, decorated, style, None))
     return v
 
 

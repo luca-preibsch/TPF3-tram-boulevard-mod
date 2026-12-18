@@ -73,6 +73,7 @@ local function check(name, fn, params)
 	if not ok then return false, "ERROR " .. tostring(res) end
 	local sub = res.subconstructions[1]
 	local errs = {}
+	for _, list in ipairs(res.edgeLists or {}) do if list.params and list.params.type then USED[list.params.type] = true end end
 	for _, t in ipairs(sub.station.terminals) do
 		for _, m in ipairs(sub.models) do USED[m.id] = true end
 		local vl = sub.laneLists[t.vehicleNode[1] + 1]
