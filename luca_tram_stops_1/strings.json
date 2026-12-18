@@ -32,7 +32,8 @@
         "LTS_ISLAND_TRAM_NAME": "Tram Track Island Stop with Reversing",
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Stop with island platforms on tram tracks. It can be used by trams. Options: one or two stop tracks per direction, a crossover at one or both ends so trams can reverse, electrification, platform length.",
         "LTS_PARAM_ELEC": "Electrified",
-        "LTS_PARAM_CARS": "Car lanes passing (per direction)"
+        "LTS_PARAM_CARS": "Car lanes passing (per direction)",
+        "LTS_PARAM_OUTER": "Tram tracks on outer lanes"
     },
     "de": {
         "LTS_ISLAND_NAME": "Bus-/Tram-Inselhaltestelle",
@@ -67,6 +68,7 @@
         "LTS_ISLAND_TRAM_NAME": "Tramgleis-Inselhaltestelle mit Wendemöglichkeit",
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Haltestelle mit Inselbahnsteigen an Tramgleisen. Kann von Trams genutzt werden. Optionen: ein oder zwei Haltegleise je Richtung, Gleiswechsel an einem oder beiden Enden zum Wenden, Elektrifizierung, Bahnsteiglänge.",
         "LTS_PARAM_ELEC": "Elektrifiziert",
-        "LTS_PARAM_CARS": "Durchgehende Autospuren (je Richtung)"
+        "LTS_PARAM_CARS": "Durchgehende Autospuren (je Richtung)",
+        "LTS_PARAM_OUTER": "Tramgleise auf den Außenspuren"
     }
 }

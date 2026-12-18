@@ -77,6 +77,14 @@ return {
 			displayMode = "Horizontal",
 		},
 		{
+			key = "lts_outer",
+			name = _("LTS_PARAM_OUTER"),
+			values = { _("LTS_NO"), _("LTS_YES"), },
+			defaultIndex = 1, -- 1-based in TF3
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
+		{
 			key = "lts_length",
 			name = _("LTS_PARAM_LENGTH"),
 			values = { "30 m", "45 m", "60 m", "75 m", },

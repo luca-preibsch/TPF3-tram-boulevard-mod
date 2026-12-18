@@ -464,7 +464,10 @@ local function buildIsland(cfg)
 	-- the player's street (tool works lane by lane) starts at their outer end. The engine's width-change bend
 	-- there gets longer with the piece length (40 m smooth, 20 m harsh). User choice 2026-12-18: street stops
 	-- 13 m (about a third of 40 m; 10 m pieces proved buildable), tram-only stops 20 m.
-	local ends = { { cfg.section, cfg.tramStop and 20 or 13 } }
+	-- The widest stops (3 car lanes passing) are far wider than any vanilla street: 13 m was too short to
+	-- connect a street (user test 2026-12-18); they get 30 m (40 m with 2 tracks), like the old end pieces.
+	local endLen = cfg.tramStop and 20 or (n >= 3 and (tracks == 2 and 40 or 30) or 13)
+	local ends = { { cfg.section, endLen } }
 	local function endPieces(x0, dir)
 		local x = x0
 		for k, piece in ipairs(ends) do
@@ -600,7 +603,10 @@ local function islandStreetUpdate(params)
 		section, sectionTrack = TEMPLATE_DIR .. "island_c0_t" .. tracks .. ne .. ".street_template", elec and "ELECTRIC" or "YES"
 	else
 		local base = TEMPLATE_DIR .. "island_c" .. n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne
-		section, sectionTrack = base .. ".street_template", "NO"
+		-- tracks on the outer (car) lanes: tramTrackType on our templates adds them to the outer lanes, along
+		-- the whole stop and its end pieces (the tram tool cannot do it lane by lane on construction edges)
+		local outer = (params.lts_outer or 1) == 2
+		section, sectionTrack = base .. ".street_template", outer and (elec and "ELECTRIC" or "YES") or "NO"
 	end
 	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
 	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
@@ -850,6 +856,11 @@ return {
 		-- tramCatenary (tram-only roads) 1 = no catenary, 2 = electric. lts_elec: 1 = yes, 2 = no.
 		if cfg.tramCatenary == 2 or cfg.tramTrack == 3 then params.lts_elec = 1
 		elseif cfg.tramCatenary == 1 or cfg.tramTrack == 2 then params.lts_elec = 2 end
+		-- Bus/Tram stop: the tool switches the tracks on the outer lanes (the stop's own tracks always stay)
+		if params.lts_outer then
+			if cfg.tramTrack == 1 then params.lts_outer = 1
+			elseif cfg.tramTrack == 2 or cfg.tramTrack == 3 then params.lts_outer = 2 end
+		end
 		return params
 	end,
 	islandFn = function(captureParams, params) return islandStreetUpdate(params) end,
