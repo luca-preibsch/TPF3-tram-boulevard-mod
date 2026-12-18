@@ -473,9 +473,9 @@ local function buildIsland(cfg)
 	-- The station runs on in its own width beyond the platforms (same template, looks like the station):
 	-- the stop's lanes must join at a node between two of its own pieces (joined at the node shared with
 	-- the player's street, lines found no route). 10 m is the shortest piece proven buildable. 3 car lanes
-	-- passing (46-58 m wide) could not be connected with 13 m in an older layout; retried with 10 m like all
-	-- other variants (user choice 2026-12-18; fallback if it fails again: 30 / 40 m for n >= 3).
-	local endLen = cfg.tramStop and 20 or 10
+	-- passing (46-58 m wide) could not be connected with 10 m or 13 m (user tests 2026-12-18) but worked
+	-- with 30 m; user choice: 20 m for that variant.
+	local endLen = cfg.tramStop and 20 or (n >= 3 and 20 or 10)
 	local ends = { { cfg.section, endLen } }
 	local function endPieces(x0, dir)
 		local x = x0
