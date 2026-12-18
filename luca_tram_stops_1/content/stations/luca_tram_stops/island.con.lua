@@ -53,14 +53,6 @@ return {
 			displayMode = "Horizontal",
 		},
 		{
-			key = "lts_conn",
-			name = _("LTS_PARAM_CONN"),
-			values = { _("LTS_CONN_MIDDLE"), _("LTS_CONN_OUTER"), },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
 			key = "lts_tracks",
 			name = _("LTS_PARAM_TRACKS"),
 			values = { "1", "2", },
