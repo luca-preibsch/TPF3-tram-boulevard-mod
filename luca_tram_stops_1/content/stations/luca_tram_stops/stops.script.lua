@@ -445,7 +445,8 @@ local function buildIsland(cfg)
 	-- lane joints W/E: 3 m beyond the station zone (crossovers included); the 20 m outer pieces beyond
 	-- them hold the lane shift towards the player's street, so no extra margin is needed (the old 15 m
 	-- margin plus end pieces made the Bus/Tram stop far longer than its platforms)
-	local gap = cfg.tramStop and 3 or 1
+	-- street stops: 5 m, so the first (~7 m) engine bend of the width change stays clear of the platforms
+	local gap = cfg.tramStop and 3 or 5
 	local W = zoneW - gap - (cfg.revW and XOVER or 0)
 	local E = zoneE + gap + (cfg.revE and XOVER or 0)
 
@@ -459,17 +460,25 @@ local function buildIsland(cfg)
 	-- same template, as with the old end pieces: lanes starting right at the junction with the player's
 	-- street (where the engine builds its own transition lanes) were not routable ("no route" for lines).
 	-- Outer pieces 20 m: edges shorter than ~20 m made stops unbuildable.
-	-- Street stops: the end pieces are a half-width variant (_x), so the width change towards the player's
-	-- street happens in two half steps 30 m apart (stop end, street joint) instead of one harsh S-bend.
-	local outer = cfg.endSection and 30 or 20
-	local endType = cfg.endSection or cfg.section
-	local Wo, Eo = W - outer, E + outer
-	constructionutil.addEdges({ { p(Wo, 0), p(W, 0) } }, result, "STREET",
-		{ type = endType, tramTrackType = cfg.sectionTrack }, false, { 0 }, {})
+	-- End pieces. Street stops: two 10 m pieces narrowing in thirds (_x1, _x2) towards the player's street,
+	-- so the width change is three short engine bends 10 m apart (one ~20 m transition) right after the
+	-- station; tram-only stops: one 20 m piece of the section (their tracks line up with tram tracks).
+	local ends = cfg.endSteps or { { cfg.section, 20 } }
+	local function endPieces(x0, dir)
+		local x = x0
+		for k, piece in ipairs(ends) do
+			local nx = x + dir * piece[2]
+			constructionutil.addEdges({ { p(math.min(x, nx), 0), p(math.max(x, nx), 0) } }, result, "STREET",
+				{ type = piece[1], tramTrackType = cfg.sectionTrack }, false,
+				(k == #ends) and { dir < 0 and 0 or 1 } or {}, {})
+			x = nx
+		end
+		return x
+	end
 	constructionutil.addEdges({ { p(W, 0), p(E, 0) } }, result, "STREET",
 		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, {}, {})
-	constructionutil.addEdges({ { p(E, 0), p(Eo, 0) } }, result, "STREET",
-		{ type = endType, tramTrackType = cfg.sectionTrack }, false, { 1 }, {})
+	local Wo = endPieces(W, -1)
+	local Eo = endPieces(E, 1)
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
 	local sub = { laneLists = {}, models = {} }
@@ -584,17 +593,18 @@ local function islandStreetUpdate(params)
 	local elec = (params.lts_elec or 1) == 1
 	local tracks = params.lts_tracks or 1
 	local ne = elec and "" or "_ne"
-	local section, sectionTrack, endSection
+	local section, sectionTrack, endSteps
 	if n == 0 and not buses then
 		-- tram look (gravel, as the Tram Only stop); the engine draws the tracks via tramTrackType
 		section, sectionTrack = TEMPLATE_DIR .. "island_c0_t" .. tracks .. ne .. ".street_template", elec and "ELECTRIC" or "YES"
 	else
 		local base = TEMPLATE_DIR .. "island_c" .. n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne
-		section, sectionTrack, endSection = base .. ".street_template", "NO", base .. "_x.street_template"
+		section, sectionTrack = base .. ".street_template", "NO"
+		endSteps = { { base .. "_x1.street_template", 10 }, { base .. "_x2.street_template", 10 } }
 	end
 	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
 	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
-		section = section, sectionTrack = sectionTrack, endSection = endSection, year = params.year })
+		section = section, sectionTrack = sectionTrack, endSteps = endSteps, year = params.year })
 end
 
 -- "Tram-only Island Stop": no cars, vanilla tram track look, optional crossover for reversing.

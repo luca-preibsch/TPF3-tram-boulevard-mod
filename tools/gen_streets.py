@@ -167,16 +167,17 @@ def street_two_sides(inner_to_outer):
     return side_lanes(False, inner_to_outer) + side_lanes(True, inner_to_outer)
 
 
-def island_section(n_car, tracks, tram_modes, transition=False):
+def island_section(n_car, tracks, tram_modes, step=0):
     """Luca's Tram Stops island section, per side from the centre: ONE tram lane (path 2.5 m from the
     centre) whose width also holds the platform(s) - 7 m for one track, 13 m for two tracks (the second
     track and its switches are drawn by the stop itself, so the engine does not build long lane merges) -,
     then car lanes and a sidewalk (only if n_car >= 1)."""
     width = 7.0 if tracks == 1 else 13.0
-    if transition:
-        # end piece: tram lane halfway between the stop and a vanilla 4 m lane, so the width change towards
-        # the connecting street happens in two half steps (stop end and street joint) instead of one harsh one
-        width = (width + 4.0) / 2
+    if step:
+        # end pieces: the engine draws every width change at a node as one short (~7 m) bend. Two 10 m end
+        # pieces narrowing the tram/platform lane in thirds towards a vanilla 4 m lane turn the change into
+        # three bends 10 m apart: one ~20 m transition right after the platforms.
+        width = width - step * (width - 4.0) / 3
     side = [(width, tram_modes, width / 2 - 2.5, 0.0, False)]
     if n_car >= 1:
         side += [(W_CAR_IN, CAR, 0.0, 0.0, False)] * (n_car - 1)
@@ -245,13 +246,14 @@ def variants():
                       island_section(0, t, TRAM_MODES[("tram", elec)]), None, False, STYLE_TRAM, None))
             # Tram & Bus stop with no car lanes passing, buses allowed (town look; without buses the
             # stop uses the tram-only section above)
-            for x in ("", "_x"):  # _x = end piece (half the width change, see island_section)
+            for step in (0, 1, 2):  # _x1/_x2 = end pieces, 1/3 and 2/3 of the width change (see island_section)
+                x = "_x%d" % step if step else ""
                 v.append((OUT_LTS, "island_c0_t%d_bus%s%s" % (t, elec, x), "LTS_ISLAND_STREET",
-                          island_section(0, t, TRAM_MODES[("bus", elec)], x == "_x"), None, False, STYLE_TOWN, None))
+                          island_section(0, t, TRAM_MODES[("bus", elec)], step), None, False, STYLE_TOWN, None))
                 for n in (1, 2, 3):
                     for kind in ("bus", "tram"):
                         v.append((OUT_LTS, "island_c%d_t%d_%s%s%s" % (n, t, kind, elec, x), "LTS_ISLAND_STREET",
-                                  island_section(n, t, TRAM_MODES[(kind, elec)], x == "_x"), None, False, STYLE_TOWN, None))
+                                  island_section(n, t, TRAM_MODES[(kind, elec)], step), None, False, STYLE_TOWN, None))
     return v
 
 
