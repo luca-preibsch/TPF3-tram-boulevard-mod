@@ -1,0 +1,8 @@
+{
+    "head_terminal_preview": [200, 60, 2440, 1320],
+    "head_terminal_icon": [750, 200, 2050, 1012],
+    "island_preview": [250, 110, 2380, 1308],
+    "island_icon": [500, 300, 1950, 1206],
+    "island_tram_preview": [250, 110, 2380, 1308],
+    "island_tram_icon": [350, 300, 1850, 1237]
+}

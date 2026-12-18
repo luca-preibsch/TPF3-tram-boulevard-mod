@@ -12,8 +12,8 @@ return {
 		},
 		name = _("LTS_HEAD_NAME"),
 		description = _("LTS_HEAD_DESC"),
-		icon = "::/stations/street/small_stops/small_new_twosided.tga",
-		previewIcon = "::/stations/street/small_stops/small_new_twosided_preview.tga",
+		icon = "head_terminal.tga",
+		previewIcon = "head_terminal_preview.tga",
 		cargoTypeSet = {
 			cargoClassesExcluded = {},
 			cargoClassesIncluded = { "PASSENGERS", },

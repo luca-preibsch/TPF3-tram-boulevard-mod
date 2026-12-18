@@ -12,8 +12,8 @@ return {
 		},
 		name = _("LTS_ISLAND_NAME"),
 		description = _("LTS_ISLAND_DESC"),
-		icon = "::/stations/street/small_stops/small_new_twosided.tga",
-		previewIcon = "::/stations/street/small_stops/small_new_twosided_preview.tga",
+		icon = "island.tga",
+		previewIcon = "island_preview.tga",
 		cargoTypeSet = {
 			cargoClassesExcluded = {},
 			cargoClassesIncluded = { "PASSENGERS", },

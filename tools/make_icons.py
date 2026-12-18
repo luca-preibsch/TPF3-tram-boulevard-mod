@@ -6,7 +6,8 @@ Put screenshots (PNG or JPG, any size, ideally 1920x1080 or more) into art/:
   art/<stop>_icon.png      tight shot for the small toolbar icon (optional; falls back to the preview shot)
   art/<stop>_preview.png   wider shot for the big preview picture
 with <stop> = island, island_tram, head_terminal. Keep the stop in the middle of the picture: the
-script crops from the centre (icon 16:10, preview 16:9) and scales down.
+script crops from the centre (icon 16:10, preview 16:9) and scales down. Optional art/crops.json:
+{"<stop>_preview": [x0, y0, x1, y1], "<stop>_icon": [...]} crops to that box first.
 
 Output (sizes as the vanilla Two-Sided Road Stop / Tram Depot), next to the .con.lua files:
   <stop>.tga 120x75, <stop>@2x.tga 240x150, <stop>_preview.tga 720x405, <stop>_preview@2x.tga 1440x810
@@ -35,6 +36,18 @@ def find(stop, kind):
     return None
 
 
+def load(path, key):
+    """Open a screenshot and apply its hand-picked crop box from art/crops.json (x0, y0, x1, y1), if any."""
+    import json
+    img = Image.open(path)
+    crops = os.path.join(ART, "crops.json")
+    if os.path.exists(crops):
+        box = json.load(open(crops)).get(key)
+        if box:
+            img = img.crop(tuple(box))
+    return img
+
+
 def crop_to(img, aspect):
     """Largest centred crop with the given width/height ratio."""
     w, h = img.size
@@ -47,8 +60,9 @@ def crop_to(img, aspect):
     return img.crop((0, y, w, y + nh))
 
 
-def save_tga(img, size, path):
-    img.resize(size, Image.LANCZOS).convert("RGBA").save(path, format="TGA", compression=None)
+def save_tga(img, size, path, mode="RGBA"):
+    """Uncompressed TGA like vanilla: icons RGBA (small_new_twosided.tga), previews RGB (its _preview.tga)."""
+    img.resize(size, Image.LANCZOS).convert(mode).save(path, format="TGA", compression=None)
     print("wrote", path, "%dx%d" % size)
 
 
@@ -69,10 +83,10 @@ def main():
         if not prev:
             print("skip %s: no art/%s_preview.png" % (stop, stop))
             continue
-        p = crop_to(Image.open(prev), 16 / 9)
-        save_tga(p, (720, 405), os.path.join(OUT, stop + "_preview.tga"))
-        save_tga(p, (1440, 810), os.path.join(OUT, stop + "_preview@2x.tga"))
-        i = crop_to(Image.open(icon), 16 / 10)
+        p = crop_to(load(prev, stop + "_preview"), 16 / 9)
+        save_tga(p, (720, 405), os.path.join(OUT, stop + "_preview.tga"), "RGB")
+        save_tga(p, (1440, 810), os.path.join(OUT, stop + "_preview@2x.tga"), "RGB")
+        i = crop_to(load(icon, stop + ("_icon" if find(stop, "icon") else "_preview")), 16 / 10)
         save_tga(i, (120, 75), os.path.join(OUT, stop + ".tga"))
         save_tga(i, (240, 150), os.path.join(OUT, stop + "@2x.tga"))
         point_con(stop)
