@@ -25,8 +25,11 @@ local CROSSWALK = "luca_tram_stops::/models/luca_tram_stops/crosswalk.mdl"   -- 
 local TRACK = "luca_tram_stops::/models/luca_tram_stops/tramtrack.mdl"       -- 4 x 2 m vanilla tram track texture
 local WIRE = "luca_tram_stops::/models/luca_tram_stops/tramwire.mdl"        -- 4 m overhead wire piece
 local MAST = "::/assets/streets/tram_pole_crossbar.mdl" -- vanilla tram mast; arm along +y, ends 3.13 m out at z 5.2
-local WIRE_Z = 5.15     -- wire height: just under the end of the mast arm
+local POLE = "::/assets/streets/tram_pole.mdl"          -- vanilla plain tram mast (cross-span ends)
+local WIRE_Z = 4.6      -- contact wire height (vanilla wire measured ~0.6 m under the arm)
+local ARM_Z = 5.2       -- end of the mast arm / height of cross-span wires
 local MAST_REACH = 3.0  -- a mast this far beside a track holds the wire over it
+local MAST_SPACING = 18 -- max distance between supports along a wire (m)
 -- (Idea kept for later, user: "grass through tracks" = bare vanilla rails ::/infrastructure/track/shared/single_rail.mdl
 --  without paving, as the round-4 terminals looked.)
 local GRAVEL_GTEX = "::/infrastructure/street/shared/street_fill.gtex"        -- gravel, as under vanilla tram tracks
@@ -128,32 +131,52 @@ local function addGroundStrip(sub, segs, width, gtex)
 	end
 end
 
--- Overhead wire along segments (drawn tracks get no catenary from the engine), 4 m pieces like the track.
-local function addWire(sub, segs)
-	for _, seg in ipairs(segs) do
-		local pts = sample(seg)
-		for i = 1, #pts - 1 do
-			local a, b = pts[i], pts[i + 1]
-			local dx, dy = b[1] - a[1], b[2] - a[2]
-			local len = math.sqrt(dx * dx + dy * dy)
-			if len > 0.01 then
-				local nx, ny = -dy / len, dx / len
-				sub.models[#sub.models + 1] = { id = WIRE,
-					transf = { dx / 4, dy / 4, 0, 0, nx, ny, 0, 0, 0, 0, 1, 0, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, WIRE_Z, 1 } }
-			end
-		end
-	end
+-- Overhead line for drawn tracks (the engine wires only street edges). Wires are straight pieces
+-- between supports (a real wire cannot bend in the air): one stretched 4 m wire model per span.
+local function wireModel(sub, a, b, za, zb)
+	local dx, dy, dz = b[1] - a[1], b[2] - a[2], (zb or za) - za
+	local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+	if len < 0.01 then return end
+	local hl = math.sqrt(dx * dx + dy * dy)
+	local nx, ny = hl > 0.01 and -dy / hl or 0, hl > 0.01 and dx / hl or 1
+	if hl < 0.01 then nx, ny = 0, 1 end
+	-- x axis along the wire (scaled), y axis horizontal across, z = x cross y (right-handed)
+	local ux, uy, uz = dx / len, dy / len, dz / len
+	local zx, zy, zz = uy * 0 - uz * ny, uz * nx - ux * 0, ux * ny - uy * nx
+	sub.models[#sub.models + 1] = { id = WIRE, transf = { dx / 4, dy / 4, dz / 4, 0, nx, ny, 0, 0, zx, zy, zz, 0,
+		(a[1] + b[1]) / 2, (a[2] + b[2]) / 2, (za + (zb or za)) / 2, 1 } }
 end
 
--- Mast at (x, y) whose arm reaches MAST_REACH towards +y (armDir 1) or -y (armDir -1).
-local function addMast(sub, x, y, armDir)
+-- contact wire along a polyline of support points {x, y}
+local function addWireLine(sub, pts)
+	for i = 1, #pts - 1 do wireModel(sub, pts[i], pts[i + 1], WIRE_Z) end
+end
+
+-- short vertical dropper from the arm / cross-span down to the contact wire
+local function addDropper(sub, x, y)
+	sub.models[#sub.models + 1] = { id = WIRE,
+		transf = { 0, 0, (ARM_Z - WIRE_Z) / 4, 0, 0, 1, 0, 0, -1, 0, 0, 0, x, y, (ARM_Z + WIRE_Z) / 2, 1 } }
+end
+
+-- Arm mast beside a track at (x, yTrack - armDir * MAST_REACH); its arm reaches over the track
+local function addArmMast(sub, x, yTrack, armDir)
 	sub.models[#sub.models + 1] = { id = MAST,
-		transf = transf.mul(transf.transl(vec3.new(x, y, 0)), transf.rotZ(armDir > 0 and 0 or math.pi)) }
+		transf = transf.mul(transf.transl(vec3.new(x, yTrack - armDir * MAST_REACH, 0)), transf.rotZ(armDir > 0 and 0 or math.pi)) }
+	addDropper(sub, x, yTrack)
 end
 
--- Mast positions along a platform from x0 to x1, at most ~25 m apart, kept 5 m clear of the shelter.
+-- Cross-span at x between plain masts at y0 and y1, with a dropper over every wire point in ys
+local function addCrossSpan(sub, x, y0, y1, ys)
+	for _, y in ipairs({ y0, y1 }) do
+		sub.models[#sub.models + 1] = { id = POLE, transf = transf.transl(vec3.new(x, y, 0)) }
+	end
+	wireModel(sub, { x, y0 }, { x, y1 }, ARM_Z)
+	for _, y in ipairs(ys) do addDropper(sub, x, y) end
+end
+
+-- Support positions from x0 to x1, at most MAST_SPACING apart, kept 5 m clear of the shelter.
 local function mastXs(x0, x1, shelterX)
-	local n = math.max(1, math.ceil((x1 - x0) / 25))
+	local n = math.max(1, math.ceil((x1 - x0) / MAST_SPACING))
 	local xs = {}
 	for i = 0, n do
 		local x = x0 + (x1 - x0) * i / n
@@ -164,6 +187,22 @@ local function mastXs(x0, x1, shelterX)
 		if x then xs[#xs + 1] = x end
 	end
 	return xs
+end
+
+-- point of a cubic segment at a given x (x rises monotonically along our switch curves)
+local function cubicAtX(seg, x)
+	local function at(t)
+		local u = 1 - t
+		local a, b, c, d = u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t
+		return { a * seg[1][1] + b * seg[2][1] + c * seg[3][1] + d * seg[4][1], a * seg[1][2] + b * seg[2][2] + c * seg[3][2] + d * seg[4][2] }
+	end
+	local lo, hi = 0, 1
+	local rising = seg[4][1] > seg[1][1]
+	for _ = 1, 40 do
+		local mid = (lo + hi) / 2
+		if (at(mid)[1] < x) == rising then lo = mid else hi = mid end
+	end
+	return at((lo + hi) / 2)
 end
 
 -- Draw a tram track along segments with the vanilla tram track texture (4 m pieces). With ground, a gravel
@@ -653,13 +692,8 @@ local function headUpdate(params)
 	local inSeg, outSeg = { { p(0, -2.5), p(8, -2.5) } }, { { p(8, 2.5), p(0, 2.5) } }
 	drawn(inSeg, streetTramLane(inSeg, modes))
 	drawn(outSeg, streetTramLane(outSeg, modes))
-	-- overhead line (electrified only): the engine wires only the entry piece, so masts + wires for the rest
-	local function wire(segs) if elec then addWire(sub, segs) end end
-	wire(inSeg); wire(outSeg)
-	if elec then
-		addMast(sub, 6, -2.5 - MAST_REACH, 1)
-		addMast(sub, 6, 2.5 + MAST_REACH, -1)
-	end
+	-- overhead line (electrified only), see the block after the stop tracks
+	local fans = {}
 
 	local terminals = {}
 	local px0, px1 = pa + CAP + 0.5, pb - CAP - 0.5
@@ -672,15 +706,40 @@ local function headUpdate(params)
 		local stopSegs = line(nodes, ys[k])
 		local stop = drawn(stopSegs, railLane(stopSegs, true, elec))
 		local yc = ys[k] - 3
-		wire(fanIn); wire(fanOut); wire(stopSegs)
-		if elec then -- masts on the platform centre line (3 m from the track), arm over the track
-			for _, mx in ipairs(mastXs(pa + CAP + 1.5, pb - CAP - 1.5, c)) do addMast(sub, mx, yc, 1) end
+		fans[#fans + 1] = fanIn[1]; fans[#fans + 1] = fanOut[1]
+		if elec then -- straight wire along the stop track; arm masts on the platform centre line, arm over the track
+			addWireLine(sub, { { xs, ys[k] }, { pb, ys[k] } })
+			for _, mx in ipairs(mastXs(pa + CAP + 1.5, pb - CAP - 1.5, c)) do addArmMast(sub, mx, ys[k], 1) end
 		end
 		local lane, platNodes = platformLane({ px0, c, px1 }, yc, "A")
 		local plat = add(lane)
 		terminals[#terminals + 1] = makeTerminal(plat, platNodes, c, stop, nodes, railModes(elec), k)
 		addPlatformKit(sub.models, { dir = "A", xa = pa, xb = pb, yc = yc, year = params.year, fence = false })
 		add(laneutil.createLane(path({ p(px1, yc, Z_PLATFORM), p(xh, yc, Z_PLATFORM) }), { "PERSON" }, PERSON_SPEED, 2, false))
+	end
+
+	if elec then
+		-- entry: straight wires, arm masts outside both tracks (as on vanilla tram tracks)
+		addWireLine(sub, { { 0, -2.5 }, { 8, -2.5 } }); addWireLine(sub, { { 0, 2.5 }, { 8, 2.5 } })
+		addArmMast(sub, 6, -2.5, 1); addArmMast(sub, 6, 2.5, -1)
+		-- switch area: two cross-spans; every switch wire runs straight from support to support
+		local sxs = { 8 + (xs - 8) / 3, 8 + 2 * (xs - 8) / 3 }
+		local pts = {}
+		for f, seg in ipairs(fans) do
+			pts[f] = { cubicAtX(seg, sxs[1]), cubicAtX(seg, sxs[2]) }
+			local first, last = seg[1], seg[4]
+			if seg[1][1] > seg[4][1] then first, last = seg[4], seg[1] end -- outgoing fans run backwards
+			addWireLine(sub, { { first[1], first[2] }, pts[f][1], pts[f][2], { last[1], last[2] } })
+		end
+		for i, sx in ipairs(sxs) do
+			local yMin, yMax, ysAt = math.huge, -math.huge, {}
+			for f = 1, #fans do
+				local y = pts[f][i][2]
+				ysAt[#ysAt + 1] = y
+				yMin, yMax = math.min(yMin, y), math.max(yMax, y)
+			end
+			addCrossSpan(sub, sx, yMin - 3, yMax + 3, ysAt)
+		end
 	end
 
 	-- head platform across all track ends (the curb), joined to the side platforms, linkable at both sides
