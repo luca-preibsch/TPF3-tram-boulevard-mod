@@ -27,6 +27,7 @@ local TRACK_1M = "luca_tram_stops::/models/luca_tram_stops/tramtrack_1m.mdl" -- 
 local WIRE = "luca_tram_stops::/models/luca_tram_stops/tramwire.mdl"        -- 4 m overhead wire piece
 local MAST = "::/assets/streets/tram_pole_crossbar.mdl" -- vanilla tram mast; arm along +y, ends 3.13 m out at z 5.2
 local POLE = "::/assets/streets/tram_pole.mdl"          -- vanilla plain tram mast (cross-span ends)
+local BUMPER = "::/infrastructure/track/standard/bumper_standard.mdl" -- vanilla buffer stop
 local WIRE_Z = 4.6      -- contact wire height (vanilla wire measured ~0.6 m under the arm)
 local ARM_Z = 5.2       -- end of the mast arm / height of cross-span wires
 local MAST_REACH = 3.0  -- a mast this far beside a track holds the wire over it
@@ -294,7 +295,8 @@ local function addPlatformKit(models, kit)
 	local face = kit.dir == "A" and math.pi or 0                 -- shelters/benches/fence
 	local sx = PLATFORM_W / 10
 
-	local inner = (kit.xb - kit.xa) - 2 * CAP
+	-- openHigh: no cap at the +x end, the platform runs on into a joining platform (terminus head)
+	local inner = (kit.xb - kit.xa) - (kit.openHigh and CAP or 2 * CAP)
 	local n = math.max(1, math.ceil(inner / 10))
 	local tile = inner / n
 	for i = 1, n do
@@ -304,8 +306,10 @@ local function addPlatformKit(models, kit)
 	end
 	local capHigh = kit.dir == "A" and "pltfrm_r_btm.mdl" or "pltfrm_r_top.mdl" -- cap at the +x end
 	local capLow = kit.dir == "A" and "pltfrm_r_top.mdl" or "pltfrm_r_btm.mdl"  -- cap at the -x end
-	models[#models + 1] = { id = dirModels .. capHigh,
-		transf = transf.scaleXYZRotZTransl(vec3.new(sx, 1, 1), rot, vec3.new(kit.xb - CAP - 5, kit.yc, 0)) }
+	if not kit.openHigh then
+		models[#models + 1] = { id = dirModels .. capHigh,
+			transf = transf.scaleXYZRotZTransl(vec3.new(sx, 1, 1), rot, vec3.new(kit.xb - CAP - 5, kit.yc, 0)) }
+	end
 	models[#models + 1] = { id = dirModels .. capLow,
 		transf = transf.scaleXYZRotZTransl(vec3.new(sx, 1, 1), rot, vec3.new(kit.xa + CAP + 5, kit.yc, 0)) }
 
@@ -725,13 +729,19 @@ local function headUpdate(params)
 		local yc = ys[k] - 3
 		fans[#fans + 1] = fanIn[1]; fans[#fans + 1] = fanOut[1]
 		if elec then -- straight wire along the stop track; arm masts on the platform centre line, arm over the track
-			addWireLine(sub, { { xs, ys[k] }, { pb, ys[k] } })
+			-- the wire ends at a mast on the head platform, in line with the track
+			addWireLine(sub, { { xs, ys[k] }, { xh, ys[k] } })
+			sub.models[#sub.models + 1] = { id = POLE, transf = transf.transl(vec3.new(xh, ys[k], 0)) }
 			for _, mx in ipairs(mastXs(pa + CAP + 1.5, pb - CAP - 1.5, c)) do addArmMast(sub, mx, ys[k], 1) end
 		end
 		local lane, platNodes = platformLane({ px0, c, px1 }, yc, "A")
 		local plat = add(lane)
 		terminals[#terminals + 1] = makeTerminal(plat, platNodes, c, stop, nodes, railModes(elec), k)
-		addPlatformKit(sub.models, { dir = "A", xa = pa, xb = pb, yc = yc, year = params.year, fence = false })
+		addPlatformKit(sub.models, { dir = "A", xa = pa, xb = pb, yc = yc, year = params.year, fence = false, openHigh = true })
+		-- buffer stop at the track end (vanilla rail bumper: origin at the end, body along +x, built for rail
+		-- height 0.4 m), turned to face the incoming tram and lowered onto the tram track
+		sub.models[#sub.models + 1] = { id = BUMPER,
+			transf = transf.mul(transf.transl(vec3.new(pb, ys[k], -0.4)), transf.rotZ(math.pi)) }
 		add(laneutil.createLane(path({ p(px1, yc, Z_PLATFORM), p(xh, yc, Z_PLATFORM) }), { "PERSON" }, PERSON_SPEED, 2, false))
 	end
 
@@ -761,14 +771,21 @@ local function headUpdate(params)
 
 	-- head platform across all track ends (the curb), joined to the side platforms, linkable at both sides
 	local yTop, yBottom = ys[1] + 1.5, ys[count] - 3 - PLATFORM_W / 2
+	-- platform pieces turned by 180 deg (model +x = platform edge -> towards the tracks, model +y -> -y),
+	-- with end caps at both ends (model +y end = "top" at yBottom, model -y end = "btm" at yTop)
 	local era = eraOf(params.year)
-	local len = yTop - yBottom
+	local dirModels = "::/stations/street/modular_street_station/models/era_" .. era .. "/"
+	local len = yTop - yBottom - 2 * CAP
 	local m = math.max(1, math.ceil(len / 10))
 	local tile = len / m
 	for i = 1, m do
-		sub.models[#sub.models + 1] = { id = "::/stations/street/modular_street_station/models/era_" .. era .. "/pltfrm_r_rep.mdl",
-			transf = transf.scaleXYZRotZTransl(vec3.new(PLATFORM_W / 10, tile / 10, 1), 0, vec3.new(xh, yBottom + tile * (i - 0.5), 0)) }
+		sub.models[#sub.models + 1] = { id = dirModels .. "pltfrm_r_rep.mdl",
+			transf = transf.scaleXYZRotZTransl(vec3.new(PLATFORM_W / 10, tile / 10, 1), math.pi, vec3.new(xh, yBottom + CAP + tile * (i - 0.5), 0)) }
 	end
+	sub.models[#sub.models + 1] = { id = dirModels .. "pltfrm_r_top.mdl",
+		transf = transf.scaleXYZRotZTransl(vec3.new(PLATFORM_W / 10, 1, 1), math.pi, vec3.new(xh, yBottom + CAP + 5, 0)) }
+	sub.models[#sub.models + 1] = { id = dirModels .. "pltfrm_r_btm.mdl",
+		transf = transf.scaleXYZRotZTransl(vec3.new(PLATFORM_W / 10, 1, 1), math.pi, vec3.new(xh, yTop - CAP - 5, 0)) }
 	local head = { p(xh, yTop + 4, 0), p(xh, yTop, Z_PLATFORM) }
 	for k = 1, count do head[#head + 1] = p(xh, ys[k] - 3, Z_PLATFORM) end
 	head[#head + 1] = p(xh, yBottom, Z_PLATFORM)
