@@ -6,6 +6,10 @@ return {
 		yearTo = 0,
 	},
 	description = {
+		attributes = {
+			cost = { 30000, -1, },
+			maintenanceCost = { 5000, 20000, },
+		},
 		name = _("LTS_HEAD_NAME"),
 		description = _("LTS_HEAD_DESC"),
 		icon = "::/stations/street/small_stops/small_new_twosided.tga",

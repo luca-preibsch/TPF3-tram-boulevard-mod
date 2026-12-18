@@ -38,6 +38,7 @@ tools/check_lua.js                Lua syntax check (cd tools && npm install once
 tools/test_stops.js + .lua        offline run of stops.script.lua for every option combination (fengari Lua VM, stubbed game helpers)
 tools/check_resources.py          checks every template/model the stops use exists (pipe test_stops output into it)
 tools/gen_mesh.py                 generates our own meshes (.msh + .msh.blob)
+tools/make_icons.py               screenshots in art/ -> menu icons + previews (.tga) next to the .con files (needs Pillow)
 notes/                            findings + decisions
 ```
 

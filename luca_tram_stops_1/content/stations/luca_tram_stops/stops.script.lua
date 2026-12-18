@@ -33,6 +33,7 @@ local MARGIN = 15        -- street between platform end and the end of the stop 
 local XOVER = 20         -- crossover length (m)
 local SW = 30            -- switch length of the second track (m); 18 m looked kinked
 local STUB_TRAM = 20     -- end piece length for tram-only stops (narrow, no need for 40 m)
+local STOP_COST = 30000  -- per stop, as one side of the vanilla Two-Sided Road Stop (60000 / 10000 per year)
 local CAP = 0.8          -- platform end cap length (m)
 local PLATFORM_W = 3.0   -- platform width (m)
 local Z_PLATFORM = 0.3
@@ -454,7 +455,10 @@ local function buildIsland(cfg)
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
 	result.snapPoint = snapAt(W)
-	result.cost = 40000 + 20000 * tracks + 10000 * n + (reversing and 20000 or 0)
+	-- vanilla pricing: like the Two-Sided Road Stop, 30000 per stop (terminal) and maintenance = cost / 6;
+	-- a crossover costs as much as one stop
+	local crossovers = (cfg.revW and 1 or 0) + (cfg.revE and 1 or 0)
+	result.cost = STOP_COST * (2 * tracks + crossovers)
 	result.maintenanceCost = math.floor(result.cost / 6)
 	return result
 end
@@ -569,7 +573,7 @@ local function terminalUpdate(params)
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
 	result.snapPoint = snapAt(-STUB_TRAM)
-	result.cost = 50000 + 20000 * count
+	result.cost = STOP_COST * (count + 1) -- stops + loop track
 	result.maintenanceCost = math.floor(result.cost / 6)
 	return result
 end
@@ -645,7 +649,7 @@ local function headUpdate(params)
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
 	result.snapPoint = snapAt(-STUB_TRAM)
-	result.cost = 40000 + 20000 * count
+	result.cost = STOP_COST * count
 	result.maintenanceCost = math.floor(result.cost / 6)
 	return result
 end
