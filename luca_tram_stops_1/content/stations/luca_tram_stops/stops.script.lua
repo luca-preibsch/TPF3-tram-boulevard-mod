@@ -849,10 +849,11 @@ local function headUpdate(params)
 	head[#head + 1] = p(xh, yBottom, Z_PLATFORM)
 	head[#head + 1] = p(xh, yBottom - 4, 0)
 	add(laneutil.createLane(path(head), { "PERSON" }, PERSON_SPEED, 2, true))
-	-- walkways from both ends of the head platform along the outer sides back to 2.5 m from the entry joint
-	-- (linkable ends near a joint, the pattern that connects pedestrians, see buildIsland)
+	-- walkways from both ends of the head platform along the outer sides to 1 m before the joint with the
+	-- player's track (linkable ends next to a DIFFERENT street: the pattern that connected the island stops;
+	-- ends near the stop's own joints were never linked, see buildIsland)
 	for _, y in ipairs({ yTop + 4, yBottom - 4 }) do
-		add(laneutil.createLane(path({ p(xh, y, 0), p(2.5, y, 0) }), { "PERSON" }, PERSON_SPEED, 2, true))
+		add(laneutil.createLane(path({ p(xh, y, 0), p(-STUB_TRAM + 1, y, 0) }), { "PERSON" }, PERSON_SPEED, 2, true))
 	end
 
 	-- whole footprint: levelled like the vanilla tram depot (EQUAL terrain alignment, so the ground does not
