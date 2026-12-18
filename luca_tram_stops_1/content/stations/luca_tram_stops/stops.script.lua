@@ -646,6 +646,16 @@ local function headUpdate(params)
 	head[#head + 1] = p(xh, yBottom - 4, 0)
 	add(laneutil.createLane(path(head), { "PERSON" }, PERSON_SPEED, 2, true))
 
+	-- whole footprint: levelled like the vanilla tram depot (EQUAL terrain alignment, so the ground does not
+	-- poke through tracks and platforms on slopes) and covered with gravel, which grows no grass (the
+	-- natural terrain's grass clipped through the platforms and between the tracks)
+	local fx0, fx1 = 0, xh + PLATFORM_W / 2 + 1
+	local fy0, fy1 = math.min(yBottom, -2.5) - 2.5, math.max(yTop, 2.5) + 2.5
+	local foot = { { fx0, fy0, 0 }, { fx1, fy0, 0 }, { fx1, fy1, 0 }, { fx0, fy1, 0 } }
+	sub.terrainAlignmentLists = { { type = "EQUAL", faces = { foot }, optional = false, slopeLow = 0.75, slopeHigh = 2.5 } }
+	sub.groundFaces = sub.groundFaces or {}
+	table.insert(sub.groundFaces, 1, { face = foot, modes = { { type = "FILL", key = GRAVEL_GTEX } } })
+
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
 	result.snapPoint = snapAt(-STUB_TRAM)
