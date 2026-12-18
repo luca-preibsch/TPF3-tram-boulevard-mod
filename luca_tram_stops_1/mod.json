@@ -1,6 +1,6 @@
 {
     "modId": "luca_tram_stops",
-    "revision": 1,
+    "revision": 2,
     "severityAdd": "None",
     "severityRemove": "Critical",
     "visible": true,
