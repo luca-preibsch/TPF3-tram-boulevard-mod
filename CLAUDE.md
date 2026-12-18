@@ -1,6 +1,6 @@
 # Tram Boulevard — Transport Fever 3 mod
 
-Two mods in one repo. **Luca's Tram Stops** (`luca_tram_stops_1/`, current priority): tram/bus stops for vanilla streets. **Tram Boulevard** (`tram_boulevard_1/`): a 38 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
+Two mods in one repo. **KITRIK's Tram Stops** (shown name since 2026-12-18; internal name "Luca's Tram Stops", modId `luca_tram_stops`, folder `luca_tram_stops_1/`, current priority): tram/bus stops for vanilla streets. **Tram Boulevard** (`tram_boulevard_1/`): a 38 m town boulevard for right-hand traffic: 2 car lanes per direction outside, 1 bus/tram lane per direction in the middle (electric tram track), and an island stop construction with platforms between the tram lanes and the car lanes (doors on the right).
 
 **Read first:** [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) (milestones and ground rules; §10 = side project "Tram Island Station", a separate mod), [notes/findings.md](notes/findings.md) (what the game files say, with paths), [notes/decisions.md](notes/decisions.md) (choices and why). Keep both notes files current.
 
