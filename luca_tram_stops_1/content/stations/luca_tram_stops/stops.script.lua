@@ -457,12 +457,16 @@ local function buildIsland(cfg)
 	-- tram-only: the engine draws the main tracks of the section itself (tramTrackType like the stub), so
 	-- they connect to the outgoing track; street sections: "NO" (their tram lanes draw rails anyway and
 	-- "ELECTRIC" would add tracks on the outer car lanes)
-	-- One edge whose ends are snap nodes but NOT free nodes. The stop's lanes join the network only at nodes
-	-- the construction owns: with free end nodes the edge was handed over as an ordinary street (bulldozed
-	-- separately) and no line could find a route to the stop. Fixed snap nodes still take the player's
-	-- streets, as vanilla station tracks do; the tram tool keeps working lane by lane on those streets.
-	constructionutil.addEdges({ { p(W, 0), p(E, 0) } }, result, "STREET",
-		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, { 0, 1 }, {})
+	-- Three edges of the section template, all nodes fixed (owned by the construction, bulldozed with it):
+	-- outer piece | stop | outer piece. The player's streets snap to the outer ends Wo/Eo (the tram tool
+	-- works lane by lane on them). The stop's lanes join at the INNER nodes W/E, between two pieces of the
+	-- same template, as with the old end pieces: lanes starting right at the junction with the player's
+	-- street (where the engine builds its own transition lanes) were not routable ("no route" for lines).
+	-- Outer pieces as long as the old end pieces: shorter pieces next to wide sections were dropped.
+	local outer = tramStop and 20 or 40
+	local Wo, Eo = W - outer, E + outer
+	constructionutil.addEdges({ { p(Wo, 0), p(W, 0) }, { p(W, 0), p(E, 0) }, { p(E, 0), p(Eo, 0) } }, result, "STREET",
+		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, { 0, 5 }, {})
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
 	local sub = { laneLists = {}, models = {} }
@@ -560,7 +564,7 @@ local function buildIsland(cfg)
 
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
-	result.snapPoint = snapAt(W)
+	result.snapPoint = snapAt(Wo)
 	-- vanilla pricing: like the Two-Sided Road Stop, 30000 per stop (terminal) and maintenance = cost / 6;
 	-- a crossover costs as much as one stop
 	local crossovers = (cfg.revW and 1 or 0) + (cfg.revE and 1 or 0)
