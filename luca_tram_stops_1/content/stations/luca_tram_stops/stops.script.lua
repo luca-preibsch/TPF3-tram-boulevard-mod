@@ -886,6 +886,127 @@ local function headUpdate(params)
 end
 
 -- ---------------------------------------------------------------------------------------------------
+-- ---------------------------------------------------------------------------------------------------
+-- Left-hand traffic (the "Left Hand Traffic" mod, mod.io 6418096). That mod flips the lane directions of
+-- all street templates when they load, and converts station constructions by reversing their road lanes,
+-- but it refuses (keeps right-hand) any construction with a lane that mixes road and rail modes. Our
+-- rail-like lanes (TRAM + TRAM_TRACK, needed for reversing) are such lanes: tram-only stops with a
+-- crossover and the terminus. Those we mirror ourselves (y -> -y). Road-only stops (Bus/Tram stop,
+-- tram-only stop without crossover) are converted by that mod; we leave them alone.
+local LHT_PROBE = "town_new_medium" -- vanilla two-way street; its first car lane is forward = false in RHT
+local lhtCache = nil
+
+local function leftHandTraffic()
+	if LTS_FORCE_LHT ~= nil then return LTS_FORCE_LHT end -- offline test hook
+	if lhtCache ~= nil then return lhtCache end
+	local ok, value = pcall(function()
+		local rep = api.res.streetTemplateRep
+		for _, name in pairs(rep.getAll()) do
+			local n = tostring(name)
+			if n:find(LHT_PROBE .. ".", 1, true) and n:find("town", 1, true) then
+				local id = rep.find(n)
+				local t = rep.getAsTable and rep.getAsTable(id) or rep.get(id)
+				return t.laneConfigs[2].forward == true
+			end
+		end
+		return false
+	end)
+	print("[LucasTramStops] left-hand traffic: " .. tostring(ok and value) .. (ok and "" or (" (detection failed: " .. tostring(value) .. ")")))
+	if ok then lhtCache = value end
+	return ok and value or false
+end
+
+-- deep copy without shared sub-tables (lane points are shared between segments; mirror each only once)
+local function copyTree(t)
+	if type(t) ~= "table" then return t end
+	local out = {}
+	for k, v in pairs(t) do out[k] = copyTree(v) end
+	return out
+end
+
+local function hasRailLane(result)
+	for _, sub in ipairs(result.subconstructions or {}) do
+		for _, lane in ipairs(sub.laneLists or {}) do
+			for _, m in ipairs(lane.transportModes or {}) do
+				if m == "TRAM_TRACK" or m == "ELECTRIC_TRAM_TRACK" then return true end
+			end
+		end
+	end
+	return false
+end
+
+-- 4x4 column-major transform T -> Ry * T * Ry (Ry = mirror in y): a proper rigid transform again
+-- (no mirrored model, so no inverted faces), placed and turned like the mirror image
+local function mirrorTransf(t)
+	if type(t) ~= "table" or #t ~= 16 then return end
+	local s = { 1, -1, 1, 1 }
+	for col = 0, 3 do for row = 0, 3 do
+		local k = col * 4 + row + 1
+		t[k] = t[k] * s[row + 1] * s[col + 1]
+	end end
+end
+
+local function mirrorY(v) if type(v) == "table" and type(v[2]) == "number" then v[2] = -v[2] end end
+
+local function reverseNodePairs(nodes)
+	local out = {}
+	for i = #nodes - 1, 1, -2 do
+		local a, b = nodes[i], nodes[i + 1]
+		local function flip(n) local c = copyTree(n); if type(c[2]) == "table" then for ax = 1, 3 do c[2][ax] = -c[2][ax] end end; return c end
+		out[#out + 1] = flip(b); out[#out + 1] = flip(a)
+	end
+	return out
+end
+
+local function mirrorResult(result)
+	result = copyTree(result)
+	for _, list in ipairs(result.edgeLists or {}) do
+		for _, e in ipairs(list.edges or {}) do mirrorY(e[1]); mirrorY(e[2]) end
+	end
+	if result.snapPoint then mirrorTransf(result.snapPoint.transf) end
+	for _, sub in ipairs(result.subconstructions or {}) do
+		for _, m in ipairs(sub.models or {}) do mirrorTransf(m.transf) end
+		for _, lane in ipairs(sub.laneLists or {}) do
+			for _, n in ipairs(lane.nodes or {}) do mirrorY(n[1]); mirrorY(n[2]) end
+			for _, seg in ipairs(lane.segs or {}) do for _, pt in ipairs(seg) do mirrorY(pt) end end -- offline test lanes
+			-- walkways: reverse, so platform lanes keep the track on their left (people face the track);
+			-- platform lanes are symmetric (px0, c, px1), terminal node/edge indices stay valid
+			if (lane.transportModes or {})[1] == "PERSON" then
+				if lane.nodes then lane.nodes = reverseNodePairs(lane.nodes) end
+				if lane.segs then
+					local r = {}
+					for i = #lane.segs, 1, -1 do
+						local seg, rs = lane.segs[i], {}
+						for j = #seg, 1, -1 do rs[#rs + 1] = seg[j] end
+						r[#r + 1] = rs
+					end
+					lane.segs = r
+				end
+			end
+		end
+		for _, gf in ipairs(sub.groundFaces or {}) do
+			local f = gf.face or {}
+			for _, pt in ipairs(f) do mirrorY(pt) end
+			local r = {}; for i = #f, 1, -1 do r[#r + 1] = f[i] end; gf.face = r
+		end
+		for _, ta in ipairs(sub.terrainAlignmentLists or {}) do
+			for fi, f in ipairs(ta.faces or {}) do
+				for _, pt in ipairs(f) do mirrorY(pt) end
+				local r = {}; for i = #f, 1, -1 do r[#r + 1] = f[i] end; ta.faces[fi] = r
+			end
+		end
+	end
+	return result
+end
+
+local function forTraffic(result)
+	if leftHandTraffic() and hasRailLane(result) then
+		print("[LucasTramStops] left-hand traffic: mirrored the stop (rail-like lanes, not converted by the LHT mod)")
+		return mirrorResult(result)
+	end
+	return result
+end
+
 function data()
 return {
 	-- Tram track / catenary tool (like the vanilla tram depot): the stop reacts to the tool and rebuilds
@@ -905,9 +1026,9 @@ return {
 		elseif cfg.tramCatenary == 1 or cfg.tramTrack == 2 then params.lts_elec = 2 end
 		return params
 	end,
-	islandFn = function(captureParams, params) return islandStreetUpdate(params) end,
-	islandTramFn = function(captureParams, params) return islandTramUpdate(params) end,
-	terminalFn = function(captureParams, params) return terminalUpdate(params) end,
-	headFn = function(captureParams, params) return headUpdate(params) end,
+	islandFn = function(captureParams, params) return forTraffic(islandStreetUpdate(params)) end,
+	islandTramFn = function(captureParams, params) return forTraffic(islandTramUpdate(params)) end,
+	terminalFn = function(captureParams, params) return forTraffic(terminalUpdate(params)) end,
+	headFn = function(captureParams, params) return forTraffic(headUpdate(params)) end,
 }
 end

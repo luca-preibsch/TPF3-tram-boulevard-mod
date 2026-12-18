@@ -200,6 +200,17 @@ for _, c in ipairs(toolCases) do
 	if not c[2] then failed = failed + 1 end
 	print((c[2] and "ok   " or "FAIL ") .. c[1])
 end
+-- left-hand traffic: the same stops mirrored (only those with rail-like lanes are mirrored by us)
+LTS_FORCE_LHT = true
+for tracks = 1, 2 do for rev = 1, 4 do for elec = 1, 2 do for len = 1, 4 do
+	run(string.format("LHT island-tram tracks=%d rev=%d elec=%d len=%d", tracks, rev, elec, len), fns.islandTramFn,
+		{ lts_tracks = tracks, lts_reverse = rev, lts_elec = elec, lts_length = len, year = 1960 })
+end end end end
+for ht = 1, 4 do for elec = 1, 2 do for len = 1, 4 do
+	run(string.format("LHT head tracks=%d elec=%d len=%d", ht, elec, len), fns.headFn, { lts_htracks = ht, lts_elec = elec, lts_length = len, year = 1990 })
+end end end
+for cars = 1, 4 do run(string.format("LHT island cars=%d", cars - 1), fns.islandFn, { lts_cars = cars, year = 1985 }) end
+LTS_FORCE_LHT = nil
 local used = {}
 for k in pairs(USED) do used[#used + 1] = k end
 table.sort(used)
