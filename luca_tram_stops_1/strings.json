@@ -1,7 +1,7 @@
 {
     "en": {
         "LTS_ISLAND_NAME": "Tram & Bus Island Stop",
-        "LTS_ISLAND_DESC": "Luca's Tram Stops: Tram and bus stop in a street with the tram in the middle: island platforms between the tracks and the car lanes. Layouts for 2, 4 and 6-lane streets, one or two tracks per direction (each with its own stop), buses, electrification, platform length. One crossing in the middle.",
+        "LTS_ISLAND_DESC": "Luca's Tram Stops: Tram and bus stop with the tracks in the middle: island platforms between the tracks and the car lanes. 0 to 3 car lanes passing per direction, one or two tracks per direction (each with its own stop), buses, electrification, platform length. One crossing in the middle. Connect any street; put its tram tracks on the lanes you like with the tram track tool.",
         "LTS_TERMINAL_NAME": "Tram Terminal Loop",
         "LTS_TERMINAL_DESC": "Luca's Tram Stops: End of a tram line: the track fans out into 2 to 4 parallel stop tracks, then a single track turns in a half circle and runs back to the entry.",
         "LTS_CENTRE_4_BUS_NAME": "Street with centre tram (4 lanes, buses)",
@@ -18,12 +18,6 @@
         "LTS_YES": "Yes",
         "LTS_NO": "No",
         "LTS_PARAM_LENGTH": "Platform length",
-        "LTS_PARAM_LAYOUT": "Street / car lanes passing",
-        "LTS_LAYOUT_2_1": "2 lanes, 1 car lane passes",
-        "LTS_LAYOUT_4_1": "4 lanes, 1 car lane passes",
-        "LTS_LAYOUT_4_2": "4 lanes, 2 car lanes pass",
-        "LTS_LAYOUT_6_2": "6 lanes, 2 car lanes pass",
-        "LTS_LAYOUT_6_3": "6 lanes, 3 car lanes pass",
         "LTS_PARAM_TRACKS": "Tracks per direction",
         "LTS_PARAM_BUS": "Buses",
         "LTS_PARAM_TTRACKS": "Stop tracks",
@@ -39,13 +33,11 @@
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Island stop on a tram-only track: one or two tracks per direction, optional crossover so trams can reverse here, electrification, platform length.",
         "LTS_PARAM_ELEC": "Electrified",
         "LTS_PARAM_CONN": "Connecting street",
-        "LTS_CONN_MIDDLE": "Tram in the middle",
-        "LTS_CONN_SIDE": "Tram at the side",
-        "LTS_CONN_NONE": "No tram"
+        "LTS_PARAM_CARS": "Car lanes passing (per direction)"
     },
     "de": {
         "LTS_ISLAND_NAME": "Tram- & Bus-Inselhaltestelle",
-        "LTS_ISLAND_DESC": "Luca's Tram Stops: Tram- und Bushaltestelle in einer Straße mit Mittelgleis: Inselbahnsteige zwischen Gleisen und Autospuren. Varianten für 2-, 4- und 6-spurige Straßen, ein oder zwei Gleise je Richtung (jedes mit eigenem Halt), Busse, Elektrifizierung, Bahnsteiglänge. Ein Übergang in der Mitte.",
+        "LTS_ISLAND_DESC": "Luca's Tram Stops: Tram- und Bushaltestelle mit Gleisen in der Mitte: Inselbahnsteige zwischen Gleisen und Autospuren. 0 bis 3 durchgehende Autospuren je Richtung, ein oder zwei Gleise je Richtung (jedes mit eigenem Halt), Busse, Elektrifizierung, Bahnsteiglänge. Ein Übergang in der Mitte. Beliebige Straße anschließen; ihre Gleise mit dem Straßenbahn-Werkzeug auf die gewünschten Spuren legen.",
         "LTS_TERMINAL_NAME": "Tram-Wendeschleife",
         "LTS_TERMINAL_DESC": "Luca's Tram Stops: Endstation: das Gleis teilt sich in 2 bis 4 parallele Haltegleise, danach führt ein einzelnes Gleis im Halbkreis zurück zur Einfahrt.",
         "LTS_CENTRE_4_BUS_NAME": "Straße mit Mittelgleis (4 Spuren, Busse)",
@@ -62,12 +54,6 @@
         "LTS_YES": "Ja",
         "LTS_NO": "Nein",
         "LTS_PARAM_LENGTH": "Bahnsteiglänge",
-        "LTS_PARAM_LAYOUT": "Straße / vorbeiführende Autospuren",
-        "LTS_LAYOUT_2_1": "2 Spuren, 1 Autospur vorbei",
-        "LTS_LAYOUT_4_1": "4 Spuren, 1 Autospur vorbei",
-        "LTS_LAYOUT_4_2": "4 Spuren, 2 Autospuren vorbei",
-        "LTS_LAYOUT_6_2": "6 Spuren, 2 Autospuren vorbei",
-        "LTS_LAYOUT_6_3": "6 Spuren, 3 Autospuren vorbei",
         "LTS_PARAM_TRACKS": "Gleise je Richtung",
         "LTS_PARAM_BUS": "Busse",
         "LTS_PARAM_TTRACKS": "Haltegleise",
@@ -83,8 +69,6 @@
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Inselhaltestelle an einem reinen Tramgleis: ein oder zwei Gleise je Richtung, optionaler Gleiswechsel zum Wenden, Elektrifizierung, Bahnsteiglänge.",
         "LTS_PARAM_ELEC": "Elektrifiziert",
         "LTS_PARAM_CONN": "Anschlussstraße",
-        "LTS_CONN_MIDDLE": "Tram in der Mitte",
-        "LTS_CONN_SIDE": "Tram am Rand",
-        "LTS_CONN_NONE": "Keine Tram"
+        "LTS_PARAM_CARS": "Durchgehende Autospuren (je Richtung)"
     }
 }

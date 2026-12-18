@@ -247,3 +247,8 @@ Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every gener
 - Vanilla tram depot: affected by everything except bus lanes, takes over only `tramCatenary`, always rebuilds with tracks. Modular terminal: takes over `tramTrack`/`tramCatenary`.
 - Round 7 report: with `isAffectedByToolFn = false` the tool could remove tracks on our stops and the adjoining street but not add them back (game breaker). Now our stops follow the depot pattern.
 - Vanilla `town_new_medium_tram_electrified` = `town_new_medium` with `TRAM`, `ELECTRIC_TRAM` on the two OUTER car lanes (offset ±0.5), no `simBuildable`. So vanilla trams run at the side.
+
+## 28. TF3 tram track tool is per lane (vanilla gui code, 2026-12-18)
+- `ACTION_TRAM_TRACK_TOOL` (gui `construction_react_util.tl`): `StreetEdgeNodeModifier` with `tramTrackType` (ELECTRIC/YES from the catenary choice), `symmetricLanes`, `overrideLaneConfigs = true`. In TF3 every street edge carries its own `laneConfigs` (`BaseEdge.laneConfigs`, api engine.d.tl); the tool rewrites them lane by lane. The street upgrade tool (`ACTION_STREET_BUILDER_UPGRADER`, mode 3) has the "Override Lanes" toggle; there is also `ACTION_LANE_MODIFIER_TOOL`.
+- Construction edge lists only take a template + `tramTrackType` (construction_util_serialized `EdgeList`); the construction rebuilds its edges from its params, so per-lane tool changes on a construction's own street pieces cannot persist.
+- `constructionutil.addEdges(data, result, type, params, free, snapNodes, freeNodes)`: `free = true` frees all nodes. The vanilla road depot frees only its outer node and still rebuilds its entrance edge (tram depot: `upgradeFn`).

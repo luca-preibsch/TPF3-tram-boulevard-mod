@@ -29,7 +29,6 @@ local GRAVEL_GTEX = "::/infrastructure/street/shared/street_fill.gtex"        --
 local WALK_GTEX = "::/infrastructure/street/shared/pedestrian_connection.gtex" -- paved walk
 
 local LENGTHS = { 30, 45, 60, 75 }
-local STUB = 40          -- street piece at each end (m); short pieces next to wide sections were refused
 local MARGIN = 15        -- street between platform end and the end of the stop section (m)
 local XOVER = 20         -- crossover length (m)
 local SW = 30            -- switch length of the second track (m); 18 m looked kinked
@@ -323,13 +322,17 @@ end
 -- ---------------------------------------------------------------------------------------------------
 -- Island stop (shared by "Tram Island Stop" = street with cars, and "Tram-only Island Stop").
 -- cfg: n (car lanes per direction, 0 = tram only), tracks (1/2 per direction), buses, elec, L,
---      revW/revE (crossover for reversing, tram only), stub/stubTrack/section, year
+--      revW/revE (crossover for reversing, tram only), tramStop (Tram Only Island Stop: tight ends),
+--      section/sectionTrack, year
+-- The stop has NO street pieces of its own beyond the section: the player's streets connect directly to
+-- the section ends, so the vanilla tram track tool works lane by lane on them (construction edges are
+-- rebuilt from the stop's params and cannot keep per-lane tool changes).
 -- Track 1 of each direction runs on the section's tram lane (one wide lane per direction). Track 2 is
 -- our own lane with an 18 m switch at each end, straight along the platform, drawn by us.
 local function buildIsland(cfg)
 	local n, tracks, L = cfg.n, cfg.tracks, cfg.L
 	local reversing = cfg.revW or cfg.revE
-	local tramOnly = n == 0
+	local tramStop = cfg.tramStop
 	local yZone = tracks == 1 and 7 or 13
 	local yCurb = yZone + (n >= 1 and (5 + 4 * (n - 1)) or 0)
 	local ySidewalk = yCurb + SIDEWALK_PATH
@@ -339,10 +342,10 @@ local function buildIsland(cfg)
 	local zoneW = tracks == 2 and (pa - 2 - SW) or (pa - 1)   -- where the station tracks start/end
 	local zoneE = tracks == 2 and (pb + 2 + SW) or (pb + 1)
 	local W, E
-	if tramOnly then
+	if tramStop then
 		W = zoneW - 3 - (cfg.revW and XOVER or 0)
 		E = zoneE + 3 + (cfg.revE and XOVER or 0)
-	else -- car lanes shift outwards at the section ends: keep them away from the platforms
+	else -- lanes of the connecting street shift at the section ends: keep that away from the platforms
 		W = zoneW - (tracks == 2 and 6 or (MARGIN - 1))
 		E = zoneE + (tracks == 2 and 6 or (MARGIN - 1))
 	end
@@ -351,14 +354,8 @@ local function buildIsland(cfg)
 	-- tram-only: the engine draws the main tracks of the section itself (tramTrackType like the stub), so
 	-- they connect to the outgoing track; street sections: "NO" (their tram lanes draw rails anyway and
 	-- "ELECTRIC" would add tracks on the outer car lanes)
-	local stubLen = tramOnly and STUB_TRAM or STUB
-	local sectionTrack = tramOnly and cfg.stubTrack or "NO"
-	constructionutil.addEdges({ { p(W - stubLen, 0), p(W, 0) } }, result, "STREET",
-		{ type = cfg.stub, tramTrackType = cfg.stubTrack }, false, { 0 }, { 0 })
 	constructionutil.addEdges({ { p(W, 0), p(E, 0) } }, result, "STREET",
-		{ type = cfg.section, tramTrackType = sectionTrack }, false, {}, {})
-	constructionutil.addEdges({ { p(E, 0), p(E + stubLen, 0) } }, result, "STREET",
-		{ type = cfg.stub, tramTrackType = cfg.stubTrack }, false, { 1 }, { 1 })
+		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, { 0, 1 }, { 0, 1 })
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
 	local sub = { laneLists = {}, models = {} }
@@ -456,47 +453,30 @@ local function buildIsland(cfg)
 
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
-	result.snapPoint = snapAt(W - stubLen)
+	result.snapPoint = snapAt(W)
 	result.cost = 40000 + 20000 * tracks + 10000 * n + (reversing and 20000 or 0)
 	result.maintenanceCost = math.floor(result.cost / 6)
 	return result
 end
 
--- "Tram Island Stop": street with cars. Layouts: street size / car lanes per direction passing.
-local STREET_LAYOUTS = {
-	{ stub = "small", n = 1 },    -- 2 lanes, 1 car lane passes (connects to the vanilla small tram street)
-	{ stub = "centre_4", n = 1 }, -- 4 lanes, 1 passes
-	{ stub = "centre_4", n = 2 }, -- 4 lanes, 2 pass
-	{ stub = "centre_6", n = 2 }, -- 6 lanes, 2 pass
-	{ stub = "centre_6", n = 3 }, -- 6 lanes, 3 pass
-}
-
+-- "Tram & Bus Island Stop": car lanes passing per direction 0-3 (lts_cars, 1-based). The connecting
+-- streets are the player's own; tracks on them are set with the vanilla tram track tool.
 local function islandStreetUpdate(params)
-	local layout = STREET_LAYOUTS[params.lts_layout or 2] or STREET_LAYOUTS[2]
+	local n = math.max(0, math.min(3, (params.lts_cars or 2) - 1))
 	local buses = (params.lts_bus or 1) == 1
 	local elec = (params.lts_elec or 1) == 1
 	local tracks = params.lts_tracks or 1
 	local ne = elec and "" or "_ne"
-	-- connecting street: 1 = tram in the middle (our centre street, tram only: no bus lane), 2 = tram at the
-	-- side (vanilla town street, tracks on the outer lanes, the tram tool works on it), 3 = vanilla street
-	-- without tram (tracks can be added later with the tram tool). The 2-lane layout always uses the vanilla
-	-- small street (middle and side are the same there).
-	local conn = params.lts_conn or 1
-	local railType = elec and "ELECTRIC" or "YES"
-	local stub, stubTrack
-	if layout.stub == "small" then
-		stub = "::/infrastructure/street/town/town_new_small.street_template"
-		stubTrack = conn == 3 and "NO" or railType
-	elseif conn == 1 then
-		stub, stubTrack = TEMPLATE_DIR .. layout.stub .. "_tram" .. ne .. ".street_template", "NO"
+	local section, sectionTrack
+	if n == 0 and not buses then
+		-- tram look (gravel, as the Tram Only stop); the engine draws the tracks via tramTrackType
+		section, sectionTrack = TEMPLATE_DIR .. "island_c0_t" .. tracks .. ne .. ".street_template", elec and "ELECTRIC" or "YES"
 	else
-		stub = "::/infrastructure/street/town/" .. (layout.stub == "centre_4" and "town_new_medium" or "town_new_large") .. ".street_template"
-		stubTrack = conn == 3 and "NO" or railType
+		section, sectionTrack = TEMPLATE_DIR .. "island_c" .. n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne .. ".street_template", "NO"
 	end
-	local section = TEMPLATE_DIR .. "island_c" .. layout.n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne .. ".street_template"
 	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
-	return buildIsland({ n = layout.n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
-		stub = stub, stubTrack = stubTrack, section = section, year = params.year })
+	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
+		section = section, sectionTrack = sectionTrack, year = params.year })
 end
 
 -- "Tram-only Island Stop": no cars, vanilla tram track look, optional crossover for reversing.
@@ -508,7 +488,7 @@ local function islandTramUpdate(params)
 	print(string.format("[LucasTramStops] island (tram only): tracks=%d reverse=%d elec=%s year=%s", tracks, rev, tostring(elec), tostring(params.year)))
 	return buildIsland({ n = 0, tracks = tracks, buses = false, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
 		revW = rev == 2 or rev == 4, revE = rev == 3 or rev == 4,
-		stub = VANILLA_TRAM_TRACK, stubTrack = elec and "ELECTRIC" or "YES", section = section, year = params.year })
+		tramStop = true, section = section, sectionTrack = elec and "ELECTRIC" or "YES", year = params.year })
 end
 
 -- ---------------------------------------------------------------------------------------------------
@@ -688,12 +668,6 @@ return {
 		-- tramCatenary (tram-only roads) 1 = no catenary, 2 = electric. lts_elec: 1 = yes, 2 = no.
 		if cfg.tramCatenary == 2 or cfg.tramTrack == 3 then params.lts_elec = 1
 		elseif cfg.tramCatenary == 1 or cfg.tramTrack == 2 then params.lts_elec = 2 end
-		-- Tram & Bus island with a vanilla connecting street: the tool adds/removes the tracks of the
-		-- connecting street pieces (side <-> none); the stop's own tracks stay.
-		if params.lts_conn and params.lts_conn >= 2 then
-			if cfg.tramTrack == 1 then params.lts_conn = 3
-			elseif cfg.tramTrack == 2 or cfg.tramTrack == 3 then params.lts_conn = 2 end
-		end
 		return params
 	end,
 	islandFn = function(captureParams, params) return islandStreetUpdate(params) end,

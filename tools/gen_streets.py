@@ -239,6 +239,10 @@ def variants():
         for t in (1, 2):
             v.append((OUT_LTS, "island_c0_t%d%s" % (t, elec), "LTS_ISLAND_STREET",
                       island_section(0, t, TRAM_MODES[("tram", elec)]), None, False, STYLE_TRAM, None))
+            # Tram & Bus stop with no car lanes passing, buses allowed (town look; without buses the
+            # stop uses the tram-only section above)
+            v.append((OUT_LTS, "island_c0_t%d_bus%s" % (t, elec), "LTS_ISLAND_STREET",
+                      island_section(0, t, TRAM_MODES[("bus", elec)]), None, False, STYLE_TOWN, None))
             for n in (1, 2, 3):
                 for kind in ("bus", "tram"):
                     v.append((OUT_LTS, "island_c%d_t%d_%s%s" % (n, t, kind, elec), "LTS_ISLAND_STREET",

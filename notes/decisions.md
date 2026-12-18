@@ -94,3 +94,6 @@ Option "Connecting street": tram in the middle (our centre street, now always th
 
 ## D21. Terminal loop parked (2026-12-18)
 The user doesn't fully like the Tram Terminal Loop yet: kept, but removed from the mod. Only its `.con.lua` moved to `parked/`; `terminalFn`, its strings and the offline test stay, so it can come back by moving the file back.
+
+## D22. Island stops have no own street ends; car lanes passing 0-3 (2026-12-18)
+Replaces D20 ("Connecting street" option). The user requires that the tram track tool works lane by lane on the streets around a stop. Construction edges can't keep per-lane tool changes (findings §28), so both island stops now consist of the section edge only, with snap nodes at both ends: the player's own streets connect directly and are fully editable with the tram tool (tracks in the middle, at the side, or none). The Tram & Bus stop's layout list (street size + passing lanes) collapsed into "Car lanes passing per direction: 0/1/2/3", since the street size is now the player's street. New sections `island_c0_t{1,2}_bus[_ne]` (town look) for 0 car lanes with buses; 0 car lanes without buses uses the tram-look `island_c0_t*`. Sections with car lanes keep the 15 m margin so lane shifts at the ends stay clear of the platforms. Head terminal keeps its 20 m tram-only entry piece (lanes need an edge node to start from).

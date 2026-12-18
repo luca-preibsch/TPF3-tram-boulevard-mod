@@ -41,18 +41,10 @@ return {
 	snapping = { rail = false, road = true, water = false, },
 	params = {
 		{
-			key = "lts_layout",
-			name = _("LTS_PARAM_LAYOUT"),
-			values = { _("LTS_LAYOUT_2_1"), _("LTS_LAYOUT_4_1"), _("LTS_LAYOUT_4_2"), _("LTS_LAYOUT_6_2"), _("LTS_LAYOUT_6_3"), },
-			defaultIndex = 2, -- 1-based in TF3
-			uiType = "ComboBox",
-			displayMode = "Sparse",
-		},
-		{
-			key = "lts_conn",
-			name = _("LTS_PARAM_CONN"),
-			values = { _("LTS_CONN_MIDDLE"), _("LTS_CONN_SIDE"), _("LTS_CONN_NONE"), },
-			defaultIndex = 1, -- 1-based in TF3
+			key = "lts_cars",
+			name = _("LTS_PARAM_CARS"),
+			values = { "0", "1", "2", "3", },
+			defaultIndex = 2, -- 1-based in TF3: 1 car lane per direction
 			uiType = "Button",
 			displayMode = "Horizontal",
 		},
