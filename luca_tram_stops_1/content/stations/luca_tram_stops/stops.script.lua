@@ -616,7 +616,10 @@ local function islandStreetUpdate(params)
 		section, sectionTrack = TEMPLATE_DIR .. "island_c0_t" .. tracks .. ne .. ".street_template", elec and "ELECTRIC" or "YES"
 	else
 		local base = TEMPLATE_DIR .. "island_c" .. n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne
-		section, sectionTrack = base .. ".street_template", "NO"
+		-- 0 car lanes: the bus/tram lanes are the outermost lanes and the engine draws their rails only via
+		-- tramTrackType (as on the tram-only stop); no other lanes, so no extra tracks. With car lanes "NO":
+		-- tracks on the stop's own outer (car) lanes cause the tangle at the inner joint.
+		section, sectionTrack = base .. ".street_template", n == 0 and (elec and "ELECTRIC" or "YES") or "NO"
 	end
 	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
 	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
