@@ -3,7 +3,7 @@
     "summary": "Tram and bus stops for vanilla streets: centre-island stops for medium and large tram streets.",
     "description": "Tram and bus stops that you build into ordinary vanilla tram streets. Centre-island stops: the tracks move to the middle of the street, and island platforms sit between the tracks and the car lanes, so passengers board on the right in both directions. For medium (4-lane) and large (6-lane) tram streets. Work in progress.",
     "authors": [
-        { "name": "kitrik", "role": "CREATOR" }
+        { "name": "KITRIK", "role": "CREATOR" }
     ],
     "tags": [ "Tram", "Bus Stop", "Station" ],
     "url": ""
