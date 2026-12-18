@@ -38,7 +38,6 @@ local GRAVEL_GTEX = "::/infrastructure/street/shared/street_fill.gtex"        --
 local WALK_GTEX = "::/infrastructure/street/shared/pedestrian_connection.gtex" -- paved walk
 
 local LENGTHS = { 30, 45, 60, 75 }
-local MARGIN = 15        -- street between platform end and the end of the stop section (m)
 local XOVER = 25         -- crossover length (m); 20 m looked harsh (radius ~20 m), 25 m ~ 31 m
 local SW = 30            -- switch length of the second track (m); 18 m looked kinked
 local STUB_TRAM = 20     -- end piece length for tram-only stops (narrow, no need for 40 m)
@@ -425,7 +424,7 @@ end
 -- ---------------------------------------------------------------------------------------------------
 -- Island stop (shared by "Tram Island Stop" = street with cars, and "Tram-only Island Stop").
 -- cfg: n (car lanes per direction, 0 = tram only), tracks (1/2 per direction), buses, elec, L,
---      revW/revE (crossover for reversing, tram only), tramStop (Tram Only Island Stop: tight ends),
+--      revW/revE (crossover for reversing, tram only), tramStop (Tram Track Island Stop),
 --      section/sectionTrack, year
 -- The stop has NO street pieces of its own beyond the section: the player's streets connect directly to
 -- the section ends, so the vanilla tram track tool works lane by lane on them (construction edges are
@@ -435,7 +434,6 @@ end
 local function buildIsland(cfg)
 	local n, tracks, L = cfg.n, cfg.tracks, cfg.L
 	local reversing = cfg.revW or cfg.revE
-	local tramStop = cfg.tramStop
 	local yZone = tracks == 1 and 7 or 13
 	local yCurb = yZone + (n >= 1 and (5 + 4 * (n - 1)) or 0)
 	local ySidewalk = yCurb + SIDEWALK_PATH
@@ -444,14 +442,11 @@ local function buildIsland(cfg)
 	local pa, pb, c = -L / 2, L / 2, 0
 	local zoneW = tracks == 2 and (pa - 2 - SW) or (pa - 1)   -- where the station tracks start/end
 	local zoneE = tracks == 2 and (pb + 2 + SW) or (pb + 1)
-	local W, E
-	if tramStop then
-		W = zoneW - 3 - (cfg.revW and XOVER or 0)
-		E = zoneE + 3 + (cfg.revE and XOVER or 0)
-	else -- lanes of the connecting street shift at the section ends: keep that away from the platforms
-		W = zoneW - (tracks == 2 and 6 or (MARGIN - 1))
-		E = zoneE + (tracks == 2 and 6 or (MARGIN - 1))
-	end
+	-- lane joints W/E: 3 m beyond the station zone (crossovers included); the 20 m outer pieces beyond
+	-- them hold the lane shift towards the player's street, so no extra margin is needed (the old 15 m
+	-- margin plus end pieces made the Bus/Tram stop far longer than its platforms)
+	local W = zoneW - 3 - (cfg.revW and XOVER or 0)
+	local E = zoneE + 3 + (cfg.revE and XOVER or 0)
 
 	local result = { subconstructions = {} }
 	-- tram-only: the engine draws the main tracks of the section itself (tramTrackType like the stub), so
@@ -462,8 +457,8 @@ local function buildIsland(cfg)
 	-- works lane by lane on them). The stop's lanes join at the INNER nodes W/E, between two pieces of the
 	-- same template, as with the old end pieces: lanes starting right at the junction with the player's
 	-- street (where the engine builds its own transition lanes) were not routable ("no route" for lines).
-	-- Outer pieces as long as the old end pieces: shorter pieces next to wide sections were dropped.
-	local outer = tramStop and 20 or 40
+	-- Outer pieces 20 m: edges shorter than ~20 m made stops unbuildable.
+	local outer = 20
 	local Wo, Eo = W - outer, E + outer
 	constructionutil.addEdges({ { p(Wo, 0), p(W, 0) }, { p(W, 0), p(E, 0) }, { p(E, 0), p(Eo, 0) } }, result, "STREET",
 		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, { 0, 5 }, {})
