@@ -459,11 +459,12 @@ local function buildIsland(cfg)
 	-- same template, as with the old end pieces: lanes starting right at the junction with the player's
 	-- street (where the engine builds its own transition lanes) were not routable ("no route" for lines).
 	-- Outer pieces 20 m: edges shorter than ~20 m made stops unbuildable.
-	-- End pieces (one per side, section template). The engine draws the width change towards the player's
-	-- street at the outer node, and the bend gets longer with the length of this piece (user tests: 40 m
-	-- = one long smooth transition, 20 m = short harsh bend, 10 m steps = several small bends). Street stops:
-	-- 40 m; tram-only stops: 20 m (their tracks line up with vanilla tram tracks, no width change).
-	local ends = { { cfg.section, cfg.tramStop and 20 or 40 } }
+	-- End pieces (one per side, section template). Needed: the stop's lanes only join the network at a node
+	-- between two construction edges. They belong to the stop, so the tram tool cannot change their lanes;
+	-- the player's street (tool works lane by lane) starts at their outer end. The engine's width-change bend
+	-- there gets longer with the piece length (40 m smooth, 20 m harsh). User choice 2026-12-18: street stops
+	-- 13 m (about a third of 40 m; 10 m pieces proved buildable), tram-only stops 20 m.
+	local ends = { { cfg.section, cfg.tramStop and 20 or 13 } }
 	local function endPieces(x0, dir)
 		local x = x0
 		for k, piece in ipairs(ends) do

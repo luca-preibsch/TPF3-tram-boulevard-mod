@@ -22,8 +22,9 @@ local stubs = {
 				entries[#entries + 1] = seg[1]; entries[#entries + 1] = seg[#seg]
 				local a, b = seg[1], seg[#seg]
 				local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
-				-- the game refused a stop with a 3 m section edge ("Bau nicht moeglich"); keep every edge >= 20 m
-				if len < 19.9 then error(string.format("edge only %.1f m long (min 20 m)", len)) end
+				-- the game refused a stop with a 3 m section edge ("Bau nicht moeglich"); 10 m end pieces built
+				-- fine (user test 2026-12-18): keep every edge >= 10 m
+				if len < 9.9 then error(string.format("edge only %.1f m long (min 10 m)", len)) end
 			end
 			USED[params.type] = true
 			for _, i in ipairs(snap or {}) do assert(entries[i + 1], "snap node out of range " .. i) end
