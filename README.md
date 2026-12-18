@@ -1,43 +1,90 @@
-# KITRIK's Tram Stops & Tram Boulevard — Transport Fever 3 mods
+# KITRIK's Tram Stops
 
-Two related mods for **Transport Fever 3** (right-hand traffic):
+**Island tram and bus stops for Transport Fever 3**, the way they look in real cities: the tracks run in the middle of the street and passengers wait on island platforms between the tracks and the car lanes.
 
-- **KITRIK's Tram Stops** (`luca_tram_stops_1/`, released): tram and bus stops for ordinary streets, the way they look in real cities. The tracks run in the middle of the street and passengers wait on island platforms between the tracks and the car lanes.
-  - **Bus/Tram Island Stop**: 0 to 3 car lanes passing per side, buses optional.
-  - **Tram Track Island Stop with Reversing**: on tram-only tracks, optional crossover so trams can reverse.
-  - **Tram Terminus**: end of a line without a turning loop, 1 to 4 stop tracks ending at a head platform.
+![A Bus/Tram Island Stop in a town street](luca_tram_stops_1/_metadata/0.jpg)
 
-  Get it on mod.io: https://mod.io/g/transportfever3/m/kitriks-tram-stops
-- **Tram Boulevard** (`tram_boulevard_1/`, prototype, not released): a 38 m town boulevard with a bus/tram lane per direction in the middle, plus a matching island station.
+**Download:** [KITRIK's Tram Stops on mod.io](https://mod.io/g/transportfever3/m/kitriks-tram-stops), or subscribe in the game's mod browser.
 
-Known limitations of KITRIK's Tram Stops: stops snap only to street ends (placing them onto an existing street is not supported yet), 2 tracks per direction are switched off for now, and the Left Hand Traffic mod is not supported yet. See [TRAM_BOULEVARD_PLAN.md](TRAM_BOULEVARD_PLAN.md) for the plans.
+## The stops
 
-## Installing
+| Bus/Tram Island Stop | Tram Track Island Stop with Reversing | Tram Terminus |
+|---|---|---|
+| ![Bus/Tram Island Stop](luca_tram_stops_1/_metadata/4.jpg) | ![Tram Track Island Stop with Reversing](luca_tram_stops_1/_metadata/6.jpg) | ![Tram Terminus](luca_tram_stops_1/_metadata/2.jpg) |
+| For streets with the tram in the middle. 0 to 3 car lanes pass the stop on each side, buses optional. | Island stop on tram-only tracks, with an optional crossover at one or both ends so trams can reverse there. | End of a tram line without a turning loop: 1 to 4 stop tracks ending at a head platform with buffer stops. Trams reverse there. |
 
-Players: subscribe on mod.io (link above) and enable the mod in a new or existing game.
+**All stops:**
+- platform length 30 to 75 m
+- with or without overhead wire (the game's tram track tool on the stop switches it)
+- platforms, shelters and benches matching the era
+- vanilla-style prices
 
-Developers: link or copy `luca_tram_stops_1` into `...\Steam\userdata\<your Steam ID>\3493540\local\staging_area\` (or `local\mods\`, but never both: duplicate mod id), then restart the game.
+You find them in the road station menu.
 
-## Repository layout
+## Good to know
+
+- **Connecting streets:** connect any street to a stop and lay its tram tracks on the lanes you like with the tram track tool; the tracks lead into the middle at the stop.
+- **Placing into an existing street is not supported yet:** the game only lets these stops snap to the end of a street. To build one into an existing street, bulldoze a piece of the street about as long as the stop, place the stop into the gap and reconnect the other end.
+- **Passengers walk on sidewalks:** build the tram-only stops close to a street with sidewalks.
+- **No other mods needed.** The mod uses vanilla models and textures plus a few own meshes.
+
+## Mod compatibility
+
+Tested and working together:
+[Ultimate Light Rail](https://mod.io/g/transportfever3/m/ultimate-light-rail),
+[Street Lab](https://mod.io/g/transportfever3/m/street-lab),
+[Roads Plus](https://mod.io/g/transportfever3/m/roads-plus),
+[Bus And Truck Bay](https://mod.io/g/transportfever3/m/bus-and-truck-bay),
+[Zurich Bellevue Tram Station (modular)](https://mod.io/g/transportfever3/m/zurich-bellevue-tram-station-modular),
+[Elevated Stations](https://mod.io/g/transportfever3/m/elevated-stations),
+[Underground Railway Station](https://mod.io/g/transportfever3/m/underground-railway-station),
+[Railway Underpass](https://mod.io/g/transportfever3/m/eisenbahn-unterfhrung2).
+
+Not working yet: [Left Hand Traffic](https://mod.io/g/transportfever3/m/left-hand-traffic1). Trams cannot reach the stops in left-hand traffic.
+
+## Planned
+
+- Placing stops directly onto existing streets
+- Two stop tracks per direction (currently switched off)
+- Left-hand traffic support
+- Connecting highways directly to the island stops
+
+Bug reports and ideas are welcome: open an issue here or comment on the mod.io page.
+
+## For modders
+
+The whole mod is plain Lua and data, built with a few helper tools. Everything the game loads is in `luca_tram_stops_1/` (internal mod id `luca_tram_stops`).
 
 | Path | Content |
 |---|---|
-| `luca_tram_stops_1/` | KITRIK's Tram Stops as the game loads it (internal mod id `luca_tram_stops`) |
-| `tram_boulevard_1/` | Tram Boulevard as the game loads it |
-| `tools/gen_streets.py` | Generates the street templates of both mods (edit this, not the generated files) |
+| `luca_tram_stops_1/content/stations/luca_tram_stops/stops.script.lua` | All stop logic: street pieces, lanes, platforms, terminals, overhead wire |
+| `luca_tram_stops_1/content/stations/luca_tram_stops/*.con.lua` | The three stop constructions and their options |
+| `tools/gen_streets.py` | Generates the street templates (edit this, not the generated files) |
 | `tools/gen_mesh.py` | Generates the mod's own meshes (track strip, crosswalk, overhead wire) |
-| `tools/test_stops.js`, `tools/test_stops.lua` | Offline test of every stop option combination (`cd tools && npm install` once) |
-| `tools/check_lua.js`, `tools/check_resources.py` | Lua syntax check, check that every referenced resource exists |
-| `tools/make_icons.py`, `tools/gen_content_json.py` | Menu icons from screenshots, `_content.json` for mod.io uploads |
-| `notes/findings.md`, `notes/decisions.md` | What we learned about TF3 modding (with game file paths) and the design decisions |
-| `CLAUDE.md` | Working notes for AI-assisted development |
+| `tools/test_stops.js`, `tools/test_stops.lua` | Offline test of every stop option combination in a Lua VM |
+| `tools/check_lua.js`, `tools/check_resources.py` | Lua syntax check; check that every referenced model and street exists |
+| `tools/make_icons.py`, `tools/gen_content_json.py` | Menu icons from screenshots; `_content.json` for mod.io uploads |
+| `notes/findings.md`, `notes/decisions.md` | What I learned about TF3 modding (with game file paths) and the design decisions |
+
+Quick start:
+
+```sh
+cd tools && npm install && cd ..
+python tools/gen_streets.py          # regenerate street templates
+node tools/test_stops.js > out.txt   # offline test of all stop variants
+python tools/check_resources.py < out.txt
+```
+
+To try your changes in game, link or copy `luca_tram_stops_1` into `...\Steam\userdata\<your Steam ID>\3493540\local\mods\` (or `local\staging_area\` for mod.io uploads, never both) and restart the game.
+
+This repository also contains **Tram Boulevard** (`tram_boulevard_1/`), an unreleased prototype of a 38 m town boulevard with a bus/tram lane per direction and a matching island station.
 
 ## License
 
 Copyright (C) 2026 luca-preibsch (KITRIK)
 
-This project is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License version 3** (or, at your option, any later version), see [LICENSE](LICENSE). In short: you may use, change and republish it, but you must credit the original, publish your full source and keep it under the GPL.
+This project is free software under the **GNU General Public License v3.0** (or, at your option, any later version), see [LICENSE](LICENSE). You may use, change and republish it, but you must credit the original, publish your full source and keep it under the GPL.
 
-The license covers this repository's own work only. Models, textures, materials and other assets of Transport Fever 3 belong to Urban Games; this mod references them by path and does not include them. Other mods mentioned in the notes (Ultimate Light Rail, Street Lab, Left Hand Traffic) were studied for learning; none of their code is included.
+The license covers this repository's own work only. Models, textures, materials and other assets of Transport Fever 3 belong to Urban Games; the mod references them by path and does not include them. Other mods mentioned in the notes (Ultimate Light Rail, Street Lab, Left Hand Traffic) were studied for learning; none of their code is included.
 
 This mod was implemented with the help of an AI coding assistant.
