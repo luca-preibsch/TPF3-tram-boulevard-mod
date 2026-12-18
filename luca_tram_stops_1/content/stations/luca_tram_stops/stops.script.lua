@@ -445,8 +445,9 @@ local function buildIsland(cfg)
 	-- lane joints W/E: 3 m beyond the station zone (crossovers included); the 20 m outer pieces beyond
 	-- them hold the lane shift towards the player's street, so no extra margin is needed (the old 15 m
 	-- margin plus end pieces made the Bus/Tram stop far longer than its platforms)
-	local W = zoneW - 3 - (cfg.revW and XOVER or 0)
-	local E = zoneE + 3 + (cfg.revE and XOVER or 0)
+	local gap = cfg.tramStop and 3 or 1
+	local W = zoneW - gap - (cfg.revW and XOVER or 0)
+	local E = zoneE + gap + (cfg.revE and XOVER or 0)
 
 	local result = { subconstructions = {} }
 	-- tram-only: the engine draws the main tracks of the section itself (tramTrackType like the stub), so
@@ -458,10 +459,17 @@ local function buildIsland(cfg)
 	-- same template, as with the old end pieces: lanes starting right at the junction with the player's
 	-- street (where the engine builds its own transition lanes) were not routable ("no route" for lines).
 	-- Outer pieces 20 m: edges shorter than ~20 m made stops unbuildable.
-	local outer = 20
+	-- Street stops: the end pieces are a half-width variant (_x), so the width change towards the player's
+	-- street happens in two half steps 30 m apart (stop end, street joint) instead of one harsh S-bend.
+	local outer = cfg.endSection and 30 or 20
+	local endType = cfg.endSection or cfg.section
 	local Wo, Eo = W - outer, E + outer
-	constructionutil.addEdges({ { p(Wo, 0), p(W, 0) }, { p(W, 0), p(E, 0) }, { p(E, 0), p(Eo, 0) } }, result, "STREET",
-		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, { 0, 5 }, {})
+	constructionutil.addEdges({ { p(Wo, 0), p(W, 0) } }, result, "STREET",
+		{ type = endType, tramTrackType = cfg.sectionTrack }, false, { 0 }, {})
+	constructionutil.addEdges({ { p(W, 0), p(E, 0) } }, result, "STREET",
+		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, {}, {})
+	constructionutil.addEdges({ { p(E, 0), p(Eo, 0) } }, result, "STREET",
+		{ type = endType, tramTrackType = cfg.sectionTrack }, false, { 1 }, {})
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
 
 	local sub = { laneLists = {}, models = {} }
@@ -576,16 +584,17 @@ local function islandStreetUpdate(params)
 	local elec = (params.lts_elec or 1) == 1
 	local tracks = params.lts_tracks or 1
 	local ne = elec and "" or "_ne"
-	local section, sectionTrack
+	local section, sectionTrack, endSection
 	if n == 0 and not buses then
 		-- tram look (gravel, as the Tram Only stop); the engine draws the tracks via tramTrackType
 		section, sectionTrack = TEMPLATE_DIR .. "island_c0_t" .. tracks .. ne .. ".street_template", elec and "ELECTRIC" or "YES"
 	else
-		section, sectionTrack = TEMPLATE_DIR .. "island_c" .. n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne .. ".street_template", "NO"
+		local base = TEMPLATE_DIR .. "island_c" .. n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne
+		section, sectionTrack, endSection = base .. ".street_template", "NO", base .. "_x.street_template"
 	end
 	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
 	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
-		section = section, sectionTrack = sectionTrack, year = params.year })
+		section = section, sectionTrack = sectionTrack, endSection = endSection, year = params.year })
 end
 
 -- "Tram-only Island Stop": no cars, vanilla tram track look, optional crossover for reversing.
