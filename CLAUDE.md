@@ -17,7 +17,7 @@ Two mods in one repo. **Luca's Tram Stops** (`luca_tram_stops_1/`, current prior
 | Game | `D:\Spiele\Steam\steamapps\common\Transport Fever 3` |
 | Type definitions | `<game>\api\tealdef\api\type.d.tl`, `<game>\base\tealdef\scripts\construction\construction_util_serialized.d.tl` |
 | Log | (exact paths for this PC: `CLAUDE.local.md`, not committed) `C:\Program Files (x86)\Steam\userdata\<steam-id>\3493540\local\crash_dump\stdout.txt` (filter for `[TramBoulevard]`, `tram_boulevard`, `ERROR`, `Lua`) |
-| Local mods | `...\3493540\local\mods\tram_boulevard_1` and `...\luca_tram_stops_1` are **directory junctions** to the folders of the same name in this repo. The game reads the working copy directly, so restart the game or reload the save after changes. |
+| Local mods | `...\3493540\local\mods\tram_boulevard_1` and `...\3493540\local\staging_area\luca_tram_stops_1` are **directory junctions** to the folders of the same name in this repo (Luca's Tram Stops lives in the staging area for mod.io uploads; never also link it into `mods`, duplicate modId). The game reads the working copy directly, so restart the game or reload the save after changes. |
 | mod.io mods (read only) | `C:\Users\Public\mod.io\10640\mods\<id>\` |
 
 ## Repo layout
@@ -46,6 +46,7 @@ notes/                            findings + decisions
 - Regenerate streets: `python tools/gen_streets.py`
 - Syntax check before every hand-over: `find tram_boulevard_1 luca_tram_stops_1 -name "*.lua" -print0 | xargs -0 node tools/check_lua.js`
 - Offline stop test before every hand-over: `node tools/test_stops.js > out.txt; python -I tools/check_resources.py < out.txt` (must end with "0 failed" and "0 missing")
+- Before every mod.io upload: `python tools/gen_content_json.py` (writes `_content.json`; files not listed there are not loaded from staging/mod.io), raise `revision` in `mod.json` for updates, keep `_metadata/mod.io_fileid.txt` (link to the mod on mod.io; commit it). Upload from the in-game Mod Manager > My Mods; for updates the dialog must say "The existing mod on mod.io will be updated".
 - Regenerate meshes: `python tools/gen_mesh.py` (also verifies all our meshes: uint32 indices within range; a bad mesh crashes the game when the stop is selected)
 
 ## TF3 facts that bite (details in notes/findings.md)
