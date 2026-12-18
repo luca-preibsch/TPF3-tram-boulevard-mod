@@ -90,6 +90,17 @@ local function check(name, fn, params)
 			if not pl or pe[2] < 0 or pe[2] >= #pl.segs then errs[#errs + 1] = "personEdge out of range " .. pe[2] end
 		end
 	end
+	-- vehicle lanes: no very short pieces (a 1 m piece between the stop's joint and the second-track
+	-- switch crashed the game's routing: "AppendUntilEndOfStation" assertion, user test 2026-12-18)
+	for i, lane in ipairs(sub.laneLists) do
+		if lane.transportModes[1] ~= "PERSON" then
+			for _, seg in ipairs(lane.segs) do
+				local a, b = seg[1], seg[#seg]
+				local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+				if len < 2.9 then errs[#errs + 1] = string.format("vehicle lane %d has a %.1f m piece", i - 1, len) end
+			end
+		end
+	end
 	-- every lane end must join something: an edge node (vehicle lanes at y=+-path), another lane, or be linkable
 	for i, lane in ipairs(sub.laneLists) do
 		local nodes = laneNodes(lane)

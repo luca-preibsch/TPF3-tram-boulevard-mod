@@ -445,7 +445,9 @@ local function buildIsland(cfg)
 	-- lane joints W/E: 3 m beyond the station zone (crossovers included); the 20 m outer pieces beyond
 	-- them hold the lane shift towards the player's street, so no extra margin is needed (the old 15 m
 	-- margin plus end pieces made the Bus/Tram stop far longer than its platforms)
-	local gap = cfg.tramStop and 3 or 1
+	-- 2 tracks: zoneW is where the second-track switch starts; a 1 m lane piece between the joint and the
+	-- switch crashed the game's routing ("AppendUntilEndOfStation", user test 2026-12-18): 6 m as before
+	local gap = cfg.tramStop and 3 or (tracks == 2 and 6 or 1)
 	local W = zoneW - gap - (cfg.revW and XOVER or 0)
 	local E = zoneE + gap + (cfg.revE and XOVER or 0)
 
