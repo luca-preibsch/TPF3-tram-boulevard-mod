@@ -251,4 +251,4 @@ Decisions from the test:
 
 ### Known limitations / open questions (2026-12-17, after round 6)
 - Vanilla tram track and bus lane tools on our "Street with centre tram": not supported (engine logic unknown; the lane-variant experiment failed). Stops ignore the tools.
-- "Street markings" for the Tram & Bus Island Stop: user asked, skipped for now; which markings exactly (lane-end/merge arrows, tram lane markings)?
+- "Street markings" for the Bus/Tram Island Stop: user asked, skipped for now; which markings exactly (lane-end/merge arrows, tram lane markings)?

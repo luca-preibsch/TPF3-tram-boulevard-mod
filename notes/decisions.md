@@ -100,3 +100,6 @@ Replaces D20 ("Connecting street" option). The user requires that the tram track
 
 ## D23. Vanilla-like prices, icons tool (2026-12-18)
 Prices follow the vanilla Two-Sided Road Stop (60000, maintenance 10000 = 30000 / 5000 per side): 30000 per stop (terminal), a crossover like one stop, maintenance = cost / 6 (vanilla ratio). Menus show `description.attributes` cost / maintenance ranges like vanilla. Icons: `tools/make_icons.py` (Pillow) turns screenshots in `art/` into 120x75 + @2x icons and 720x405 + @2x previews (vanilla sizes: small_new_twosided.tga 120x75 RGBA, preview 720x405) and points the .con files at them (relative names, as vanilla).
+
+## D24. Final names (2026-12-18)
+Vanilla wording ("Road Stop", "Bus/Tram Station", "Tram Tracks"): **Bus/Tram Island Stop** (Bus-/Tram-Inselhaltestelle), **Tram Track Island Stop with Reversing** (Tramgleis-Inselhaltestelle mit Wendemöglichkeit; user wanted the reversing in the name), **Tram Terminus** (Tram-Endhaltestelle). Descriptions keep the "Luca's Tram Stops:" prefix.

@@ -1,6 +1,6 @@
 {
     "en": {
-        "LTS_ISLAND_NAME": "Tram & Bus Island Stop",
+        "LTS_ISLAND_NAME": "Bus/Tram Island Stop",
         "LTS_ISLAND_DESC": "Luca's Tram Stops: Stop with island platforms between the tracks in the middle and the car lanes, so passengers board on the right in both directions. It can be used by buses and trams. Options: 0 to 3 car lanes passing per direction, one or two stop tracks per direction, buses, electrification, platform length. Connect any street; lay its tram tracks on the lanes you like with the tram track tool.",
         "LTS_TERMINAL_NAME": "Tram Terminal Loop",
         "LTS_TERMINAL_DESC": "Luca's Tram Stops: End of a tram line: the track fans out into 2 to 4 parallel stop tracks, then a single track turns in a half circle and runs back to the entry.",
@@ -21,7 +21,7 @@
         "LTS_PARAM_TRACKS": "Tracks per direction",
         "LTS_PARAM_BUS": "Buses",
         "LTS_PARAM_TTRACKS": "Stop tracks",
-        "LTS_HEAD_NAME": "Tram Head Terminal",
+        "LTS_HEAD_NAME": "Tram Terminus",
         "LTS_HEAD_DESC": "Luca's Tram Stops: End stop for tram lines without a turning loop: the tracks split into 1 to 4 stop tracks that end at a platform, where trams reverse. Options: stop tracks, electrification, platform length.",
         "LTS_PARAM_HTRACKS": "Stop tracks",
         "LTS_PARAM_REVERSE": "Crossover for reversing",
@@ -29,13 +29,13 @@
         "LTS_REV_START": "Start",
         "LTS_REV_END": "End",
         "LTS_REV_BOTH": "Both",
-        "LTS_ISLAND_TRAM_NAME": "Tram Only Island Stop",
+        "LTS_ISLAND_TRAM_NAME": "Tram Track Island Stop with Reversing",
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Stop with island platforms on tram tracks. It can be used by trams. Options: one or two stop tracks per direction, a crossover at one or both ends so trams can reverse, electrification, platform length.",
         "LTS_PARAM_ELEC": "Electrified",
         "LTS_PARAM_CARS": "Car lanes passing (per direction)"
     },
     "de": {
-        "LTS_ISLAND_NAME": "Tram- & Bus-Inselhaltestelle",
+        "LTS_ISLAND_NAME": "Bus-/Tram-Inselhaltestelle",
         "LTS_ISLAND_DESC": "Luca's Tram Stops: Haltestelle mit Inselbahnsteigen zwischen den Gleisen in der Mitte und den Autospuren, so steigen Passagiere in beiden Richtungen rechts ein. Kann von Bussen und Trams genutzt werden. Optionen: 0 bis 3 durchgehende Autospuren je Richtung, ein oder zwei Haltegleise je Richtung, Busse, Elektrifizierung, Bahnsteiglänge. Beliebige Straße anschließen; ihre Tramgleise mit dem Tramgleis-Werkzeug auf die gewünschten Spuren legen.",
         "LTS_TERMINAL_NAME": "Tram-Wendeschleife",
         "LTS_TERMINAL_DESC": "Luca's Tram Stops: Endstation: das Gleis teilt sich in 2 bis 4 parallele Haltegleise, danach führt ein einzelnes Gleis im Halbkreis zurück zur Einfahrt.",
@@ -56,7 +56,7 @@
         "LTS_PARAM_TRACKS": "Gleise je Richtung",
         "LTS_PARAM_BUS": "Busse",
         "LTS_PARAM_TTRACKS": "Haltegleise",
-        "LTS_HEAD_NAME": "Tram-Kopfendstelle",
+        "LTS_HEAD_NAME": "Tram-Endhaltestelle",
         "LTS_HEAD_DESC": "Luca's Tram Stops: Endhaltestelle für Tramlinien ohne Wendeschleife: Die Gleise teilen sich in 1 bis 4 Haltegleise, die an einem Bahnsteig enden, wo die Trams wenden. Optionen: Haltegleise, Elektrifizierung, Bahnsteiglänge.",
         "LTS_PARAM_HTRACKS": "Haltegleise",
         "LTS_PARAM_REVERSE": "Gleiswechsel zum Wenden",
@@ -64,7 +64,7 @@
         "LTS_REV_START": "Anfang",
         "LTS_REV_END": "Ende",
         "LTS_REV_BOTH": "Beide",
-        "LTS_ISLAND_TRAM_NAME": "Inselhaltestelle nur Tram",
+        "LTS_ISLAND_TRAM_NAME": "Tramgleis-Inselhaltestelle mit Wendemöglichkeit",
         "LTS_ISLAND_TRAM_DESC": "Luca's Tram Stops: Haltestelle mit Inselbahnsteigen an Tramgleisen. Kann von Trams genutzt werden. Optionen: ein oder zwei Haltegleise je Richtung, Gleiswechsel an einem oder beiden Enden zum Wenden, Elektrifizierung, Bahnsteiglänge.",
         "LTS_PARAM_ELEC": "Elektrifiziert",
         "LTS_PARAM_CARS": "Durchgehende Autospuren (je Richtung)"
