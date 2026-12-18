@@ -282,3 +282,7 @@ Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every gener
 - 3 car lanes passing: 10 m and 13 m own-width ends cannot be connected to a street; 30 m worked; now 20 m (to be confirmed).
 - 3 car lanes passing with 20 m ends: connects (user test 2026-12-18). Other variants now 15 m ends.
 - Bus/Tram stop with 0 car lanes showed no rails with tramTrackType NO: its bus/tram lanes are the outermost lanes; rails only via tramTrackType (as on the tram-only stop). Fixed 2026-12-18.
+
+## 32. Publishing (in-game uploader, 2026-12-18)
+- TF3 uploads mods to mod.io from the in-game Mod Manager (gui `mod_manager_react_util.tl`: ModUploadForm with validation, changelog, terms, public toggle). Cover image = `_metadata/0.png` (required, "No valid cover image found"); further images in `_metadata` are the gallery (png/jpg). Summary max 100 characters; a description is required to upload. Title/summary/description/tags are prefilled from `_metadata/modinfo.json` and editable in the form.
+- A failed validation can still be uploaded but goes to a manual review queue and is likely denied: fix validation issues first.

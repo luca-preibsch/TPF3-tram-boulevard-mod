@@ -1,10 +1,17 @@
 {
     "name": "Luca's Tram Stops",
-    "summary": "Tram and bus stops for vanilla streets: centre-island stops for medium and large tram streets.",
-    "description": "Tram and bus stops that you build into ordinary vanilla tram streets. Centre-island stops: the tracks move to the middle of the street, and island platforms sit between the tracks and the car lanes, so passengers board on the right in both directions. For medium (4-lane) and large (6-lane) tram streets. Work in progress.",
+    "summary": "Island tram stops in the middle of the street, tram-only stops with reversing, and a terminus.",
+    "description": "Tram stops the way they look in real cities: the tracks run in the middle of the street and passengers wait on island platforms between the tracks and the car lanes.\n\nThree stops:\n\n- Bus/Tram Island Stop: for streets with the tram in the middle. 0 to 3 car lanes pass the stop on each side, one or two stop tracks per direction, buses optional. Connect any street and lay its tram tracks on the lanes you like with the tram track tool; the tracks lead into the middle at the stop.\n- Tram Track Island Stop with Reversing: island stop on tram-only tracks, one or two tracks per direction, with an optional crossover at one or both ends so trams can reverse there.\n- Tram Terminus: end of a tram line without a turning loop. The track splits into 1 to 4 stop tracks that end at a head platform with buffer stops; trams reverse there.\n\nAll stops: platform length 30 to 75 m, with or without overhead wire (the tram tool on the stop switches it), platforms, shelters and benches matching the era, vanilla-style prices. Find them in the road station menu.\n\nNo other mods needed. Uses only vanilla models and textures plus a few own meshes.",
     "authors": [
-        { "name": "KITRIK", "role": "CREATOR" }
+        {
+            "name": "KITRIK",
+            "role": "CREATOR"
+        }
     ],
-    "tags": [ "Tram", "Bus Stop", "Station" ],
+    "tags": [
+        "Tram",
+        "Bus Stop",
+        "Station"
+    ],
     "url": ""
 }
