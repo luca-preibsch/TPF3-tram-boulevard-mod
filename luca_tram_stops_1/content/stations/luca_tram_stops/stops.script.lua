@@ -621,6 +621,24 @@ local function buildIsland(cfg)
 
 	finishStation(sub, terminals)
 	result.subconstructions[1] = sub
+	-- Left-hand traffic: the engine draws no rails or overhead wire on the stop's tram lanes there (findings
+	-- §35); forTraffic() calls this before mirroring, so the stop draws them itself along its whole length.
+	result._lhtVisuals = function()
+		local hw = n >= 1 and (yCurb + 2.5) or (yZone - 0.5) -- cross-span poles: outer sidewalk / road edge
+		for _, s in ipairs({ -1, 1 }) do
+			addTrackVisual(sub, { { p(Wo, s * y1), p(Eo, s * y1) } }, false)
+			if cfg.elec then addWireLine(sub, { { Wo, s * y1 }, { Eo, s * y1 } }) end
+		end
+		if cfg.elec then
+			for _, mx in ipairs(mastXs(px0 + 1, px1 - 1, shelterX)) do
+				addArmMast(sub, mx, -y1, 1) -- on platform A (y -5.5), arm over the track at -2.5
+				addArmMast(sub, mx, y1, -1)
+			end
+			local xs = { Wo + 2, Eo - 2 }
+			if pa - (Wo + 2) > 20 then xs[#xs + 1] = (pa + Wo) / 2; xs[#xs + 1] = (pb + Eo) / 2 end
+			for _, x in ipairs(xs) do addCrossSpan(sub, x, -hw, hw, { -y1, y1 }) end
+		end
+	end
 	result.snapPoint = snapAt(Wo)
 	-- vanilla pricing: like the Two-Sided Road Stop, 30000 per stop (terminal) and maintenance = cost / 6;
 	-- a crossover costs as much as one stop
@@ -896,9 +914,9 @@ end
 -- Detection: the game API is not available in updateFn (api.res nil), but the LHT mod's own config file
 -- can be loaded when (and only when) that mod is active.
 local lhtCache = nil
--- Parked (2026-12-18): five in-game attempts never got rails/overhead wire or tram access on the island
--- stops in LHT (findings §35). Switched off; the code stays for a later attempt (set to true).
-local LHT_SUPPORT_ENABLED = false
+-- LHT attempt 6 (2026-12-18): pre-converted _lht templates (LHT mod skips them) + mirrored stop + own
+-- rails and overhead wire on the island stops. Set to false to park again (findings §35).
+local LHT_SUPPORT_ENABLED = true
 
 local function leftHandTraffic()
 	if LTS_FORCE_LHT ~= nil then return LTS_FORCE_LHT end -- offline test hook
@@ -1005,7 +1023,10 @@ local function mirrorResult(result)
 end
 
 local function forTraffic(result)
+	local visuals = result._lhtVisuals
+	result._lhtVisuals = nil
 	if not leftHandTraffic() then return result end
+	if visuals then visuals() end -- own rails and overhead wire (drawn in RHT coordinates, mirrored below)
 	-- our island templates: use the _lht variants (road-lane offsets pre-negated for the LHT mod's flip)
 	for _, list in ipairs(result.edgeLists or {}) do
 		local t = list.params and list.params.type
