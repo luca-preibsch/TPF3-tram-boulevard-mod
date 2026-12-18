@@ -896,9 +896,13 @@ end
 -- Detection: the game API is not available in updateFn (api.res nil), but the LHT mod's own config file
 -- can be loaded when (and only when) that mod is active.
 local lhtCache = nil
+-- Parked (2026-12-18): five in-game attempts never got rails/overhead wire or tram access on the island
+-- stops in LHT (findings §35). Switched off; the code stays for a later attempt (set to true).
+local LHT_SUPPORT_ENABLED = false
 
 local function leftHandTraffic()
 	if LTS_FORCE_LHT ~= nil then return LTS_FORCE_LHT end -- offline test hook
+	if not LHT_SUPPORT_ENABLED then return false end
 	if lhtCache ~= nil then return lhtCache end
 	local ok, cfg = pcall(require, "left_hand_traffic_1::/lht/config.lua")
 	lhtCache = ok and type(cfg) == "table" and cfg.modId == "left_hand_traffic_1" or false
