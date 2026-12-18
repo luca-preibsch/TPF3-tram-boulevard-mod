@@ -25,7 +25,8 @@ Two mods in one repo. **Luca's Tram Stops** (`luca_tram_stops_1/`, current prior
 luca_tram_stops_1/                mod "Luca's Tram Stops" (modId "luca_tram_stops")
   content/infrastructure/street/luca_tram_stops/*.street_template.lua  GENERATED (centre_*, island_c*_t*, tram_track_1, tram_rail)
   content/models/luca_tram_stops/  crosswalk.mdl + crosswalk_lod0.msh(.blob) GENERATED mesh
-  content/stations/luca_tram_stops/island|terminal_loop|head_terminal.con.lua + stops.script.lua (ALL logic, one file: no mod-file require)
+  content/stations/luca_tram_stops/island|island_tram|head_terminal.con.lua + stops.script.lua (ALL logic, one file: no mod-file require)
+parked/                           content kept out of the mods (terminal_loop.con.lua, see parked/README.md)
 tram_boulevard_1/                 the mod (modId "tram_boulevard"; folder keeps the _1 suffix)
   mod.json                        severityRemove "Critical"
   strings.json                    en + de; keys used with _("KEY")
@@ -69,6 +70,6 @@ notes/                            findings + decisions
 
 ## Status
 - Phase 0: done.
-- **Current priority: "Luca's Tram Stops" (plan §10 and §12)**, a separate mod for vanilla streets, published first. Round 6 tested OK 2026-12-17 (pattern gone, terminals, switches). Round 7 **built, waiting for test**: zebras leave out the rails; stops react to the tram tool like the vanilla depot (tracks always kept, catenary follows the tool); Tram & Bus island option "Connecting street" (middle / side / none, D20). Vanilla tram/bus tools on our streets: unsupported (experiment failed, see findings §26). Open: catenary over drawn tracks, street markings (to clarify), placement into existing streets, preview pictures, release packaging. Catalogue: plan §13.
+- **Current priority: "Luca's Tram Stops" (plan §10 and §12)**, a separate mod for vanilla streets, published first. Round 6 tested OK 2026-12-17 (pattern gone, terminals, switches). Round 7 **built, waiting for test**: zebras leave out the rails; stops react to the tram tool like the vanilla depot (tracks always kept, catenary follows the tool); Tram & Bus island option "Connecting street" (middle / side / none, D20). Vanilla tram/bus tools on our streets: unsupported (experiment failed, see findings §26). Open: catenary over drawn tracks, street markings (to clarify), placement into existing streets, preview pictures, release packaging. Catalogue: plan §13. Terminal loop parked 2026-12-18 (D21, `parked/`).
 - Milestone 1 (boulevard): **done and tested 2026-12-02** ("Tram Boulevard" from 1940, cost 700/110; "Tram Island Station"). Open polish for the curb: make it wider (e.g. 0.8-1 m) and stop the "steps" on slopes (1 m pieces stay horizontal). Ideas: look for a slope/elevation option for edge addons (street style assets have `alignToElevation`), shorter pieces, or a different separator. Placing the station into an existing street moved to Milestone S.
 - Source on GitHub: `luca-preibsch/TPF3-tram-boulevard-mod`. Keep personal data (Steam ID, local user paths) out of committed files; put them in `CLAUDE.local.md` (ignored).

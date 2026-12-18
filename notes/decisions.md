@@ -91,3 +91,6 @@ The tram track / catenary tool rebuilds our stops (`upgradeFn`). Removing tracks
 
 ## D20. Connecting street option on the Tram & Bus Island Stop
 Option "Connecting street": tram in the middle (our centre street, now always the tram-only variant: no bus lane on the stubs, user wish) / tram at the side (vanilla town_new_medium/large with tramTrackType: vanilla puts trams on the outer lanes; the tram tool works on these streets) / no tram (same vanilla street, tracks NO). On a stop with a vanilla connection the tram tool switches side <-> none. The 2-lane layout uses town_new_small + tramTrackType for all three (middle = side there). Open question for the test: do trams on the outer lanes and buses from the car lanes reach the stop's centre lanes across the node?
+
+## D21. Terminal loop parked (2026-12-18)
+The user doesn't fully like the Tram Terminal Loop yet: kept, but removed from the mod. Only its `.con.lua` moved to `parked/`; `terminalFn`, its strings and the offline test stay, so it can come back by moving the file back.
