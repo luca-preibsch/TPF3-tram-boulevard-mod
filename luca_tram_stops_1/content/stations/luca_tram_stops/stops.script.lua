@@ -470,26 +470,29 @@ local function buildIsland(cfg)
 	-- on the outer lanes), so the whole width change and all tram connections happen in ONE crossing at the
 	-- inner joint right after the platforms, and the player's street continues it without a second joint.
 	-- The crossing grows with the length of the pieces next to it (40 m = big, 13-20 m = cramped): 30 m.
-	local endLen = cfg.tramStop and 20 or (n >= 3 and (tracks == 2 and 40 or 30) or 13)
+	-- The station runs on in its own width beyond the platforms (same template, looks like the station):
+	-- the stop's lanes must join at a node between two of its own pieces (joined at the node shared with
+	-- the player's street, lines found no route). 10 m is the shortest piece proven buildable; 3 car lanes
+	-- passing (46-58 m wide) could not be connected with 13 m, so 30 / 40 m there.
+	local endLen = cfg.tramStop and 20 or (n >= 3 and (tracks == 2 and 40 or 30) or 10)
 	local ends = { { cfg.section, endLen } }
 	local function endPieces(x0, dir)
 		local x = x0
 		for k, piece in ipairs(ends) do
 			local nx = x + dir * piece[2]
 			constructionutil.addEdges({ { p(math.min(x, nx), 0), p(math.max(x, nx), 0) } }, result, "STREET",
-				{ type = piece[1], tramTrackType = cfg.sectionTrack }, cfg.released or false,
+				{ type = piece[1], tramTrackType = cfg.sectionTrack }, false,
 				(k == #ends) and { dir < 0 and 0 or 1 } or {}, {})
 			x = nx
 		end
 		return x
 	end
-	-- cfg.released (Bus/Tram stop): all nodes free, so every piece becomes an ordinary street after
-	-- building and the vanilla tram tool works on each lane (user requirement). The stop's lanes still join
-	-- at the INNER nodes W/E (between two pieces of the same template), never at the node shared with the
-	-- player's street (lanes joined there were not routable). Test 2026-12-18: do lines still find the stop
-	-- when the pieces are released streets? (side effect: the street stays when the stop is bulldozed)
+	-- All nodes fixed: the stop and its street are one construction (bulldozed together, lines find it).
+	-- The vanilla tram tool cannot change single lanes of construction edges, and tracks on the stop's own
+	-- outer lanes make the engine lay every tram connection at the inner joint (track tangle), so the tool
+	-- on the stop only switches the overhead wire; the player's street takes the tool on every lane.
 	constructionutil.addEdges({ { p(W, 0), p(E, 0) } }, result, "STREET",
-		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, cfg.released or false, {}, {})
+		{ type = cfg.section, tramTrackType = cfg.sectionTrack }, false, {}, {})
 	local Wo = endPieces(W, -1)
 	local Eo = endPieces(E, 1)
 	for _, list in ipairs(result.edgeLists) do list.alignTerrain = true end
@@ -616,7 +619,7 @@ local function islandStreetUpdate(params)
 	end
 	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
 	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
-		section = section, sectionTrack = sectionTrack, released = true, year = params.year })
+		section = section, sectionTrack = sectionTrack, year = params.year })
 end
 
 -- "Tram-only Island Stop": no cars, vanilla tram track look, optional crossover for reversing.
