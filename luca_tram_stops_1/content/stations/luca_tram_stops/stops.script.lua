@@ -914,9 +914,10 @@ end
 -- Detection: the game API is not available in updateFn (api.res nil), but the LHT mod's own config file
 -- can be loaded when (and only when) that mod is active.
 local lhtCache = nil
--- LHT attempt 6 (2026-12-18): pre-converted _lht templates (LHT mod skips them) + mirrored stop + own
--- rails and overhead wire on the island stops. Set to false to park again (findings §35).
-local LHT_SUPPORT_ENABLED = true
+-- PARKED (2026-12-18) after six in-game attempts (findings §35): last state = pre-converted _lht templates +
+-- mirrored stop + own rails/wire; rails visible but lines report "tram track missing" at the joint with
+-- the player's street. Switched off; code kept for a later attempt (with the LHT mod's verbose diagnostics).
+local LHT_SUPPORT_ENABLED = false
 
 local function leftHandTraffic()
 	if LTS_FORCE_LHT ~= nil then return LTS_FORCE_LHT end -- offline test hook
