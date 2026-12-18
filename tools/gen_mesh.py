@@ -117,6 +117,8 @@ if __name__ == "__main__":
     # tram track (rails texture) piece: 4 m along x, 2 m across; vanilla street tram track tiles 2 x 2 m
     # and repeats only along the rails (wrapS), so u runs along x
     quad("tramtrack_lod0", 4.0, 2.0, 2.0, 1.0, u_along_x=True)
+    # 1 m piece for curves (switches, crossovers): same texture scale, so curves show no corners
+    quad("tramtrack1_lod0", 1.0, 2.0, 0.5, 1.0, u_along_x=True)
     # overhead wire piece for drawn tracks: 4 m along x, 3 cm thick (vanilla tram cable material)
     tube("tramwire_lod0", 4.0, 0.03)
     for f in os.listdir(OUT):

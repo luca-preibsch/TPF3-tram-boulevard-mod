@@ -23,6 +23,7 @@ local TEMPLATE_DIR = "luca_tram_stops::/infrastructure/street/luca_tram_stops/"
 local VANILLA_TRAM_TRACK = "::/infrastructure/street/tram/tram_new.street_template"
 local CROSSWALK = "luca_tram_stops::/models/luca_tram_stops/crosswalk.mdl"   -- 3 m x 2.5 m painted piece
 local TRACK = "luca_tram_stops::/models/luca_tram_stops/tramtrack.mdl"       -- 4 x 2 m vanilla tram track texture
+local TRACK_1M = "luca_tram_stops::/models/luca_tram_stops/tramtrack_1m.mdl" -- 1 x 2 m piece for curves
 local WIRE = "luca_tram_stops::/models/luca_tram_stops/tramwire.mdl"        -- 4 m overhead wire piece
 local MAST = "::/assets/streets/tram_pole_crossbar.mdl" -- vanilla tram mast; arm along +y, ends 3.13 m out at z 5.2
 local POLE = "::/assets/streets/tram_pole.mdl"          -- vanilla plain tram mast (cross-span ends)
@@ -37,7 +38,7 @@ local WALK_GTEX = "::/infrastructure/street/shared/pedestrian_connection.gtex" -
 
 local LENGTHS = { 30, 45, 60, 75 }
 local MARGIN = 15        -- street between platform end and the end of the stop section (m)
-local XOVER = 20         -- crossover length (m)
+local XOVER = 25         -- crossover length (m); 20 m looked harsh (radius ~20 m), 25 m ~ 31 m
 local SW = 30            -- switch length of the second track (m); 18 m looked kinked
 local STUB_TRAM = 20     -- end piece length for tram-only stops (narrow, no need for 40 m)
 local STOP_COST = 30000  -- per stop, as one side of the vanilla Two-Sided Road Stop (60000 / 10000 per year)
@@ -209,7 +210,23 @@ end
 -- strip is painted underneath, as vanilla tram-only tracks have (only visible where no street lies).
 local function addTrackVisual(sub, segs, ground)
 	for _, seg in ipairs(segs) do
-		local pts = sample(seg)
+		-- straights: 4 m pieces; curves: 1 m pieces (2.5 m pieces showed corners in switches and crossovers)
+		local curve = #seg == 4
+		local pts, id, unit = sample(seg), TRACK, 4
+		if curve then
+			local fine = {}
+			local P0, P1, P2, P3 = seg[1], seg[2], seg[3], seg[4]
+			local approx = 0
+			for i = 1, #pts - 1 do approx = approx + math.sqrt((pts[i + 1][1] - pts[i][1]) ^ 2 + (pts[i + 1][2] - pts[i][2]) ^ 2) end
+			local n = math.max(4, math.ceil(approx))
+			for i = 0, n do
+				local t = i / n
+				local u = 1 - t
+				local a, b, c, d = u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t
+				fine[#fine + 1] = { a * P0[1] + b * P1[1] + c * P2[1] + d * P3[1], a * P0[2] + b * P1[2] + c * P2[2] + d * P3[2] }
+			end
+			pts, id, unit = fine, TRACK_1M, 1
+		end
 		for i = 1, #pts - 1 do
 			local a, b = pts[i], pts[i + 1]
 			local dx, dy = b[1] - a[1], b[2] - a[2]
@@ -217,7 +234,7 @@ local function addTrackVisual(sub, segs, ground)
 			if len > 0.01 then
 				local nx, ny = -dy / len, dx / len
 				local mx, my = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
-				sub.models[#sub.models + 1] = { id = TRACK, transf = { dx / 4, dy / 4, 0, 0, nx, ny, 0, 0, 0, 0, 1, 0, mx, my, 0, 1 } }
+				sub.models[#sub.models + 1] = { id = id, transf = { dx / unit, dy / unit, 0, 0, nx, ny, 0, 0, 0, 0, 1, 0, mx, my, 0, 1 } }
 			end
 		end
 	end
