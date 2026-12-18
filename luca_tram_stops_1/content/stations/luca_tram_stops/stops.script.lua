@@ -586,10 +586,12 @@ local function buildIsland(cfg)
 	-- 2.5 m before the joints: on the sidewalk (z 0.15) to the inner joints W/E when the stop has
 	-- sidewalks, otherwise (no car lanes, tram-only) at ground level to the outer joints where the
 	-- player's street with its sidewalks connects.
+	-- Update (user test 2026-12-18): ends near the joints of the stop's OWN pieces were not linked either.
+	-- Vanilla linkable lanes (underground stop entrance) link to a DIFFERENT street next to them, so the
+	-- walkways now run to 1 m before the outer joints, where the player's street with its sidewalks starts.
 	for _, s in ipairs({ 1, -1 }) do
 		local y, z = s * yStart, zEnd
-		local x0, x1 = W + 2.5, E - 2.5
-		if n == 0 then x0, x1 = Wo + 2.5, Eo - 2.5 end
+		local x0, x1 = Wo + 1, Eo - 1
 		add(laneutil.createLane(path({ p(x0, y, z), p(c, y, z) }), { "PERSON" }, PERSON_SPEED, 2, true))
 		add(laneutil.createLane(path({ p(c, y, z), p(x1, y, z) }), { "PERSON" }, PERSON_SPEED, 2, true))
 	end
