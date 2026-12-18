@@ -22,10 +22,8 @@ local stubs = {
 				entries[#entries + 1] = seg[1]; entries[#entries + 1] = seg[#seg]
 				local a, b = seg[1], seg[#seg]
 				local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
-				-- the game refused a stop with a 3 m section edge ("Bau nicht moeglich"); keep every edge >= 20 m,
-				-- except the 10 m end pieces of the street stops' stepped width change (to be confirmed in game)
-				local minLen = (params.type or ""):find("_x%d") and 9.9 or 19.9
-				if len < minLen then error(string.format("edge only %.1f m long (min %.0f m)", len, minLen + 0.1)) end
+				-- the game refused a stop with a 3 m section edge ("Bau nicht moeglich"); keep every edge >= 20 m
+				if len < 19.9 then error(string.format("edge only %.1f m long (min 20 m)", len)) end
 			end
 			USED[params.type] = true
 			for _, i in ipairs(snap or {}) do assert(entries[i + 1], "snap node out of range " .. i) end
