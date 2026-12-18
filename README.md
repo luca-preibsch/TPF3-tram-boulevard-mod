@@ -34,7 +34,7 @@ Developers: link or copy `luca_tram_stops_1` into `...\Steam\userdata\<your Stea
 
 ## License
 
-Copyright (C) 2026 KITRIK
+Copyright (C) 2026 luca-preibsch (KITRIK)
 
 This project is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License version 3** (or, at your option, any later version), see [LICENSE](LICENSE). In short: you may use, change and republish it, but you must credit the original, publish your full source and keep it under the GPL.
 
