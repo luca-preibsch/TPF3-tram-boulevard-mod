@@ -280,3 +280,4 @@ Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every gener
 - 3 car lanes passing (46-58 m wide) could not be connected with 13 m end pieces; now 30 m (40 m with 2 tracks).
 - Round 11 (2026-12-18): the `lts_outer` option (tramTrackType on the stop's own edges) made the engine lay every tram connection (outer <-> middle, U-turns) at the inner joint where the stop's laneLists attach: a track tangle right after the platforms. Removed. Outer-lane tracks stay on the player's street; trams merge into the middle tracks at the outer joint (the "big joint" the user likes). Rule: never give the stop's own edges outer-lane tracks.
 - 3 car lanes passing: 10 m and 13 m own-width ends cannot be connected to a street; 30 m worked; now 20 m (to be confirmed).
+- 3 car lanes passing with 20 m ends: connects (user test 2026-12-18). Other variants now 15 m ends.
