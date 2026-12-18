@@ -578,6 +578,16 @@ local function buildIsland(cfg)
 		table.insert(pts, #pts, p(c, -(yCurb - 0.1), 0))
 	end
 	add(laneutil.createLane(path(pts), { "PERSON" }, PERSON_SPEED, 2, true))
+	-- Walkways along both sidewalks from the crosswalk to the inner nodes W/E, ending EXACTLY on the
+	-- sidewalk lanes of the stop's own street pieces (lanes join where end points coincide, at nodes the
+	-- construction owns, as the tram lanes do). The linkable crosswalk alone ended on the stop's own
+	-- sidewalk and was apparently never linked: nobody waited, alighting passengers vanished (user test).
+	if n >= 1 then
+		for _, s in ipairs({ 1, -1 }) do
+			add(laneutil.createLane(path({ p(W, s * ySidewalk, Z_SIDEWALK), p(c, s * ySidewalk, Z_SIDEWALK),
+				p(E, s * ySidewalk, Z_SIDEWALK) }), { "PERSON" }, PERSON_SPEED, 2, false))
+		end
+	end
 	local yOuter = PLATFORM_CENTRES[tracks] + PLATFORM_W / 2
 	if n >= 1 then
 		addCrosswalkPaint(sub.models, c, yOuter, yCurb)
