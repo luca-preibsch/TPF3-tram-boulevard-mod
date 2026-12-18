@@ -41,6 +41,10 @@ local LENGTHS = { 30, 45, 60, 75 }
 local XOVER = 25         -- crossover length (m); 20 m looked harsh (radius ~20 m), 25 m ~ 31 m
 local SW = 30            -- switch length of the second track (m); 18 m looked kinked
 local STUB_TRAM = 20     -- end piece length for tram-only stops (narrow, no need for 40 m)
+-- 2 tracks per direction: switched off for release (routing crash "AppendUntilEndOfStation" whenever a
+-- vehicle routes through a 2-track stop, findings §34). The code stays; set to true to work on it again
+-- (planned: rebuild the second track from rail-like lanes).
+local TWO_TRACKS_ENABLED = false
 local STOP_COST = 30000  -- per stop, as one side of the vanilla Two-Sided Road Stop (60000 / 10000 per year)
 local CAP = 0.8          -- platform end cap length (m)
 local PLATFORM_W = 3.0   -- platform width (m)
@@ -632,7 +636,7 @@ local function islandStreetUpdate(params)
 	local n = math.max(0, math.min(3, (params.lts_cars or 2) - 1))
 	local buses = (params.lts_bus or 1) == 1
 	local elec = (params.lts_elec or 1) == 1
-	local tracks = params.lts_tracks or 1
+	local tracks = TWO_TRACKS_ENABLED and (params.lts_tracks or 1) or 1
 	local ne = elec and "" or "_ne"
 	local section, sectionTrack
 	if n == 0 and not buses then
@@ -653,7 +657,7 @@ end
 -- "Tram-only Island Stop": no cars, vanilla tram track look, optional crossover for reversing.
 local function islandTramUpdate(params)
 	local elec = (params.lts_elec or 1) == 1
-	local tracks = params.lts_tracks or 1
+	local tracks = TWO_TRACKS_ENABLED and (params.lts_tracks or 1) or 1
 	local rev = params.lts_reverse or 1 -- 1 none, 2 start, 3 end, 4 both
 	local section = TEMPLATE_DIR .. "island_c0_t" .. tracks .. (elec and "" or "_ne") .. ".street_template"
 	print(string.format("[LucasTramStops] island (tram only): tracks=%d reverse=%d elec=%s year=%s", tracks, rev, tostring(elec), tostring(params.year)))

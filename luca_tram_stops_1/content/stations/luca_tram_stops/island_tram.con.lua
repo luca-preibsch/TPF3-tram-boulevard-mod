@@ -8,7 +8,7 @@ return {
 	description = {
 		attributes = {
 			cost = { 60000, -1, },
-			maintenanceCost = { 10000, 30000, },
+			maintenanceCost = { 10000, 20000, },
 		},
 		name = _("LTS_ISLAND_TRAM_NAME"),
 		description = _("LTS_ISLAND_TRAM_DESC"),
@@ -44,14 +44,6 @@ return {
 	},
 	snapping = { rail = false, road = true, water = false, },
 	params = {
-		{
-			key = "lts_tracks",
-			name = _("LTS_PARAM_TRACKS"),
-			values = { "1", "2", },
-			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
 		{
 			key = "lts_reverse",
 			name = _("LTS_PARAM_REVERSE"),

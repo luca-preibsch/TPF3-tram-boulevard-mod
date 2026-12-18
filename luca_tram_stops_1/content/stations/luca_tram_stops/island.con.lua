@@ -8,7 +8,7 @@ return {
 	description = {
 		attributes = {
 			cost = { 60000, -1, },
-			maintenanceCost = { 10000, 20000, },
+			maintenanceCost = { 10000, 10000, },
 		},
 		name = _("LTS_ISLAND_NAME"),
 		description = _("LTS_ISLAND_DESC"),
@@ -49,14 +49,6 @@ return {
 			name = _("LTS_PARAM_CARS"),
 			values = { "0", "1", "2", "3", },
 			defaultIndex = 2, -- 1-based in TF3: 1 car lane per direction
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
-			key = "lts_tracks",
-			name = _("LTS_PARAM_TRACKS"),
-			values = { "1", "2", },
-			defaultIndex = 1, -- 1-based in TF3
 			uiType = "Button",
 			displayMode = "Horizontal",
 		},

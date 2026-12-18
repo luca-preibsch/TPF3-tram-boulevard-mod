@@ -115,3 +115,6 @@ D26 result: with released pieces the tool worked on every lane, but lines did NO
 
 ## D28. Display name "KITRIK's Tram Stops" (2026-12-18)
 User decision before the first upload: the mod is shown as "KITRIK's Tram Stops" (mod.io / modinfo name, prefix of all stop and street descriptions, en + de). modId `luca_tram_stops`, folder and internal resource paths stay unchanged (invisible to players; changing them would break the staging link and existing saves).
+
+## D29. 2 tracks per direction switched off for release (2026-12-18)
+Every Bus/Tram stop with 2 tracks per direction crashed the game about a minute after placing, as soon as vehicles routed through it (`AppendUntilEndOfStation`, findings §34), with angled and with straight connections, also after the 1 m lane piece fix. Likely cause: branching street-type laneLists (switches) inside a station; the Ultimate Light Rail mod builds branching station tracks only from rail-like lanes. For release: `TWO_TRACKS_ENABLED = false` in stops.script.lua forces 1 track (also for already placed stops, so saves stop crashing), the "Tracks per direction" option is removed from both island stops, descriptions and maintenance ranges updated. Later: rebuild the second track from rail-like lanes (buses then only on track 1), test on a separate map.
