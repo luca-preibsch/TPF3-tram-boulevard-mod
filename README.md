@@ -11,7 +11,7 @@
 | Bus/Tram Island Stop | Tram Track Island Stop with Reversing | Tram Terminus |
 |---|---|---|
 | ![Bus/Tram Island Stop](luca_tram_stops_1/_metadata/4.jpg) | ![Tram Track Island Stop with Reversing](luca_tram_stops_1/_metadata/6.jpg) | ![Tram Terminus](luca_tram_stops_1/_metadata/2.jpg) |
-| For streets with the tram in the middle. 0 to 3 car lanes pass the stop on each side, buses optional. | Island stop on tram-only tracks, with an optional crossover at one or both ends so trams can reverse there. | End of a tram line without a turning loop: 1 to 4 stop tracks ending at a head platform with buffer stops. Trams reverse there. |
+| For streets with the tram in the middle. 0 to 3 car lanes pass the stop on each side. Buses and trams, trams only or buses only. | Island stop on tram-only tracks, with an optional crossover at one or both ends so trams can reverse there. | End of a tram line without a turning loop: 1 to 4 stop tracks ending at a head platform with buffer stops. Trams reverse there. |
 
 **All stops:**
 - platform length 30 to 75 m
