@@ -211,9 +211,13 @@ local toolCases = {
 	{ "tool electric track", up({ tramTrack = 3 }, 2) == 1 },
 	{ "tool track without catenary", up({ tramTrack = 2 }, 1) == 2 },
 	{ "tool tram-only catenary on/off", up({ tramCatenary = 2 }, 2) == 1 and up({ tramCatenary = 1 }, 1) == 2 },
-	{ "tool not applicable on bus-only stops", fns.isAffectedByToolFn({}, { lts_bus = 3 }, { tramTrack = 3 }, {}) == false
+	-- never "not affected" while hovered by the tram tool: the game then edits our edges itself and crashes
+	{ "tool affects bus-only stops (crash guard)", fns.isAffectedByToolFn({}, { lts_bus = 3 }, { tramTrack = 3 }, {}) == true
 		and fns.isAffectedByToolFn({}, { lts_bus = 1 }, { tramTrack = 3 }, {}) == true
 		and fns.isAffectedByToolFn({}, { lts_bus = 2 }, { tramTrack = 1 }, {}) == true },
+	{ "tool changes nothing on bus-only stops", fns.upgradeFn({}, { lts_bus = 3, lts_elec = 1 }, 0, { tramTrack = 2 }).lts_elec == 1
+		and fns.upgradeFn({}, { lts_bus = 3, lts_elec = 2 }, 0, { tramTrack = 3 }).lts_elec == 2
+		and fns.upgradeFn({}, { lts_bus = 1, lts_elec = 1 }, 0, { tramTrack = 2 }).lts_elec == 2 },
 	{ "tool bus lane ignored", fns.isAffectedByToolFn({}, {}, { busLane = true }, {}) == false },
 }
 for _, c in ipairs(toolCases) do

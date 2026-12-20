@@ -1065,9 +1065,9 @@ return {
 	-- itself via upgradeFn. Its tracks are always kept (removal is ignored); only the catenary choice is
 	-- taken over as "Electrified". Without this the tool stripped tracks that could not be added back.
 	isAffectedByToolFn = function(captureParams, params, conConfigAdd, conConfigRemove)
-		-- bus-only Bus/Tram stop ("Vehicles: Buses only" = lts_bus 3): no tracks, so the tram tool does not
-		-- apply, like the bus lane tool on all stops (user request 2026-12-20)
-		if params and params.lts_bus == 3 then return false end
+		-- NOTE: never return false for a stop the tram tool hovers (also not for bus-only stops): the
+		-- track tool then edits the construction's own street edges itself and the game crashes
+		-- ("AreAllNodesEmpty", action-trackmodifier; findings §37). Bus-only stops are handled in upgradeFn.
 		if conConfigAdd and (conConfigAdd.tramTrack or conConfigAdd.tramCatenary) then return true end
 		if conConfigRemove and (conConfigRemove.tramTrack or conConfigRemove.tramCatenary) then return true end
 		return false
@@ -1075,6 +1075,8 @@ return {
 	upgradeFn = function(captureParams, params, slotId, constructionConfig)
 		local cfg = constructionConfig or {}
 		print(string.format("[LucasTramStops] tool upgrade: tramTrack=%s tramCatenary=%s", tostring(cfg.tramTrack), tostring(cfg.tramCatenary)))
+		-- bus-only Bus/Tram stop ("Vehicles: Buses only" = lts_bus 3): no tracks, the tram tool changes nothing
+		if params.lts_bus == 3 then return params end
 		-- tool values (gui construction_react_util): tramTrack 1 = none, 2 = no catenary, 3 = electric;
 		-- tramCatenary (tram-only roads) 1 = no catenary, 2 = electric. lts_elec: 1 = yes, 2 = no.
 		if cfg.tramCatenary == 2 or cfg.tramTrack == 3 then params.lts_elec = 1
