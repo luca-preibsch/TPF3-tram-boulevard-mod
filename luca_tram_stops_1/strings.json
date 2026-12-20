@@ -1,7 +1,7 @@
 {
     "en": {
         "LTS_ISLAND_NAME": "Bus/Tram Island Stop",
-        "LTS_ISLAND_DESC": "KITRIK's Tram Stops: Stop with island platforms between the tracks in the middle and the car lanes, so passengers board on the right in both directions. It can be used by buses and trams, by trams only or by buses only. Options: 0 to 3 car lanes passing per direction, vehicles, electrification, platform length. Connect any street; lay its tram tracks on the lanes you like with the tram track tool.",
+        "LTS_ISLAND_DESC": "KITRIK's Tram Stops: Stop with island platforms between the tracks in the middle and the car lanes, so passengers board on the right in both directions. It can be used by buses and trams, by trams only or by buses only. Options: 0 to 3 car lanes passing per direction, vehicles, electrification, platform length, 1 or 2 tracks per direction (trams and buses). Connect any street; lay its tram tracks on the lanes you like with the tram track tool.",
         "LTS_TERMINAL_NAME": "Tram Terminal Loop",
         "LTS_TERMINAL_DESC": "KITRIK's Tram Stops: End of a tram line: the track fans out into 2 to 4 parallel stop tracks, then a single track turns in a half circle and runs back to the entry.",
         "LTS_CENTRE_4_BUS_NAME": "Street with centre tram (4 lanes, buses)",
@@ -39,7 +39,7 @@
     },
     "de": {
         "LTS_ISLAND_NAME": "Bus-/Tram-Inselhaltestelle",
-        "LTS_ISLAND_DESC": "KITRIK's Tram Stops: Haltestelle mit Inselbahnsteigen zwischen den Gleisen in der Mitte und den Autospuren, so steigen Passagiere in beiden Richtungen rechts ein. Kann von Bussen und Trams, nur von Trams oder nur von Bussen genutzt werden. Optionen: 0 bis 3 durchgehende Autospuren je Richtung, Fahrzeuge, Elektrifizierung, Bahnsteiglänge. Beliebige Straße anschließen; ihre Tramgleise mit dem Tramgleis-Werkzeug auf die gewünschten Spuren legen.",
+        "LTS_ISLAND_DESC": "KITRIK's Tram Stops: Haltestelle mit Inselbahnsteigen zwischen den Gleisen in der Mitte und den Autospuren, so steigen Passagiere in beiden Richtungen rechts ein. Kann von Bussen und Trams, nur von Trams oder nur von Bussen genutzt werden. Optionen: 0 bis 3 durchgehende Autospuren je Richtung, Fahrzeuge, Elektrifizierung, Bahnsteiglänge, 1 oder 2 Gleise je Richtung (Trams und Busse). Beliebige Straße anschließen; ihre Tramgleise mit dem Tramgleis-Werkzeug auf die gewünschten Spuren legen.",
         "LTS_TERMINAL_NAME": "Tram-Wendeschleife",
         "LTS_TERMINAL_DESC": "KITRIK's Tram Stops: Endstation: das Gleis teilt sich in 2 bis 4 parallele Haltegleise, danach führt ein einzelnes Gleis im Halbkreis zurück zur Einfahrt.",
         "LTS_CENTRE_4_BUS_NAME": "Straße mit Mittelgleis (4 Spuren, Busse)",

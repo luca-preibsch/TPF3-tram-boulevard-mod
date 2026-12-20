@@ -182,7 +182,7 @@ def island_section(n_car, tracks, tram_modes):
 
 
 def island_section_2s(n_car, tram_modes):
-    """Switch-free 2-track island section (test 2026-12-20, user idea): per side from the centre TWO tram
+    """Switch-free 2-track island section (D31, user idea, tested 2026-12-20): per side from the centre TWO tram
     lanes, track 1 (0..7 m, path 2.5 m) and track 2 (7..13 m, path 8.5 m), both street lanes, straight
     through the whole stop. The stop builds no switches of its own; the engine joins track 2 to the
     player's street at the outer joint (merge 2 -> 1 there, or straight on with tracks on both lanes).
@@ -261,7 +261,7 @@ def variants():
                 for kind in ("bus", "tram"):
                     v.append((OUT_LTS, "island_c%d_t%d_%s%s" % (n, t, kind, elec), "LTS_ISLAND_STREET",
                               island_section(n, t, TRAM_MODES[(kind, elec)]), None, False, STYLE_TOWN, None))
-        # Switch-free 2-track sections ("t2s", test): same naming as above
+        # Switch-free 2-track sections ("t2s", D31): same naming as above
         v.append((OUT_LTS, "island_c0_t2s%s" % elec, "LTS_ISLAND_STREET",
                   island_section_2s(0, TRAM_MODES[("tram", elec)]), None, False, STYLE_TRAM, None))
         v.append((OUT_LTS, "island_c0_t2s_bus%s" % elec, "LTS_ISLAND_STREET",

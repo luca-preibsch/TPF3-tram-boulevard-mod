@@ -445,7 +445,7 @@ local function buildIsland(cfg)
 	local modes = cfg.busOnly and { "BUS" } or streetModes(cfg.buses, cfg.elec)
 
 	local pa, pb, c = -L / 2, L / 2, 0
-	-- switch-free 2 tracks (cfg.straight2, test 2026-12-20): both tracks are lanes of the section template,
+	-- switch-free 2 tracks (cfg.straight2, D31, user-tested 2026-12-20): both tracks are lanes of the section template,
 	-- straight through the whole stop; no switches inside the stop (the old ones crashed the routing, D29)
 	local switches = tracks == 2 and not cfg.straight2
 	local zoneW = switches and (pa - 2 - SW) or (pa - 1)   -- where the station tracks start/end
@@ -668,7 +668,7 @@ local function islandStreetUpdate(params)
 	local buses = vehicles ~= 2
 	local elec = (params.lts_elec or 1) == 1
 	local tracks = TWO_TRACKS_ENABLED and (params.lts_tracks or 1) or 1
-	-- "Tracks per direction" (new key lts_ntracks, test 2026-12-20): 2 = switch-free second track (templates
+	-- "Tracks per direction" (new key lts_ntracks, D31, revision 5): 2 = switch-free second track (templates
 	-- island_c*_t2s*). The old key lts_tracks (revisions 1-2) stays ignored, so placed stops keep 1 track.
 	local straight2 = trams and (params.lts_ntracks or 1) == 2
 	if straight2 then tracks = 2 end

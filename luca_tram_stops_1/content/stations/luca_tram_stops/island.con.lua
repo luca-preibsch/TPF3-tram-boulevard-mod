@@ -80,7 +80,7 @@ return {
 		},
 		{
 			-- NEW key (the old lts_tracks of revisions 1-2 is ignored, placed stops keep 1 track).
-			-- 2 = switch-free second track (TEST 2026-12-20, not released yet); buses only: always 1
+			-- 2 = switch-free second track (D31, released in revision 5); buses only: always 1
 			key = "lts_ntracks",
 			name = _("LTS_PARAM_TRACKS"),
 			values = { "1", "2", },

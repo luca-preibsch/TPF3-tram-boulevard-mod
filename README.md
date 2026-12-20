@@ -11,7 +11,7 @@
 | Bus/Tram Island Stop | Tram Track Island Stop with Reversing | Tram Terminus |
 |---|---|---|
 | ![Bus/Tram Island Stop](luca_tram_stops_1/_metadata/4.jpg) | ![Tram Track Island Stop with Reversing](luca_tram_stops_1/_metadata/6.jpg) | ![Tram Terminus](luca_tram_stops_1/_metadata/2.jpg) |
-| For streets with the tram in the middle. 0 to 3 car lanes pass the stop on each side. Buses and trams, trams only or buses only. | Island stop on tram-only tracks, with an optional crossover at one or both ends so trams can reverse there. | End of a tram line without a turning loop: 1 to 4 stop tracks ending at a head platform with buffer stops. Trams reverse there. |
+| For streets with the tram in the middle. 0 to 3 car lanes pass the stop on each side, 1 or 2 tracks per direction. Buses and trams, trams only or buses only. | Island stop on tram-only tracks, with an optional crossover at one or both ends so trams can reverse there. | End of a tram line without a turning loop: 1 to 4 stop tracks ending at a head platform with buffer stops. Trams reverse there. |
 
 **All stops:**
 - platform length 30 to 75 m
@@ -45,7 +45,6 @@ Not working yet: [Left Hand Traffic](https://mod.io/g/transportfever3/m/left-han
 ## Planned
 
 - Placing stops directly onto existing streets
-- Two stop tracks per direction (currently switched off)
 - Left-hand traffic support
 - Connecting highways directly to the island stops
 
