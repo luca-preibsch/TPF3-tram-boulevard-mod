@@ -60,7 +60,7 @@ return {
 			values = { _("LTS_VEH_BOTH"), _("LTS_VEH_TRAM"), _("LTS_VEH_BUS"), },
 			defaultIndex = 1, -- 1-based in TF3
 			uiType = "ComboBox", -- drop-down: "Buses and trams" does not fit a button row
-			displayMode = "Sparse",
+			displayMode = "Horizontal", -- label left of the drop-down, like the other options ("Sparse" puts it above)
 		},
 		{
 			key = "lts_elec",
