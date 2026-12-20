@@ -46,6 +46,7 @@ notes/                            findings + decisions
 - Regenerate streets: `python tools/gen_streets.py`
 - Syntax check before every hand-over: `find tram_boulevard_1 luca_tram_stops_1 -name "*.lua" -print0 | xargs -0 node tools/check_lua.js`
 - Offline stop test before every hand-over: `node tools/test_stops.js > out.txt; python -I tools/check_resources.py < out.txt` (must end with "0 failed" and "0 missing")
+- **Save-game compatibility (released mod):** `python -I tools/check_compat.py` must report 0 problems before every upload (no removed content files, option keys or option values; new values only at the end). After a release: `--update` the baseline.
 - Before every mod.io upload: `python tools/gen_content_json.py` (writes `_content.json`; files not listed there are not loaded from staging/mod.io), raise `revision` in `mod.json` for updates, keep `_metadata/mod.io_fileid.txt` (link to the mod on mod.io; commit it). Upload from the in-game Mod Manager > My Mods; for updates the dialog must say "The existing mod on mod.io will be updated".
 - Regenerate meshes: `python tools/gen_mesh.py` (also verifies all our meshes: uint32 indices within range; a bad mesh crashes the game when the stop is selected)
 
