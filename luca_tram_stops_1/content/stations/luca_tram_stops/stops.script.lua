@@ -1065,6 +1065,9 @@ return {
 	-- itself via upgradeFn. Its tracks are always kept (removal is ignored); only the catenary choice is
 	-- taken over as "Electrified". Without this the tool stripped tracks that could not be added back.
 	isAffectedByToolFn = function(captureParams, params, conConfigAdd, conConfigRemove)
+		-- bus-only Bus/Tram stop ("Vehicles: Buses only" = lts_bus 3): no tracks, so the tram tool does not
+		-- apply, like the bus lane tool on all stops (user request 2026-12-20)
+		if params and params.lts_bus == 3 then return false end
 		if conConfigAdd and (conConfigAdd.tramTrack or conConfigAdd.tramCatenary) then return true end
 		if conConfigRemove and (conConfigRemove.tramTrack or conConfigRemove.tramCatenary) then return true end
 		return false

@@ -211,6 +211,9 @@ local toolCases = {
 	{ "tool electric track", up({ tramTrack = 3 }, 2) == 1 },
 	{ "tool track without catenary", up({ tramTrack = 2 }, 1) == 2 },
 	{ "tool tram-only catenary on/off", up({ tramCatenary = 2 }, 2) == 1 and up({ tramCatenary = 1 }, 1) == 2 },
+	{ "tool not applicable on bus-only stops", fns.isAffectedByToolFn({}, { lts_bus = 3 }, { tramTrack = 3 }, {}) == false
+		and fns.isAffectedByToolFn({}, { lts_bus = 1 }, { tramTrack = 3 }, {}) == true
+		and fns.isAffectedByToolFn({}, { lts_bus = 2 }, { tramTrack = 1 }, {}) == true },
 	{ "tool bus lane ignored", fns.isAffectedByToolFn({}, {}, { busLane = true }, {}) == false },
 }
 for _, c in ipairs(toolCases) do
