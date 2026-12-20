@@ -47,6 +47,7 @@ Not working yet: [Left Hand Traffic](https://mod.io/g/transportfever3/m/left-han
 - Placing stops directly onto existing streets
 - Left-hand traffic support
 - Connecting highways directly to the island stops
+- A sidewalk with curb along the stops without car lanes
 
 Bug reports and ideas are welcome: open an issue here or comment on the mod.io page.
 
