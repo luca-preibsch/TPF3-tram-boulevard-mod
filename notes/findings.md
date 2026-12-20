@@ -318,3 +318,7 @@ Fix: uint32 indices; `tools/gen_mesh.py` verifies a vanilla mesh and every gener
 ## 37. Tram tool crash when a stop says "not affected" (2026-12-20)
 - Returning `false` from `isAffectedByToolFn` for the tram track tool on a bus-only island stop crashed the game on click: `Assertion 'AreAllNodesEmpty(...)' failed` in `TransportNetworkSystem::EntityToBeRemoved`, `EmergencyCleanupRC() for action class action-trackmodifier`. The track tool then edits the construction's own street edges itself and removes an owned node.
 - The bus lane tool is ignored safely (it returns false for all stops, no crash), but for the tram tool the stop must always answer `true` and handle it in `upgradeFn` (bus-only: return the params unchanged).
+
+## 38. Placed constructions are not rebuilt when a save loads (2026-12-20)
+- Log of loading the Tyskland save (many of our stops placed): no `[LucasTramStops]` print during loading; the first ones came later from building/editing (`updateFn` runs when a stop is built, previewed, its settings changed, or the tram tool/upgrade applies). So a mod update changes a placed stop only when it is rebuilt that way.
+- Consequences: changing a template/script is safe for placed stops until the player rebuilds them; a rebuild with a wider result may be refused if something is in the way. Removing files a placed stop references still breaks saves (check_compat.py). D29's "also for already placed stops" took effect only on rebuild.
