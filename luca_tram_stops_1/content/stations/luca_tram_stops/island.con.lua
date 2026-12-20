@@ -59,8 +59,8 @@ return {
 			-- 1 = buses and trams (old Yes), 2 = trams only (old No), 3 = buses only (new)
 			values = { _("LTS_VEH_BOTH"), _("LTS_VEH_TRAM"), _("LTS_VEH_BUS"), },
 			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
+			uiType = "ComboBox", -- drop-down: "Buses and trams" does not fit a button row
+			displayMode = "Sparse",
 		},
 		{
 			key = "lts_elec",
