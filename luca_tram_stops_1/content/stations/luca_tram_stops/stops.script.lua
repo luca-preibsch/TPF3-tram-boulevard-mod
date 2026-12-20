@@ -441,7 +441,7 @@ local function buildIsland(cfg)
 	local yZone = tracks == 1 and 7 or 13
 	local yCurb = yZone + (n >= 1 and (5 + 4 * (n - 1)) or 0)
 	local ySidewalk = yCurb + SIDEWALK_PATH
-	-- bus-only mode (Bus/Tram stop with "Trams: No"): stop lanes and terminals for buses only
+	-- bus-only mode (Bus/Tram stop with "Vehicles: Buses only"): stop lanes and terminals for buses only
 	local modes = cfg.busOnly and { "BUS" } or streetModes(cfg.buses, cfg.elec)
 
 	local pa, pb, c = -L / 2, L / 2, 0
@@ -653,8 +653,11 @@ end
 -- streets are the player's own; tracks on them are set with the vanilla tram track tool.
 local function islandStreetUpdate(params)
 	local n = math.max(0, math.min(3, (params.lts_cars or 2) - 1))
-	local trams = (params.lts_tram or 1) == 1 -- "Trams: No" = bus-only stop (buses then always on)
-	local buses = (params.lts_bus or 1) == 1 or not trams
+	-- "Vehicles" (key lts_bus, kept from the old Buses Yes/No option): 1 buses and trams, 2 trams only,
+	-- 3 buses only
+	local vehicles = params.lts_bus or 1
+	local trams = vehicles ~= 3
+	local buses = vehicles ~= 2
 	local elec = (params.lts_elec or 1) == 1
 	local tracks = TWO_TRACKS_ENABLED and (params.lts_tracks or 1) or 1
 	local ne = elec and "" or "_ne"

@@ -54,17 +54,11 @@ return {
 		},
 		{
 			key = "lts_bus",
-			name = _("LTS_PARAM_BUS"),
-			values = { _("LTS_YES"), _("LTS_NO"), },
+			name = _("LTS_PARAM_VEHICLES"),
+			-- same key as the old "Buses: Yes/No" option, so placed stops keep their meaning:
+			-- 1 = buses and trams (old Yes), 2 = trams only (old No), 3 = buses only (new)
+			values = { _("LTS_VEH_BOTH"), _("LTS_VEH_TRAM"), _("LTS_VEH_BUS"), },
 			defaultIndex = 1, -- 1-based in TF3
-			uiType = "Button",
-			displayMode = "Horizontal",
-		},
-		{
-			key = "lts_tram",
-			name = _("LTS_PARAM_TRAM"),
-			values = { _("LTS_YES"), _("LTS_NO"), },
-			defaultIndex = 1, -- 1-based in TF3; "No" = bus-only stop
 			uiType = "Button",
 			displayMode = "Horizontal",
 		},

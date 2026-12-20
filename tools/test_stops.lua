@@ -187,10 +187,10 @@ run("island-tram defaults", fns.islandTramFn, {})
 run("head defaults", fns.headFn, {})
 run("island defaults (no params)", fns.islandFn, {})
 run("terminal defaults", fns.terminalFn, {})
--- bus-only mode ("Trams: No"): no lane or terminal may carry a tram mode
-for cars = 1, 4 do for bus = 1, 2 do for elec = 1, 2 do for len = 1, 4 do
-	local label = string.format("island busonly cars=%d bus=%d elec=%d len=%d", cars - 1, bus, elec, len)
-	local params = { lts_cars = cars, lts_tram = 2, lts_bus = bus, lts_elec = elec, lts_length = len, year = 1985 }
+-- bus-only mode ("Vehicles: Buses only" = lts_bus 3): no lane or terminal may carry a tram mode
+for cars = 1, 4 do for elec = 1, 2 do for len = 1, 4 do
+	local label = string.format("island busonly cars=%d elec=%d len=%d", cars - 1, elec, len)
+	local params = { lts_cars = cars, lts_bus = 3, lts_elec = elec, lts_length = len, year = 1985 }
 	run(label, fns.islandFn, params)
 	local res = fns.islandFn({}, params)
 	local bad = false
@@ -203,7 +203,7 @@ for cars = 1, 4 do for bus = 1, 2 do for elec = 1, 2 do for len = 1, 4 do
 	total = total + 1
 	if bad then failed = failed + 1 end
 	print((bad and "FAIL " or "ok   ") .. label .. ": no tram modes")
-end end end end
+end end end
 -- tram tool: the stop must react, keep its tracks on removal and take over the catenary choice
 local function up(cfg, elec) return fns.upgradeFn({}, { lts_elec = elec }, 0, cfg).lts_elec end
 local toolCases = {
