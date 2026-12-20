@@ -247,6 +247,11 @@ def variants():
                 for kind in ("bus", "tram"):
                     v.append((OUT_LTS, "island_c%d_t%d_%s%s" % (n, t, kind, elec), "LTS_ISLAND_STREET",
                               island_section(n, t, TRAM_MODES[(kind, elec)]), None, False, STYLE_TOWN, None))
+    # Bus-only island sections (Bus/Tram stop with "Trams: No", user request 2026-12-20): middle lanes BUS
+    # only, so no rails / overhead wire; still a bus lane. Electrification does not apply, so no _ne twin.
+    for n in (0, 1, 2, 3):
+        v.append((OUT_LTS, "island_c%d_t1_busonly" % n, "LTS_ISLAND_STREET",
+                  island_section(n, 1, ("BUS",)), None, False, STYLE_TOWN, None))
     # Left-hand traffic variants (used by the stops when the Left Hand Traffic mod is active). That mod
     # rewrites every street template on load (flips `forward` of road lanes, busAndTramRight = false); on
     # our island templates the engine then drew no rails or overhead wire and trams could not reach the
@@ -256,7 +261,7 @@ def variants():
     # rail tracks do, and as our rail-like reversing lanes do): the LHT mod keeps them as they are.
     road = ("CAR", "BUS", "TRUCK", "TRAM", "ELECTRIC_TRAM")
     for out, name, key, lanes, menu, decorated, style, twin in list(v):
-        if out == OUT_LTS and name.startswith("island_"):
+        if out == OUT_LTS and name.startswith("island_") and "busonly" not in name:
             lht = []
             for l in lanes:
                 l2 = dict(l)

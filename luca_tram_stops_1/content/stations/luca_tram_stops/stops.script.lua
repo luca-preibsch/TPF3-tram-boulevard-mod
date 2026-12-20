@@ -441,7 +441,8 @@ local function buildIsland(cfg)
 	local yZone = tracks == 1 and 7 or 13
 	local yCurb = yZone + (n >= 1 and (5 + 4 * (n - 1)) or 0)
 	local ySidewalk = yCurb + SIDEWALK_PATH
-	local modes = streetModes(cfg.buses, cfg.elec)
+	-- bus-only mode (Bus/Tram stop with "Trams: No"): stop lanes and terminals for buses only
+	local modes = cfg.busOnly and { "BUS" } or streetModes(cfg.buses, cfg.elec)
 
 	local pa, pb, c = -L / 2, L / 2, 0
 	local zoneW = tracks == 2 and (pa - 2 - SW) or (pa - 1)   -- where the station tracks start/end
@@ -611,7 +612,7 @@ local function buildIsland(cfg)
 		addCrosswalkPaint(sub.models, c, yOuter, yCurb)
 		addCrosswalkPaint(sub.models, c, -yCurb, -yOuter)
 	end
-	local rails = { -y1, y1, -y2, y2 }
+	local rails = cfg.busOnly and {} or { -y1, y1, -y2, y2 } -- crosswalk gaps only where rails are
 	addCrosswalkPaint(sub.models, c, -(PLATFORM_CENTRES[1] - PLATFORM_W / 2), PLATFORM_CENTRES[1] - PLATFORM_W / 2, rails)
 	if tracks == 2 then
 		local a, b = PLATFORM_CENTRES[1] + PLATFORM_W / 2, PLATFORM_CENTRES[2] - PLATFORM_W / 2
@@ -652,12 +653,17 @@ end
 -- streets are the player's own; tracks on them are set with the vanilla tram track tool.
 local function islandStreetUpdate(params)
 	local n = math.max(0, math.min(3, (params.lts_cars or 2) - 1))
-	local buses = (params.lts_bus or 1) == 1
+	local trams = (params.lts_tram or 1) == 1 -- "Trams: No" = bus-only stop (buses then always on)
+	local buses = (params.lts_bus or 1) == 1 or not trams
 	local elec = (params.lts_elec or 1) == 1
 	local tracks = TWO_TRACKS_ENABLED and (params.lts_tracks or 1) or 1
 	local ne = elec and "" or "_ne"
 	local section, sectionTrack
-	if n == 0 and not buses then
+	if not trams then
+		-- bus-only section: middle lanes BUS only, no rails and no overhead wire, still a bus lane
+		tracks = 1
+		section, sectionTrack = TEMPLATE_DIR .. "island_c" .. n .. "_t1_busonly.street_template", "NO"
+	elseif n == 0 and not buses then
 		-- tram look (gravel, as the Tram Only stop); the engine draws the tracks via tramTrackType
 		section, sectionTrack = TEMPLATE_DIR .. "island_c0_t" .. tracks .. ne .. ".street_template", elec and "ELECTRIC" or "YES"
 	else
@@ -667,8 +673,8 @@ local function islandStreetUpdate(params)
 		-- tracks on the stop's own outer (car) lanes cause the tangle at the inner joint.
 		section, sectionTrack = base .. ".street_template", n == 0 and (elec and "ELECTRIC" or "YES") or "NO"
 	end
-	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s year=%s", section, tracks, tostring(elec), tostring(params.year)))
-	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, L = LENGTHS[params.lts_length or 2] or 45,
+	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s trams=%s year=%s", section, tracks, tostring(elec), tostring(trams), tostring(params.year)))
+	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, busOnly = not trams, L = LENGTHS[params.lts_length or 2] or 45,
 		section = section, sectionTrack = sectionTrack, year = params.year })
 end
 

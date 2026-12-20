@@ -61,6 +61,14 @@ return {
 			displayMode = "Horizontal",
 		},
 		{
+			key = "lts_tram",
+			name = _("LTS_PARAM_TRAM"),
+			values = { _("LTS_YES"), _("LTS_NO"), },
+			defaultIndex = 1, -- 1-based in TF3; "No" = bus-only stop
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
+		{
 			key = "lts_elec",
 			name = _("LTS_PARAM_ELEC"),
 			values = { _("LTS_YES"), _("LTS_NO"), },
