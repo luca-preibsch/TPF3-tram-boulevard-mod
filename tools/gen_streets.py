@@ -181,6 +181,20 @@ def island_section(n_car, tracks, tram_modes):
     return street_two_sides(side)
 
 
+def island_section_2s(n_car, tram_modes):
+    """Switch-free 2-track island section (test 2026-12-20, user idea): per side from the centre TWO tram
+    lanes, track 1 (0..7 m, path 2.5 m) and track 2 (7..13 m, path 8.5 m), both street lanes, straight
+    through the whole stop. The stop builds no switches of its own; the engine joins track 2 to the
+    player's street at the outer joint (merge 2 -> 1 there, or straight on with tracks on both lanes).
+    The old 2-track stops (one 13 m lane + switches drawn by the stop) crashed the routing (D29)."""
+    side = [(7.0, tram_modes, 1.0, 0.0, False), (6.0, tram_modes, 1.5, 0.0, False)]
+    if n_car >= 1:
+        side += [(W_CAR_IN, CAR, 0.0, 0.0, False)] * (n_car - 1)
+        side.append((W_CAR_OUT, CAR, CAR_OUT_OFFSET, 0.0, False))
+        side.append((W_SIDEWALK, SIDEWALK, 0.0, 0.15, True))
+    return street_two_sides(side)
+
+
 def centre_tram_street(n_car, tram_modes):
     """Street with the tram in the middle (tracks 5 m apart like tram_new), car lanes outside.
     Same width as the vanilla street of the same lane count (4 lanes: 24 m, 6 lanes: 32 m)."""
@@ -247,6 +261,15 @@ def variants():
                 for kind in ("bus", "tram"):
                     v.append((OUT_LTS, "island_c%d_t%d_%s%s" % (n, t, kind, elec), "LTS_ISLAND_STREET",
                               island_section(n, t, TRAM_MODES[(kind, elec)]), None, False, STYLE_TOWN, None))
+        # Switch-free 2-track sections ("t2s", test): same naming as above
+        v.append((OUT_LTS, "island_c0_t2s%s" % elec, "LTS_ISLAND_STREET",
+                  island_section_2s(0, TRAM_MODES[("tram", elec)]), None, False, STYLE_TRAM, None))
+        v.append((OUT_LTS, "island_c0_t2s_bus%s" % elec, "LTS_ISLAND_STREET",
+                  island_section_2s(0, TRAM_MODES[("bus", elec)]), None, False, STYLE_TOWN, None))
+        for n in (1, 2, 3):
+            for kind in ("bus", "tram"):
+                v.append((OUT_LTS, "island_c%d_t2s_%s%s" % (n, kind, elec), "LTS_ISLAND_STREET",
+                          island_section_2s(n, TRAM_MODES[(kind, elec)]), None, False, STYLE_TOWN, None))
     # Bus-only island sections (Bus/Tram stop with "Trams: No", user request 2026-12-20): middle lanes BUS
     # only, so no rails / overhead wire; still a bus lane. Electrification does not apply, so no _ne twin.
     for n in (0, 1, 2, 3):
@@ -261,7 +284,7 @@ def variants():
     # rail tracks do, and as our rail-like reversing lanes do): the LHT mod keeps them as they are.
     road = ("CAR", "BUS", "TRUCK", "TRAM", "ELECTRIC_TRAM")
     for out, name, key, lanes, menu, decorated, style, twin in list(v):
-        if out == OUT_LTS and name.startswith("island_") and "busonly" not in name:
+        if out == OUT_LTS and name.startswith("island_") and "busonly" not in name and "_t2s" not in name:
             lht = []
             for l in lanes:
                 l2 = dict(l)

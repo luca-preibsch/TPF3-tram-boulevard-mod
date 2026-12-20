@@ -78,6 +78,16 @@ return {
 			uiType = "Button",
 			displayMode = "Horizontal",
 		},
+		{
+			-- NEW key (the old lts_tracks of revisions 1-2 is ignored, placed stops keep 1 track).
+			-- 2 = switch-free second track (TEST 2026-12-20, not released yet); buses only: always 1
+			key = "lts_ntracks",
+			name = _("LTS_PARAM_TRACKS"),
+			values = { "1", "2", },
+			defaultIndex = 1, -- 1-based in TF3
+			uiType = "Button",
+			displayMode = "Horizontal",
+		},
 	},
 	isAffectedByToolScript = {
 		fileName = "luca_tram_stops::/stations/luca_tram_stops/stops.script@isAffectedByToolFn",

@@ -176,6 +176,23 @@ for tracks = 1, 2 do for rev = 1, 4 do for elec = 1, 2 do for len = 1, 4 do
 	run(string.format("island-tram tracks=%d rev=%d elec=%d len=%d", tracks, rev, elec, len), fns.islandTramFn,
 		{ lts_tracks = tracks, lts_reverse = rev, lts_elec = elec, lts_length = len, year = 1960 })
 end end end end
+-- switch-free 2 tracks (lts_ntracks 2, test 2026-12-20); buses only falls back to 1 track
+for cars = 1, 4 do for bus = 1, 3 do for elec = 1, 2 do for len = 1, 4 do
+	run(string.format("island 2s cars=%d bus=%d elec=%d len=%d", cars - 1, bus, elec, len), fns.islandFn,
+		{ lts_cars = cars, lts_ntracks = 2, lts_bus = bus, lts_elec = elec, lts_length = len, year = 1985 })
+end end end end
+do -- no switch: every vehicle lane of a switch-free 2-track stop is a straight line along x
+	local res = fns.islandFn({}, { lts_cars = 3, lts_ntracks = 2, lts_bus = 1, lts_length = 2 })
+	local sub, bad, t = res.subconstructions[1], false, 0
+	for _, lane in ipairs(sub.laneLists) do
+		if lane.transportModes[1] ~= "PERSON" then
+			for _, seg in ipairs(lane.segs) do if math.abs(seg[1][2] - seg[#seg][2]) > 1e-6 then bad = true end end
+		end
+	end
+	t = #sub.station.terminals
+	total = total + 1; if bad or t ~= 4 then failed = failed + 1 end
+	print(((bad or t ~= 4) and "FAIL " or "ok   ") .. "island 2s: no switches, 4 terminals (" .. t .. ")")
+end
 for _, year in ipairs({ 1900, 1930, 1960, 2010 }) do run("island year=" .. year, fns.islandFn, { year = year }) end
 for st = 1, 3 do for elec = 1, 2 do for len = 1, 4 do
 	run(string.format("terminal tracks=%d elec=%d len=%d", st + 1, elec, len), fns.terminalFn, { lts_tstops = st, lts_elec = elec, lts_length = len, year = 1960 })

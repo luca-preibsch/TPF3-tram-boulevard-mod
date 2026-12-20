@@ -445,14 +445,17 @@ local function buildIsland(cfg)
 	local modes = cfg.busOnly and { "BUS" } or streetModes(cfg.buses, cfg.elec)
 
 	local pa, pb, c = -L / 2, L / 2, 0
-	local zoneW = tracks == 2 and (pa - 2 - SW) or (pa - 1)   -- where the station tracks start/end
-	local zoneE = tracks == 2 and (pb + 2 + SW) or (pb + 1)
+	-- switch-free 2 tracks (cfg.straight2, test 2026-12-20): both tracks are lanes of the section template,
+	-- straight through the whole stop; no switches inside the stop (the old ones crashed the routing, D29)
+	local switches = tracks == 2 and not cfg.straight2
+	local zoneW = switches and (pa - 2 - SW) or (pa - 1)   -- where the station tracks start/end
+	local zoneE = switches and (pb + 2 + SW) or (pb + 1)
 	-- lane joints W/E: 3 m beyond the station zone (crossovers included); the 20 m outer pieces beyond
 	-- them hold the lane shift towards the player's street, so no extra margin is needed (the old 15 m
 	-- margin plus end pieces made the Bus/Tram stop far longer than its platforms)
 	-- 2 tracks: zoneW is where the second-track switch starts; a 1 m lane piece between the joint and the
 	-- switch crashed the game's routing ("AppendUntilEndOfStation", user test 2026-12-18): 6 m as before
-	local gap = cfg.tramStop and 3 or (tracks == 2 and 6 or 1)
+	local gap = cfg.tramStop and 3 or (switches and 6 or 1)
 	local W = zoneW - gap - (cfg.revW and XOVER or 0)
 	local E = zoneE + gap + (cfg.revE and XOVER or 0)
 
@@ -521,7 +524,7 @@ local function buildIsland(cfg)
 
 	-- track 1 (stopping lanes on the section's tram paths)
 	local xs1 = { W, c, E }
-	if tracks == 2 then xs1[#xs1 + 1] = pa - 2 - SW; xs1[#xs1 + 1] = pb + 2 + SW end
+	if switches then xs1[#xs1 + 1] = pa - 2 - SW; xs1[#xs1 + 1] = pb + 2 + SW end
 	if cfg.revW then xs1[#xs1 + 1] = zoneW - XOVER; xs1[#xs1 + 1] = zoneW end
 	if cfg.revE then xs1[#xs1 + 1] = zoneE; xs1[#xs1 + 1] = zoneE + XOVER end
 	local function copy(t) local r = {}; for i, v in ipairs(t) do r[i] = v end; return r end
@@ -536,7 +539,12 @@ local function buildIsland(cfg)
 
 	-- track 2: switch out of track 1, straight along platform 2, switch back in
 	local tramA2, tramB2, nodesA2, nodesB2
-	if tracks == 2 then
+	if tracks == 2 and cfg.straight2 then
+		-- switch-free: track 2 stop lanes run straight on the section's second tram lane (path y2) and join
+		-- it at the same inner nodes W/E as track 1; the engine joins that lane to the player's street
+		nodesA2, nodesB2 = nodesA, nodesB
+		tramA2, tramB2 = add(streetTramLane(line(nodesA, -y2), modes)), add(streetTramLane(line(nodesB, y2), modes))
+	elseif tracks == 2 then
 		local a0, a1, b1, b0 = pa - 2 - SW, pa - 2, pb + 2, pb + 2 + SW
 		local segA2 = { cubic(p(a0, -y1), p(a1, -y2), EAST, EAST), { p(a1, -y2), p(c, -y2) }, { p(c, -y2), p(b1, -y2) },
 			cubic(p(b1, -y2), p(b0, -y1), EAST, EAST) }
@@ -660,6 +668,11 @@ local function islandStreetUpdate(params)
 	local buses = vehicles ~= 2
 	local elec = (params.lts_elec or 1) == 1
 	local tracks = TWO_TRACKS_ENABLED and (params.lts_tracks or 1) or 1
+	-- "Tracks per direction" (new key lts_ntracks, test 2026-12-20): 2 = switch-free second track (templates
+	-- island_c*_t2s*). The old key lts_tracks (revisions 1-2) stays ignored, so placed stops keep 1 track.
+	local straight2 = trams and (params.lts_ntracks or 1) == 2
+	if straight2 then tracks = 2 end
+	local tk = straight2 and "2s" or tostring(tracks)
 	local ne = elec and "" or "_ne"
 	local section, sectionTrack
 	if not trams then
@@ -668,16 +681,16 @@ local function islandStreetUpdate(params)
 		section, sectionTrack = TEMPLATE_DIR .. "island_c" .. n .. "_t1_busonly.street_template", "NO"
 	elseif n == 0 and not buses then
 		-- tram look (gravel, as the Tram Only stop); the engine draws the tracks via tramTrackType
-		section, sectionTrack = TEMPLATE_DIR .. "island_c0_t" .. tracks .. ne .. ".street_template", elec and "ELECTRIC" or "YES"
+		section, sectionTrack = TEMPLATE_DIR .. "island_c0_t" .. tk .. ne .. ".street_template", elec and "ELECTRIC" or "YES"
 	else
-		local base = TEMPLATE_DIR .. "island_c" .. n .. "_t" .. tracks .. (buses and "_bus" or "_tram") .. ne
+		local base = TEMPLATE_DIR .. "island_c" .. n .. "_t" .. tk .. (buses and "_bus" or "_tram") .. ne
 		-- 0 car lanes: the bus/tram lanes are the outermost lanes and the engine draws their rails only via
 		-- tramTrackType (as on the tram-only stop); no other lanes, so no extra tracks. With car lanes "NO":
 		-- tracks on the stop's own outer (car) lanes cause the tangle at the inner joint.
 		section, sectionTrack = base .. ".street_template", n == 0 and (elec and "ELECTRIC" or "YES") or "NO"
 	end
 	print(string.format("[LucasTramStops] island (street): %s tracks=%d elec=%s trams=%s year=%s", section, tracks, tostring(elec), tostring(trams), tostring(params.year)))
-	return buildIsland({ n = n, tracks = tracks, buses = buses, elec = elec, busOnly = not trams, L = LENGTHS[params.lts_length or 2] or 45,
+	return buildIsland({ n = n, tracks = tracks, straight2 = straight2, buses = buses, elec = elec, busOnly = not trams, L = LENGTHS[params.lts_length or 2] or 45,
 		section = section, sectionTrack = sectionTrack, year = params.year })
 end
 
